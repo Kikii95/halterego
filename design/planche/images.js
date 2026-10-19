@@ -1,0 +1,2 @@
+window.DA_IMAGES={"img/halterego/origine/bureau-00-embleme.webp":1,"img/halterego/origine/bureau-02-connexion.webp":1,"img/halterego/origine/mobile-00-embleme.webp":1,"img/halterego/origine/mobile-02-connexion.webp":1,"img/halterego/passe-1/bureau-00-embleme.webp":1,"img/halterego/passe-1/bureau-01-seance.webp":1,"img/halterego/passe-1/bureau-02-connexion.webp":1,"img/halterego/passe-1/mobile-00-embleme.webp":1,"img/halterego/passe-1/mobile-01-seance.webp":1,"img/halterego/passe-1/mobile-02-connexion.webp":1
+};

@@ -202,6 +202,7 @@ Pas de Lucide dans les écrans de l'app (les composants repris de la phase 0 son
 
 ## Liens
 
-- Design System : _à venir_
-- Canevas : _à venir_
-- Planche d'évolution : _à venir_
+- Design System : https://claude.ai/artifact/CTEb4PH6dZN4k3fb5SCBCG
+- Canevas des variantes : https://claude.ai/artifact/VmsERrxM1C2F629YcJtX5g (retenue : A, le chrono d'abord)
+- Planche d'évolution : https://claude.ai/artifact/1tCkj9hbTjpuGJmggzcLDm (`design/planche/`)
+- Maquette codée de l'écran de séance : `/vitrine` (absente en production)
