@@ -4,7 +4,7 @@ Plan complet et sources : https://claude.ai/artifact/WdU6kKSLtBEHgyf2CpD7qE
 
 | Phase | Contenu | Fini quand |
 |---|---|---|
-| **P0 Fondation** (2 j) | Dépôt, socle sleep-tracker, compte unique, Neon UE, prod vide | La prod répond, connexion par Face ID, l'export RGPD sort un fichier |
+| ✅ **P0 Fondation** (validée le 20/10) | Dépôt, socle sleep-tracker, compte unique, Neon UE, prod vide | La prod répond, connexion par Face ID, l'export RGPD sort un fichier |
 | P1 Direction artistique (1 j) | `/da` complet, Design System, emblème et icônes | Handoff figé, aucun écran ne ressemble à Hevy ni à sleep-tracker |
 | P2 Moteur nutrition (2 j) | `lib/nutrition` (Mifflin, Katch-McArdle, Cunningham), cibles, macros, onboarding | Cibles en moins d'une minute, chaque chiffre avec sa formule |
 | P3 Séances (4 j) | Exercices FR, 3 programmes, carnet hors ligne, double progression, e1RM | Une séance notée en mode avion se synchronise sans perte |
