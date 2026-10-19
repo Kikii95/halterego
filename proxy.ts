@@ -10,6 +10,7 @@ const PUBLIC_PREFIXES = [
   "/privacy",
   "/api/health",
   "/api/auth",
+  "/vitrine",
 ];
 
 function isPublic(pathname: string): boolean {
@@ -36,6 +37,6 @@ export function proxy(req: NextRequest) {
 
 export const config = {
   matcher: [
-    "/((?!_next/static|_next/image|favicon.svg|icon.svg|manifest.webmanifest|sw.js|offline).*)",
+    "/((?!_next/static|_next/image|favicon.svg|icon.svg|icons/|manifest.webmanifest|sw.js|offline).*)",
   ],
 };

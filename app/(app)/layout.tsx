@@ -10,10 +10,10 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   if (!(await hasRequiredConsent(accountId))) redirect("/onboarding");
 
   return (
-    <div className="flex min-h-dvh flex-col">
+    <div className="cadre-app">
       <OfflineSync />
       <AppHeader />
-      <main className="mx-auto w-full max-w-2xl flex-1 px-4 py-5">{children}</main>
+      <main className="cadre-app__contenu">{children}</main>
       <BottomNav />
     </div>
   );

@@ -2,7 +2,7 @@
 
 import { useTheme } from "next-themes"
 import { Toaster as Sonner, type ToasterProps } from "sonner"
-import { CircleCheckIcon, InfoIcon, TriangleAlertIcon, OctagonXIcon, Loader2Icon } from "lucide-react"
+import { Picto } from "@/components/signature/Picto"
 
 const Toaster = ({ ...props }: ToasterProps) => {
   const { theme = "system" } = useTheme()
@@ -13,19 +13,19 @@ const Toaster = ({ ...props }: ToasterProps) => {
       className="toaster group"
       icons={{
         success: (
-          <CircleCheckIcon className="size-4" />
+          <Picto nom="coche" className="size-5" />
         ),
         info: (
-          <InfoIcon className="size-4" />
+          <Picto nom="info" className="size-5" />
         ),
         warning: (
-          <TriangleAlertIcon className="size-4" />
+          <Picto nom="lampeEteinte" className="size-5 text-ambre" />
         ),
         error: (
-          <OctagonXIcon className="size-4" />
+          <Picto nom="lampeEteinte" className="size-5 text-ambre" />
         ),
         loading: (
-          <Loader2Icon className="size-4 animate-spin" />
+          <Picto nom="info" className="size-5 animate-pulse" />
         ),
       }}
       style={

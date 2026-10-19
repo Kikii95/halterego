@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { ScanFace } from "lucide-react";
+import { Picto } from "@/components/signature/Picto";
 import { startAuthentication } from "@simplewebauthn/browser";
 import { useWebAuthnSupport } from "@/lib/use-webauthn-support";
 import { Button } from "@/components/ui/button";
@@ -37,7 +37,7 @@ export function PasskeyLoginButton({ callbackUrl }: { callbackUrl: string }) {
   return (
     <div className="space-y-2">
       <Button type="button" variant="outline" className="min-h-touch w-full" onClick={login} disabled={pending}>
-        <ScanFace className="size-5" aria-hidden />
+        <Picto nom="visage" className="size-5" aria-hidden />
         {pending ? "Vérification…" : "Se connecter avec Face ID"}
       </Button>
       {error ? <p className="text-sm text-destructive">{error}</p> : null}

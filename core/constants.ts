@@ -8,6 +8,17 @@ export const APP = {
   DEFAULT_TIMEZONE: "Europe/Paris",
 } as const;
 
+// Couleurs lues hors CSS (meta theme-color, manifest) : miroir de --sol (docs/direction-artistique.md § 3.2).
+export const THEME = {
+  SOL: "#141312",
+} as const;
+
+// Matériel de salle standard (fédération IPF) : barre olympique et disques calibrés, en kg.
+export const MATERIEL = {
+  BARRE_KG: 20,
+  DISQUES_KG: [25, 20, 15, 10, 5, 2.5, 1.25],
+} as const;
+
 export const TIME = {
   MINUTES_PER_HOUR: 60,
   HOURS_PER_DAY: 24,

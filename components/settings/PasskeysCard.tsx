@@ -1,7 +1,7 @@
 "use client";
 
 import { useTransition } from "react";
-import { ScanFace, Trash2 } from "lucide-react";
+import { Picto } from "@/components/signature/Picto";
 import { toast } from "sonner";
 import { startRegistration } from "@simplewebauthn/browser";
 import { useWebAuthnSupport } from "@/lib/use-webauthn-support";
@@ -77,7 +77,7 @@ export function PasskeysCard({ passkeys }: { passkeys: PasskeyItem[] }) {
                   <span className="block text-xs text-muted-foreground">ajoutée le {p.createdAt}</span>
                 </span>
                 <Button type="button" variant="ghost" size="icon" onClick={() => remove(p.id)} disabled={pending} aria-label={`Supprimer ${p.name}`}>
-                  <Trash2 className="size-4" aria-hidden />
+                  <Picto nom="corbeille" className="size-4" aria-hidden />
                 </Button>
               </li>
             ))}
@@ -85,7 +85,7 @@ export function PasskeysCard({ passkeys }: { passkeys: PasskeyItem[] }) {
         ) : null}
         {supported ? (
           <Button type="button" className="min-h-touch w-full" onClick={add} disabled={pending}>
-            <ScanFace className="size-5" aria-hidden /> Activer Face ID sur cet appareil
+            <Picto nom="visage" className="size-5" aria-hidden /> Activer Face ID sur cet appareil
           </Button>
         ) : (
           <p className="text-xs text-muted-foreground">Ce navigateur ne gère pas les passkeys.</p>

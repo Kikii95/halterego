@@ -1,26 +1,23 @@
-import type { LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
+import { BarreChargee } from "@/components/signature/BarreChargee";
+import { MATERIEL } from "@/core/constants";
 
 interface EmptyStateProps {
-  icon?: LucideIcon;
   title: string;
   description?: string;
   action?: ReactNode;
 }
 
-export function EmptyState({ icon: Icon, title, description, action }: EmptyStateProps) {
+// État vide de la DA (§ 7) : la barre nue, sans disque, et ce qui viendra.
+export function EmptyState({ title, description, action }: EmptyStateProps) {
   return (
-    <div className="grid place-items-center rounded-xl border border-dashed p-8 text-center">
-      <div className="max-w-xs space-y-3">
-        {Icon ? (
-          <div className="mx-auto grid size-14 place-items-center rounded-full bg-primary/10 ring-1 ring-primary/20">
-            <Icon className="size-6 text-primary" aria-hidden />
-          </div>
-        ) : null}
-        <h2 className="text-base font-semibold">{title}</h2>
-        {description ? <p className="text-sm text-muted-foreground">{description}</p> : null}
-        {action ? <div className="pt-1">{action}</div> : null}
+    <section className="boitier etat-vide">
+      <BarreChargee charge={MATERIEL.BARRE_KG} className="etat-vide__barre" />
+      <div className="space-y-2">
+        <h2 className="font-heading text-2xl font-extrabold uppercase">{title}</h2>
+        {description ? <p className="m-0 text-craie-2">{description}</p> : null}
+        {action ? <div className="pt-2">{action}</div> : null}
       </div>
-    </div>
+    </section>
   );
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { Download } from "lucide-react";
+import { Picto } from "@/components/signature/Picto";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 
@@ -17,12 +17,12 @@ export function DataExportButtons() {
         <div className="flex gap-3">
           <Button asChild variant="outline" className="min-h-touch flex-1">
             <a href="/api/export/csv" download>
-              <Download className="size-4" aria-hidden /> CSV
+              <Picto nom="telecharger" className="size-4" aria-hidden /> CSV
             </a>
           </Button>
           <Button asChild variant="outline" className="min-h-touch flex-1">
             <a href="/api/export/json" download>
-              <Download className="size-4" aria-hidden /> JSON
+              <Picto nom="telecharger" className="size-4" aria-hidden /> JSON
             </a>
           </Button>
         </div>

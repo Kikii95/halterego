@@ -1,7 +1,7 @@
 "use client";
 
 import { toast } from "sonner";
-import { Trash2 } from "lucide-react";
+import { Picto } from "@/components/signature/Picto";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/shared/ConfirmDialog";
@@ -28,7 +28,7 @@ export function DangerZone() {
         <ConfirmDialog
           trigger={
             <Button variant="outline" className="min-h-touch w-full">
-              <Trash2 className="size-4" aria-hidden /> Effacer mes données
+              <Picto nom="corbeille" className="size-4" aria-hidden /> Effacer mes données
             </Button>
           }
           title="Effacer toutes tes données ?"
@@ -41,7 +41,7 @@ export function DangerZone() {
         <ConfirmDialog
           trigger={
             <Button variant="destructive" className="min-h-touch w-full">
-              <Trash2 className="size-4" aria-hidden /> Supprimer mon compte
+              <Picto nom="corbeille" className="size-4" aria-hidden /> Supprimer mon compte
             </Button>
           }
           title="Supprimer définitivement ton compte ?"

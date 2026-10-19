@@ -1,0 +1,50 @@
+/* HaltèrEgo : copie de design/claude-design/ds/project/tokens.css, générée depuis tokens.json par design/outils/ds.py. Ne pas éditer à la main. */
+:root, [data-theme="salle"] {
+  --sol: #141312;
+  --sol-granule: #2b2926;
+  --boitier: #1d1c1a;
+  --boitier-haut: #2a2926;
+  --vitre: #0e0d0c;
+  --arete: #3a3834;
+  --acier: #8d9096;
+  --acier-clair: #c4c7cc;
+  --craie: #ece9e1;
+  --craie-2: #b4b0a7;
+  --craie-3: #8f8b83;
+  --craie-halo: #ece9e140;
+  --led: #ff4436;
+  --led-eteint: #ff44360f;
+  --led-halo: #ff443659;
+  --ambre: #ffb21f;
+  --ambre-halo: #ffb21f40;
+  --disque-25: #d42a2f;
+  --disque-20: #1d5fc4;
+  --disque-15: #f0c130;
+  --disque-10: #2c9a4c;
+  --disque-5: #e9e7e1;
+  --disque-2-5: #26262a;
+  --disque-1-25: #a8acb3;
+  --arete-usinee: inset 0 1px 0 #3a3834;
+  --vitre-creux: inset 0 2px 6px #00000080;
+}
+:root {
+  --espace-1: 0.25rem;
+  --espace-2: 0.5rem;
+  --espace-3: 0.75rem;
+  --espace-4: 1rem;
+  --espace-6: 1.5rem;
+  --espace-8: 2rem;
+  --rayon-boitier: 0.375rem;
+  --rayon-touche: 0.5rem;
+  --font-affichage: "Big Shoulders Display", "Barlow Semi Condensed", sans-serif;
+  --font-texte: Barlow, sans-serif;
+  --font-serre: "Barlow Semi Condensed", Barlow, sans-serif;
+}
+.charge-geante { font-family: var(--font-affichage); font-size: 6rem; font-weight: 900; line-height: 0.85; }
+.titre-ecran { font-family: var(--font-affichage); font-size: 2.25rem; font-weight: 800; line-height: 0.95; letter-spacing: 0.01em; }
+.valeur { font-family: var(--font-affichage); font-size: 1.375rem; font-weight: 800; line-height: 1; }
+.corps { font-family: var(--font-texte); font-size: 1rem; font-weight: 400; line-height: 1.5; }
+.formule { font-family: var(--font-texte); font-size: 0.9375rem; font-weight: 400; line-height: 1.45; }
+.source { font-family: var(--font-texte); font-size: 0.8125rem; font-weight: 400; line-height: 1.4; font-style: italic; }
+.libelle { font-family: var(--font-serre); font-size: 0.875rem; font-weight: 600; line-height: 1.2; }
+.nav { font-family: var(--font-serre); font-size: 0.75rem; font-weight: 600; line-height: 1.2; }

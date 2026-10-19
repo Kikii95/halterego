@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ChevronRight, ShieldCheck } from "lucide-react";
+import { Picto } from "@/components/signature/Picto";
 import { PageHeader } from "@/components/shared/PageHeader";
 import { Card, CardContent } from "@/components/ui/card";
 import { NotificationsToggle } from "@/components/settings/NotificationsToggle";
@@ -36,12 +36,12 @@ export default async function SettingsPage() {
       <Link href="/settings/privacy" className="block">
         <Card className="transition-colors hover:bg-accent/40">
           <CardContent className="flex items-center gap-3 px-4 py-4">
-            <ShieldCheck className="size-5 text-primary" aria-hidden />
+            <Picto nom="bouclier" className="size-5" aria-hidden />
             <div className="flex-1">
               <p className="text-sm font-medium">Confidentialité et données</p>
               <p className="text-xs text-muted-foreground">Consentements, export, suppression (RGPD)</p>
             </div>
-            <ChevronRight className="size-4 text-muted-foreground" aria-hidden />
+            <Picto nom="chevron" className="size-4 text-craie-3" aria-hidden />
           </CardContent>
         </Card>
       </Link>

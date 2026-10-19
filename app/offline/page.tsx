@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { WifiOff } from "lucide-react";
+import { Picto } from "@/components/signature/Picto";
 
 export const metadata: Metadata = {
   title: "Hors ligne",
@@ -8,15 +8,13 @@ export const metadata: Metadata = {
 
 export default function OfflinePage() {
   return (
-    <main className="grid min-h-dvh place-items-center bg-background p-6 text-center">
-      <div className="max-w-sm space-y-4">
-        <WifiOff className="mx-auto size-12 text-primary" aria-hidden />
-        <h1 className="text-xl font-semibold">Tu es hors ligne</h1>
-        <p className="text-sm text-muted-foreground">
-          Cette page a besoin du réseau. Tes données ne sont jamais mises en cache sur cet appareil.
-        </p>
-        <p className="text-sm text-muted-foreground">Reconnecte-toi puis réessaie.</p>
-      </div>
+    <main className="page-signal">
+      <Picto nom="horsLigne" className="size-10 text-craie-2" />
+      <h1 className="titre-ecran">Hors ligne</h1>
+      <p className="m-0 text-craie-2">
+        Cette page a besoin du réseau. Tes données de santé ne sont jamais gardées sur l&apos;appareil.
+      </p>
+      <p className="m-0 text-craie-2">Reconnecte-toi puis réessaie.</p>
     </main>
   );
 }

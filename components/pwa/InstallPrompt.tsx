@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Download, X } from "lucide-react";
+import { Picto } from "@/components/signature/Picto";
 import { Button } from "@/components/ui/button";
 
 interface BeforeInstallPromptEvent extends Event {
@@ -41,13 +41,13 @@ export function InstallPrompt() {
 
   return (
     <div className="fixed inset-x-3 bottom-3 z-50 flex items-center gap-3 rounded-xl border bg-card/95 p-3 shadow-lg backdrop-blur pb-safe">
-      <Download className="size-5 shrink-0 text-primary" aria-hidden />
+      <Picto nom="telecharger" className="size-5 shrink-0" aria-hidden />
       <p className="flex-1 text-sm">Installer HaltèrEgo sur ton écran d&apos;accueil ?</p>
       <Button size="sm" onClick={install} className="min-h-touch">
         Installer
       </Button>
       <button onClick={dismiss} aria-label="Ignorer" className="min-h-touch min-w-touch grid place-items-center">
-        <X className="size-4" aria-hidden />
+        <Picto nom="fermer" className="size-4" aria-hidden />
       </button>
     </div>
   );
