@@ -1,101 +1,122 @@
-"""Dessins SVG partagés par le Design System et le canevas : afficheur, barre chargée, courbe, pictogrammes."""
+"""Dessins SVG du Design System, lus dans les sources du dépôt : pictogrammes, emblème, anneau, plan de charge.
 
-SEGMENTS = {
-    "a": "M8,6 L14,0 L46,0 L52,6 L46,12 L14,12 Z",
-    "b": "M54,8 L60,14 L60,44 L54,50 L48,44 L48,14 Z",
-    "c": "M54,54 L60,60 L60,90 L54,96 L48,90 L48,60 Z",
-    "d": "M8,98 L14,92 L46,92 L52,98 L46,104 L14,104 Z",
-    "e": "M6,54 L12,60 L12,90 L6,96 L0,90 L0,60 Z",
-    "f": "M6,8 L12,14 L12,44 L6,50 L0,44 L0,14 Z",
-    "g": "M8,52 L14,46 L46,46 L52,52 L46,58 L14,58 Z",
-}
-CHIFFRES = {
-    "0": "abcdef", "1": "bc", "2": "abged", "3": "abgcd", "4": "fgbc",
-    "5": "afgcd", "6": "afgedc", "7": "abc", "8": "abcdefg", "9": "abcdfg",
-}
+Rien n'est redessiné ici : les tracés viennent de components/signature/*.tsx, de design/embleme/ et des constantes
+de matériel (core/constants.ts), pour que les aperçus restent fidèles au code.
+"""
+import re
+from pathlib import Path
 
-DISQUES = [(25, 230, 27), (20, 230, 23), (15, 204, 21), (10, 166, 19), (5, 116, 16), (2.5, 96, 12), (1.25, 80, 9)]
+RACINE = Path(__file__).resolve().parents[2]
+CENTIEMES = 100
+LOURD_KG = 15
+RAYON_ANNEAU = 47
+PRECOMPTE_S = 10
+GRADUATIONS = 312
 
 
-def chiffre_svg(c: str) -> str:
-    allumes = CHIFFRES[c]
-    paths = "".join(f'<path class="seg{" on" if s in allumes else ""}" d="{d}"/>' for s, d in SEGMENTS.items())
-    return f'<svg viewBox="-2 -2 64 108" aria-hidden="true"><g transform="skewX(-6) translate(6 0)">{paths}</g></svg>'
+def lire(chemin: str) -> str:
+    return (RACINE / chemin).read_text()
 
 
-def afficheur(texte: str, ambre: bool = False) -> str:
-    morceaux = []
-    for c in texte:
-        if c == ":":
-            morceaux.append('<svg viewBox="0 0 16 108" aria-hidden="true"><rect class="seg on" x="4" y="30" width="9" height="9"/>'
-                            '<rect class="seg on" x="2" y="68" width="9" height="9"/></svg>')
-        else:
-            morceaux.append(chiffre_svg(c))
-    cls = "afficheur afficheur--ambre" if ambre else "afficheur"
-    return f'<div class="{cls}" role="timer" aria-label="{texte}">{"".join(morceaux)}</div>'
+def kg(n: float) -> str:
+    return f"{n:g}".replace(".", ",")
 
 
-def disques_par_cote(charge: float, barre_kg: float = 20) -> list[float]:
-    reste, choisis = (charge - barre_kg) / 2, []
-    for kg, _, _ in DISQUES:
-        while reste >= kg - 1e-9:
-            choisis.append(kg)
-            reste -= kg
-    return choisis
+# ---------- Pictogrammes (components/signature/Picto.tsx) ----------
+def pictos() -> dict[str, str]:
+    corps = lire("components/signature/Picto.tsx").split("const TRACES = {", 1)[1].split("} as const;", 1)[0]
+    morceaux = re.split(r"^  (\w+): ", corps, flags=re.M)[1:]
+    traces = {}
+    for nom, jsx in zip(morceaux[::2], morceaux[1::2]):
+        jsx = jsx.strip().rstrip(",").strip()
+        if jsx.startswith("("):
+            jsx = jsx[1:-1].strip()
+        traces[nom] = re.sub(r"\s+", " ", jsx.replace("<>", "").replace("</>", "")).strip()
+    return traces
 
 
-def _classe(kg: float) -> str:
-    return "disque-" + f"{kg:g}".replace(".", "-")
+def picto(trace: str, classe: str = "picto size-6") -> str:
+    return f'<svg viewBox="0 0 24 24" aria-hidden="true" class="{classe}">{trace}</svg>'
 
 
-def barre(charge: float) -> str:
-    dims = {kg: (h, w) for kg, h, w in DISQUES}
-    choisis = disques_par_cote(charge)
-    g, d = [], []
-    xg, xd = 136, 464
-    for i, kg in enumerate(choisis):
-        h, w = dims[kg]
-        g.append(f'<rect class="disque {_classe(kg)}" style="--i:{i}" x="{xg - w}" y="{130 - h / 2}" width="{w}" height="{h}" rx="3"/>')
-        d.append(f'<rect class="disque {_classe(kg)}" style="--i:{i}" x="{xd}" y="{130 - h / 2}" width="{w}" height="{h}" rx="3"/>')
-        xg -= w + 2
-        xd += w + 2
-    return ('<svg class="barre" viewBox="0 0 600 260" role="img" aria-label="Barre chargée à '
-            f'{charge:g} kg"><defs><pattern id="moletage-barre" width="6" height="6" patternUnits="userSpaceOnUse">'
-            '<path d="M0 3L3 0L6 3L3 6Z" fill="none" stroke="#141312" stroke-width=".8"/></pattern></defs>'
-            '<rect class="acier" x="0" y="124" width="600" height="12" rx="2"/>'
-            '<rect class="acier-clair" x="0" y="117" width="146" height="26" rx="3"/><rect class="acier-clair" x="454" y="117" width="146" height="26" rx="3"/>'
-            '<rect class="acier" x="136" y="104" width="10" height="52" rx="2"/><rect class="acier" x="454" y="104" width="10" height="52" rx="2"/>'
-            '<rect class="mollete" x="176" y="124" width="100" height="12"/><rect class="mollete" x="324" y="124" width="100" height="12"/>'
-            f'<g class="gauche">{"".join(g)}</g><g class="droite">{"".join(d)}</g></svg>')
+# ---------- Emblème (design/embleme/*.svg) ----------
+def embleme(fichier: str = "instrument.svg", classe: str = "", lueur: bool = True) -> str:
+    svg = lire(f"design/embleme/{fichier}").strip()
+    svg = svg.replace("<svg ", f'<svg class="{classe}" role="img" aria-label="HaltèrEgo" ', 1)
+    if lueur:
+        svg = svg.replace('fill="#c6f24e"', 'fill="#c6f24e" style="filter:drop-shadow(0 0 0.5rem rgb(198 242 78 / 0.55))"')
+    return svg
 
 
-PESEES = [78.6, 78.9, 78.2, 78.5, 79.0, 78.4, 78.1, 78.7, 78.3, 78.0, 78.6, 78.2, 77.9, 78.4, 78.1, 77.8, 78.3, 78.0, 77.7, 78.1, 77.9]
+# ---------- Anneau de repos (AnneauRepos.tsx) ----------
+def chrono(secondes: int) -> str:
+    return f"{secondes // 60}:{secondes % 60:02d}"
 
 
-def tendance(pesees: list[float], alpha: float = 0.1) -> list[float]:
-    e, out = pesees[0], []
-    for p in pesees:
-        e += alpha * (p - e)
-        out.append(e)
-    return out
+def anneau(restant: int, total: int, legende: str, style: str = "") -> str:
+    part = min(1, max(0, restant / total))
+    classes = "anneau anneau--precompte" if restant <= PRECOMPTE_S else "anneau"
+    r = RAYON_ANNEAU
+    return (f'<div class="{classes}" role="timer" aria-label="Repos restant {chrono(restant)}" style="{style}">'
+            '<svg viewBox="0 0 100 100" aria-hidden="true">'
+            f'<circle class="anneau__piste" cx="50" cy="50" r="{r}"/>'
+            f'<circle class="anneau__graduation" cx="50" cy="50" r="{r - 4}" pathLength="{GRADUATIONS}"/>'
+            f'<circle class="anneau__arc" cx="50" cy="50" r="{r}" pathLength="1" style="stroke-dashoffset:{1 - part:.4f}"/>'
+            f'</svg><div class="anneau__centre"><span class="anneau__temps">{chrono(restant)}</span>'
+            f'<span class="libelle">{legende}</span></div></div>')
 
 
-def courbe(pesees: list[float] = PESEES) -> str:
-    bas, haut, larg, haut_px, marge = 77.5, 79.2, 560, 220, 34
-    x = lambda i: marge + i * (larg - marge - 8) / (len(pesees) - 1)
-    y = lambda v: 10 + (haut - v) / (haut - bas) * (haut_px - 30)
-    grille = "".join(f'<line class="grille" x1="{marge}" x2="{larg}" y1="{y(v):.1f}" y2="{y(v):.1f}"/>'
-                     f'<text x="0" y="{y(v) + 4:.1f}">{str(v).replace(".", ",")}</text>' for v in (77.5, 78.0, 78.5, 79.0))
-    points = "".join(f'<circle class="brute" cx="{x(i):.1f}" cy="{y(p):.1f}" r="2.6"/>' for i, p in enumerate(pesees))
-    trait = " ".join(f"{'M' if i == 0 else 'L'}{x(i):.1f},{y(e):.1f}" for i, e in enumerate(tendance(pesees)))
-    return (f'<svg class="courbe" viewBox="0 0 {larg} {haut_px}" role="img" aria-label="Pesées et tendance sur 21 jours">'
-            f'{grille}{points}<path class="tendance" d="{trait}"/></svg>')
+# ---------- Plan de charge (PlanDeCharge.tsx, geometrie.ts, lib/training/disques.ts) ----------
+def _geometrie():
+    g = lire("components/signature/geometrie.ts")
+    profils = {float(k): (int(h), int(l)) for k, h, l in re.findall(r"^\s+([\d.]+): \{ h: (\d+), l: (\d+) \}", g, re.M)}
+    barre = {k: int(v) for k, v in re.findall(r"^\s+([A-Z_]+): (\d+),", g, re.M)}
+    c = lire("core/constants.ts")
+    barre_kg = float(re.search(r"BARRE_KG: ([\d.]+)", c).group(1))
+    disques = [float(x) for x in re.search(r"DISQUES_KG: \[([^\]]+)\]", c).group(1).split(",")]
+    return profils, barre, barre_kg, disques
 
 
-pictos = {
-    "jour": '<svg class="picto" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="12"/><path d="M7 9v6M10 9v6M14 9h3v6h-3"/></svg>',
-    "seance": '<svg class="picto" viewBox="0 0 24 24" aria-hidden="true"><path d="M1 12h22"/><rect x="5" y="6" width="2.5" height="12"/><rect x="16.5" y="6" width="2.5" height="12"/><rect x="3" y="8.5" width="2" height="7"/><rect x="19" y="8.5" width="2" height="7"/></svg>',
-    "repas": '<svg class="picto" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="12" r="7"/><circle cx="11" cy="12" r="3.5"/><path d="M21 4v16M21 4c-1.6 1-2 3-2 6h2"/></svg>',
-    "bilan": '<svg class="picto" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20h18M3 4v16"/><path d="M6 15l4-4 3 2 6-6"/></svg>',
-    "reglages": '<svg class="picto" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4a4 4 0 0 0-4 5L4 15l3 3 6-6a4 4 0 0 0 5-4l-2.5 1-2-2Z"/></svg>',
-}
+def disques_par_cote(charge: float) -> list[float]:
+    _, _, barre_kg, disques = _geometrie()
+    reste = max(0, round((charge - barre_kg) / 2 * CENTIEMES))
+    par_cote = []
+    for d in disques:
+        pas = round(d * CENTIEMES)
+        while reste >= pas:
+            par_cote.append(d)
+            reste -= pas
+    return par_cote
+
+
+def _disques(par_cote: list[float], cote: str) -> str:
+    profils, b, _, _ = _geometrie()
+    bord = b["BUTEE_GAUCHE"] if cote == "gauche" else b["BUTEE_DROITE"]
+    rects = []
+    for i, d in enumerate(par_cote):
+        h, l = profils[d]
+        x = bord - l if cote == "gauche" else bord
+        classe = "plan__disque plan__disque--lourd" if d >= LOURD_KG else "plan__disque"
+        rects.append(f'<rect class="{classe}" style="--i:{i}" x="{x}" y="{b["AXE"] - h / 2:g}" width="{l}" height="{h}" rx="4"/>')
+        bord = x - b["JEU"] if cote == "gauche" else x + l + b["JEU"]
+    return f'<g class="{cote}">{"".join(rects)}</g>'
+
+
+def plan(charge: float) -> str:
+    _, b, _, _ = _geometrie()
+    par_cote = disques_par_cote(charge)
+    return (f'<svg class="plan" viewBox="0 0 {b["LARGEUR"]} {b["HAUTEUR"]}" role="img" aria-label="Barre chargée à {kg(charge)} kg">'
+            '<rect class="plan__axe" x="146" y="127" width="308" height="6" rx="3"/>'
+            '<rect class="plan__manchon" x="4" y="120" width="142" height="20" rx="4"/>'
+            '<rect class="plan__manchon" x="454" y="120" width="142" height="20" rx="4"/>'
+            '<rect class="plan__butee" x="136" y="108" width="8" height="44" rx="2"/>'
+            '<rect class="plan__butee" x="456" y="108" width="8" height="44" rx="2"/>'
+            f'{_disques(par_cote, "gauche")}{_disques(par_cote, "droite")}</svg>')
+
+
+def legende_plan(charge: float) -> str:
+    par_cote = disques_par_cote(charge)
+    if not par_cote:
+        return '<p class="plan__legende"><span>Barre nue, aucun disque</span></p>'
+    chiffres = "".join(f'<span class="chiffre">{kg(d)}</span>' for d in par_cote)
+    return f'<p class="plan__legende"><span>Par côté</span>{chiffres}<span>kg</span></p>'

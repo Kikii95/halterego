@@ -1,0 +1,32 @@
+/* Traduction en CSS des classes Tailwind du dépôt, pour les aperçus du Design System (aucun Tailwind n'y tourne). */
+
+/* components/ui/button.tsx : default (inverse), outline, ghost, destructive ; tailles default et lg. */
+.bouton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding-inline: 1rem;
+  border: 1px solid transparent;
+  border-radius: var(--rayon-bouton);
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  background: var(--inverse);
+  color: var(--sur-inverse);
+  transition: color 0.2s, background-color 0.2s, border-color 0.2s, box-shadow 0.2s;
+}
+.bouton:hover { background: var(--texte); box-shadow: 0 0 0 1px rgb(198 242 78 / 0.45), 0 0 1.125rem -0.2rem rgb(198 242 78 / 0.4); }
+.bouton--grand { min-height: 3rem; padding-inline: 1.25rem; font-size: 1rem; }
+.bouton--contour { border-color: var(--contour); background: var(--surface); color: var(--texte); }
+.bouton--contour:hover { background: var(--surface); border-color: rgb(198 242 78 / 0.5); box-shadow: 0 0 1rem -0.35rem rgb(198 242 78 / 0.35); }
+.bouton--discret { background: transparent; color: var(--texte-2); }
+.bouton--discret:hover { background: var(--surface); color: var(--texte); box-shadow: none; }
+.bouton--alerte { border-color: rgb(255 107 94 / 0.5); background: transparent; color: var(--alerte); }
+.bouton--alerte:hover { background: rgb(255 107 94 / 0.1); box-shadow: none; }
+
+/* Utilitaires repris tels quels. */
+.size-6 { width: 1.5rem; height: 1.5rem; flex: none; }

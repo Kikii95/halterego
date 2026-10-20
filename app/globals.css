@@ -38,6 +38,7 @@
   --color-surface-haute: var(--surface-haute);
   --color-filet: var(--filet);
   --color-contour: var(--contour);
+  --color-contour-champ: var(--contour-champ);
   --color-texte: var(--texte);
   --color-texte-2: var(--texte-2);
   --color-texte-3: var(--texte-3);
