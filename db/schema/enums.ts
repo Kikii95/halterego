@@ -6,3 +6,8 @@ export const consentPurposeEnum = pgEnum("consent_purpose", [
   "analytics",
   "push_reminders",
 ]);
+
+// Profil nutrition (phase 2). Les valeurs sont les clés de lib/nutrition (NUTRITION.ACTIVITE, RYTHME_DEFAUT_PCT).
+export const sexeEnum = pgEnum("sexe", ["homme", "femme"]);
+export const activiteEnum = pgEnum("activite", ["sedentaire", "legere", "moderee", "elevee", "intense"]);
+export const objectifEnum = pgEnum("objectif", ["seche", "maintien", "masse"]);

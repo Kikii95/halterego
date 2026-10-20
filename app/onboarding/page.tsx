@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 
-// Phase 0 : l'onboarding se limite au consentement. Le profil (calcul de depart) arrive en phase 2.
+// Onboarding : consentement, puis calcul de départ (/onboarding/profil).
 export default function OnboardingPage() {
   redirect("/onboarding/consent");
 }

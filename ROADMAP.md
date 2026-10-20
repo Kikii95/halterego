@@ -6,7 +6,7 @@ Plan complet et sources : https://claude.ai/artifact/WdU6kKSLtBEHgyf2CpD7qE
 |---|---|---|
 | ✅ **P0 Fondation** (validée le 20/10) | Dépôt, socle sleep-tracker, compte unique, Neon UE, prod vide | La prod répond, connexion par Face ID, l'export RGPD sort un fichier |
 | ✅ **P1 Direction artistique** (validée le 20/10) | `/da` complet, Design System, emblème et icônes | Handoff figé, aucun écran ne ressemble à Hevy ni à sleep-tracker |
-| P2 Moteur nutrition (2 j) | `lib/nutrition` (Mifflin, Katch-McArdle, Cunningham), cibles, macros, onboarding | Cibles en moins d'une minute, chaque chiffre avec sa formule |
+| ✅ **P2 Moteur nutrition** (20/10) | `lib/nutrition` (Mifflin, Katch-McArdle, Cunningham), cibles, macros, onboarding | Cibles en moins d'une minute, chaque chiffre avec sa formule |
 | P3 Séances (4 j) | Exercices FR, 3 programmes, carnet hors ligne, double progression, e1RM | Une séance notée en mode avion se synchronise sans perte |
 | P4 Journal alimentaire (3 j) | CIQUAL, Open Food Facts (serveur + cache), favoris, pesée | Une journée complète notée en moins de 2 minutes |
 | P5 Bilan et boucle (3 j) | Tendance EMA, dépense adaptative, bilan du dimanche, plateau, deload | Simulateur à ±50 kcal, dogfood sans friction bloquante |

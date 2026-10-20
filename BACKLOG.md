@@ -7,7 +7,7 @@
 
 ## À faire
 
-- [ ] P1 : `/da` avant tout écran (le thème actuel est provisoire)
-- [ ] P2 : profil + moteur nutrition ; ajouter les nouvelles tables à l'export et à l'effacement
+- [x] P1 : `/da` avant tout écran (le thème actuel est provisoire)
+- [x] P2 : profil + moteur nutrition ; ajouter les nouvelles tables à l'export et à l'effacement
 - [ ] Rappel de pesée du matin : clés VAPID + cron (dormant sans elles)
 - [ ] Récupération du compte sans email : renouveler le lien même après la première connexion (décision à prendre)

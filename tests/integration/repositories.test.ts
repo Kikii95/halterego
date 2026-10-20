@@ -3,6 +3,7 @@ import type { UserAccountRecord } from "@/db/schema";
 import { accountRepository } from "@/lib/server/repositories/account.repo";
 import { consentRepository } from "@/lib/server/repositories/consent.repo";
 import { erasureRepository } from "@/lib/server/repositories/erasure.repo";
+import { profilRepository } from "@/lib/server/repositories/profil.repo";
 import { pushRepository } from "@/lib/server/repositories/push.repo";
 import { makeTestDb, type TestDb } from "../helpers/test-db";
 
@@ -62,14 +63,38 @@ describe("consentRepository", () => {
   });
 });
 
+const PROFIL_TEST = {
+  sexe: "homme" as const,
+  naissance: "2005-03-12",
+  tailleCm: 178,
+  poidsKg: 75,
+  masseGrassePct: null,
+  activite: "moderee" as const,
+  objectif: "masse" as const,
+  rythmePctSemaine: null,
+};
+
+describe("profilRepository", () => {
+  it("crée puis met à jour la ligne unique du compte", async () => {
+    await profilRepository.upsert({ accountId: account.id, ...PROFIL_TEST }, ctx.db);
+    await profilRepository.upsert({ accountId: account.id, ...PROFIL_TEST, poidsKg: 76.4, masseGrassePct: 14 }, ctx.db);
+    const p = await profilRepository.findByAccount(account.id, ctx.db);
+    expect(p?.poidsKg).toBe(76.4);
+    expect(p?.masseGrassePct).toBe(14);
+    expect(p?.naissance).toBe("2005-03-12");
+  });
+});
+
 describe("erasureRepository", () => {
   it("efface les donnees mais garde le compte et les consentements", async () => {
+    await profilRepository.upsert({ accountId: account.id, ...PROFIL_TEST }, ctx.db);
     await pushRepository.upsertByEndpoint(
       { accountId: account.id, endpoint: "https://push.example/1", p256dh: "k", auth: "a" },
       ctx.db,
     );
     await erasureRepository.deleteAllData(account.id, ctx.db);
     expect(await pushRepository.listActive(account.id, ctx.db)).toHaveLength(0);
+    expect(await profilRepository.findByAccount(account.id, ctx.db)).toBeNull();
     expect(await accountRepository.findById(account.id, ctx.db)).not.toBeNull();
     expect(await consentRepository.listActive(account.id, ctx.db)).not.toHaveLength(0);
   });

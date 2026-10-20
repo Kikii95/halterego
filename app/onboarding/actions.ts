@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { headers } from "next/headers";
 import { requireAccountId } from "@/lib/server/current-user";
 import { setConsentBatch, type ConsentState } from "@/lib/server/services/consent.service";
+import { enregistrerProfil } from "@/lib/server/services/profil.service";
 import { runAction, type ActionState } from "@/lib/action-result";
 
 export async function saveConsentAction(state: ConsentState): Promise<ActionState> {
@@ -21,6 +22,12 @@ export async function saveConsentAction(state: ConsentState): Promise<ActionStat
       userAgent: h.get("user-agent"),
     });
   });
-  if (result.ok) redirect("/");
+  if (result.ok) redirect("/onboarding/profil");
   return result;
+}
+
+// Calcul de départ : valide et enregistre le profil ; le client navigue ensuite.
+export async function saveProfilAction(saisie: unknown): Promise<ActionState> {
+  const accountId = await requireAccountId();
+  return runAction(() => enregistrerProfil(accountId, saisie));
 }

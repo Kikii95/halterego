@@ -19,6 +19,37 @@ export const MATERIEL = {
   DISQUES_KG: [25, 20, 15, 10, 5, 2.5, 1.25],
 } as const;
 
+// Moteur nutrition (lib/nutrition). Chaque valeur vient d'une source citée dans le module qui l'utilise.
+export const NUTRITION = {
+  KCAL_PAR_KG_TISSU: 7700,
+  JOURS_PAR_SEMAINE: 7,
+  KCAL_PAR_G: { PROTEINES: 4, GLUCIDES: 4, LIPIDES: 9 },
+  MIFFLIN: { POIDS: 10, TAILLE: 6.25, AGE: 5, HOMME: 5, FEMME: -161 },
+  CUNNINGHAM: { BASE: 500, MASSE_MAIGRE: 22 },
+  KATCH_MCARDLE: { BASE: 370, MASSE_MAIGRE: 21.6 },
+  ACTIVITE: { sedentaire: 1.2, legere: 1.375, moderee: 1.55, elevee: 1.725, intense: 1.9 },
+  RYTHME_DEFAUT_PCT: { seche: -0.75, maintien: 0, masse: 0.35 },
+  RYTHME_MAX_PERTE_PCT: 1,
+  RYTHME_MAX_PRISE_PCT: 0.5,
+  RYTHMES_PROPOSES_PCT: { seche: [-0.5, -0.75, -1], maintien: [0], masse: [0.25, 0.35, 0.5] },
+  PROTEINES_G_KG: { seche: 2.2, maintien: 1.8, masse: 1.8 },
+  LIPIDES_PART_MIN: 0.25,
+  LIPIDES_G_KG_MIN: 0.6,
+  POURCENT: 100,
+} as const;
+
+// Bornes de saisie du profil (validation et formulaire).
+export const PROFIL = {
+  AGE_MIN: 14,
+  AGE_MAX: 90,
+  POIDS_MIN_KG: 35,
+  POIDS_MAX_KG: 250,
+  TAILLE_MIN_CM: 130,
+  TAILLE_MAX_CM: 230,
+  MASSE_GRASSE_MIN_PCT: 3,
+  MASSE_GRASSE_MAX_PCT: 60,
+} as const;
+
 export const TIME = {
   MINUTES_PER_HOUR: 60,
   HOURS_PER_DAY: 24,

@@ -1,20 +1,32 @@
 import type { Metadata } from "next";
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { ApercuCibles } from "@/components/profil/ApercuCibles";
 import { PageHeader } from "@/components/shared/PageHeader";
-import { EmptyState } from "@/components/shared/EmptyState";
-import { APP } from "@/core/constants";
+import { LIBELLE_OBJECTIF } from "@/lib/nutrition";
+import { getAccountTimezone, requireAccountId } from "@/lib/server/current-user";
+import { getCiblesDuJour } from "@/lib/server/services/profil.service";
 
 export const metadata: Metadata = { title: "Aujourd'hui" };
 
-// Écran d'accueil provisoire : le moteur nutrition (phase 2) et les séances (phase 3) le remplissent.
-export default function TodayPage() {
-  const date = new Date().toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long", timeZone: APP.DEFAULT_TIMEZONE });
+// Aujourd'hui : les cibles du jour et leur calcul. Le journal des repas (P4) en déduira le restant.
+export default async function TodayPage() {
+  const accountId = await requireAccountId();
+  const [jour, timezone] = await Promise.all([getCiblesDuJour(accountId), getAccountTimezone(accountId)]);
+  if (!jour) redirect("/onboarding/profil");
+  const date = new Date().toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long", timeZone: timezone });
   return (
-    <div className="space-y-6">
-      <PageHeader title="Aujourd'hui" description={date} />
-      <EmptyState
-        title="La barre est vide"
-        description="Tes cibles caloriques arrivent avec le calcul de départ, puis les programmes de séance."
+    <div className="grid gap-6 cascade">
+      <PageHeader
+        title="Aujourd'hui"
+        description={`${date} · ${LIBELLE_OBJECTIF[jour.profil.objectif].nom}`}
+        action={
+          <Link href="/profil" className="calcul__bouton">
+            Profil
+          </Link>
+        }
       />
+      <ApercuCibles cibles={jour.cibles} />
     </div>
   );
 }
