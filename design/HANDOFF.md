@@ -1,97 +1,71 @@
 # Handoff — HaltèrEgo
 
-Référence : [`docs/direction-artistique.md`](../docs/direction-artistique.md) (principe, couleurs, interdits).
-Tokens et composants : Design System https://claude.ai/artifact/CTEb4PH6dZN4k3fb5SCBCG, sources
-`design/signature.css` et `design/outils/` (dessins SVG). Variantes : canevas https://claude.ai/artifact/VmsERrxM1C2F629YcJtX5g.
+Référence : [`docs/direction-artistique.md`](../docs/direction-artistique.md), retouche 1 « l'instrument », validée par
+Killian le 20/10/2026 (« c'est une DA que j'aime »). Tokens et composants : `app/styles/tokens.css`,
+`app/styles/cadre.css`, `app/styles/composants.css`, `components/signature/`. Maquettes codées : `/vitrine` (séance)
+et `/vitrine/jour` (aujourd'hui), absentes en prod.
 
-**Fidélité visée** : haute pour les couleurs, polices et composants signature (valeurs exactes des tokens) ;
-mise en page fidèle à la variante retenue, en unités fluides (zéro px de mise en page, cf. DA § 2.1).
-
-## Variante retenue : A — Le chrono d'abord (juge : 8/10)
-
-B (6,5/10) reléguait le temps, information n° 1 du repos ; C (5/10) montrait des réglages inutiles pendant la
-récupération. Corrections du juge, intégrées ci-dessous :
-1. « +30 s » et « Passer » descendent en zone de pouce, au-dessus du rack de navigation, pleine largeur partagée,
-   hauteur ≥ 3,5 rem.
-2. La liste des séries faites devient la **bande de séries** de B : une pastille par série (faite, en cours, à venir),
-   sans débordement.
-3. En-tête compact (exercice sur une ligne, « exo 1 sur 5 » discret) ; « 82,5 kg × 8 » à l'échelle `charge-geante`.
+**Fidélité visée** : exacte pour les tokens, polices et composants signature ; mise en page fidèle aux maquettes
+codées, en unités fluides (zéro px de mise en page).
 
 ## Valeurs
 
 | Rôle | Valeur |
 | --- | --- |
 | Échelle racine | `html { font-size: clamp(1rem, 0.42vw + 0.86rem, 1.625rem) }` |
-| Gouttière | `1rem` mobile, `clamp(1rem, 3vw, 3rem)` dès 48 em |
-| Rayons | `--rayon-boitier` 0,375 rem · `--rayon-touche` 0,5 rem |
-| Ombres | `--arete-usinee` (filet haut 1 px) partout ; `--vitre-creux` sur l'afficheur ; rien d'autre |
-| Cibles | ≥ 3 rem en séance, ≥ 2,75 rem ailleurs |
-| Afficheur de repos | `font-size: min(30vw, 22dvh)` sur mobile, chiffres SVG |
-| Charge de la prochaine série | `charge-geante`, `clamp(4.5rem, 18vw, 9rem)` |
-| Halo | alpha ≤ 0,35, flou ≤ 1,25 rem, jamais sur du texte |
-| Contraste | craie 15,3:1 · craie-2 8,6:1 · craie-3 5:1 (boîtier) · led 5:1 (boîtier) |
+| Contenu | `min(100%, 110rem)` centré, gouttière `clamp(1rem, 3vw, 3rem)` |
+| Rayons | carte 0,75 rem · bouton 0,5 rem · petit 0,375 rem |
+| Surfaces | `.surface` : fond `--surface` + lustre, filet 1 px `--filet`, `--ombre-relief` ; `data-lueur` pour la lueur au pointeur |
+| Cibles | ≥ 3,5 rem pour les actions de séance, ≥ 2,75 rem ailleurs |
+| Grands chiffres | `.charge-geante` `clamp(3.5rem, 14vw, 6.5rem)`, Hanken Grotesk 250, chiffres tabulaires |
+| Anneau de repos | `min(72vw, 36dvh, 22rem)` sur mobile, `min(100%, 52dvh, 30rem)` dès 64 em |
+| Lueur du signal | `--lueur` (α 0,6 / 0,2), jamais sur du texte courant |
+| Contrastes | texte 17:1 · texte-2 7,6:1 · texte-3 5,3:1 · signal 14:1 |
 
-Typo par rôle : titres d'écran `titre-ecran` ; chiffres `.chiffre` (Big Shoulders 800, tnum) ; texte `corps` ;
-libellés `libelle` (Barlow Semi Condensed 600) ; formules `formule` ; sources `source`.
+Typo par rôle : titres `.titre-ecran` ; étiquettes `.libelle` (Geist Mono capitales) ; valeurs alignées `.chiffre` ;
+unités `.unite`.
 
-## Écrans (de haut en bas, mobile ; bureau en fin de section)
+## Écrans
 
-### Séance — repos (écran signature)
-But : savoir en un regard à un mètre combien de temps il reste et quoi charger ensuite.
-1. En-tête d'une ligne : exercice en `titre-ecran` réduit (1,75 rem), « exo 1 sur 5 » en `libelle`.
-2. **Afficheur** plein large : temps restant ; légende « Repos avant la série 3 ».
-3. Moletage.
-4. « Ensuite » + `82,5 kg × 8` en `charge-geante` ; **Barre chargée** ; « Par côté : 25 + 5 + 1,25 ».
-5. **Bande de séries** : 4 pastilles `boitier` (charge × reps + lampes) ; la prochaine cerclée de `craie-3`.
-6. Barre d'action au pouce : « +30 s » et « Passer » (2 × `1fr`, 3,5 rem).
-7. Rack de navigation.
-États : 10 dernières secondes → afficheur ambre clignotant + `vibrate(30)` à 0 ; fin du repos → l'écran bascule sur
-« série en cours ». Hors ligne : rien ne change (l'écriture est mise en file).
-Bureau (≥ 64 em) : rack à gauche ; afficheur + barre à gauche (`1fr`), bande de séries en colonne à droite (`1fr`).
+### Séance — repos (codé : `/vitrine`)
+But : voir en un regard le temps restant et quoi charger ensuite. Titre de l'exercice + « Exo 1 sur 5 » ; anneau de
+repos (légende « Repos · série 3 ») ; surface « Prochaine série » : `82,5 kg × 8`, plan de charge, « Par côté 25 · 5 ·
+1,25 kg » ; liste des séries (ligne + point) ; actions « +30 s » (contour) et « Passer le repos » (inverse).
+Bureau : anneau et actions à gauche, prochaine série et séries à droite. 10 dernières secondes : l'anneau respire,
+`vibrate(30)` à 0.
 
-### Séance — série en cours
-But : noter la série en 1 à 3 touches. **Ligne de série** en cours (charge et reps pré-remplies par la double
-progression, ±2,5 kg, ±1, « Valider la série ») ; dessous, la bande de séries. Validation → **Lampes du juge**
-(blanches à la cible, ambre sous la cible), puis le repos démarre avec l'auto-test de l'afficheur.
-Record d'e1RM battu → nuage de magnésie.
+### Séance — série en cours (P3)
+Ligne de série en cours (charge et reps préremplies, ±2,5 kg, ±1, « Valider la série » en bouton inverse) ; à la
+validation le point s'allume, puis le repos démarre (arc qui entre). Record d'e1RM : la ligne prend le filet de signal.
 
-### Aujourd'hui
-But : le jour en un coup d'œil. Titre « Aujourd'hui » + date ; kcal restantes en `charge-geante` avec repère
-« Calcul » ; **Rack du jour** (protéines, glucides, lipides) ; carte « Séance B · haut du corps » (bouton Commencer) ;
-champ de pesée du matin facultatif (un seul champ, `kg`, sans reproche s'il est vide).
+### Aujourd'hui (codé : `/vitrine/jour`)
+Titre + date en étiquette ; calcul déplié des kcal restantes ; surface « Macros du jour » (jauges) ; surface « Séance
+du jour » (nom, durée, « Commencer ») ; pesée du matin facultative, un seul champ.
 
-### Repas
-But : noter un repas en moins de 30 s. Recherche en tête ; favoris et « copier hier » en boutons pleine largeur ;
-liste du jour par repas, chaque ligne `nom — g — kcal` en chiffres tabulaires ; Rack du jour en pied.
+### Repas (P4)
+Recherche en tête ; favoris et « copier hier » en boutons à contour pleine largeur ; liste du jour par repas, lignes
+`nom — g — kcal` en `.chiffre` ; jauges en pied.
 
-### Bilan (dimanche)
-But : comprendre pourquoi la cible change. **Courbe de pesée** (tendance en trait de craie) ; « Dépense mesurée »
-et « Nouvelle cible » chacune avec son **Étiquette de calibrage** dépliée ; phrase d'explication en `corps`.
-Bureau : courbe sur 2 colonnes, feuille de calcul sur 1.
-
-### Connexion, première connexion, réglages, confidentialité, onboarding (existants, restylés en P1)
-Fond `sol`, formulaire dans un `boitier`, titres `titre-ecran`, boutons principaux = `valider` (craie sur sol),
-secondaires = `pas`. Champs : fond `vitre`, filet `arete`, focus anneau `ambre` 2 px. Mark : l'emblème retenu.
+### Bilan (P5)
+Courbe de pesée (tendance en trait `--texte`, points bruts en `--texte-3`, dernière valeur au signal) ; « Dépense
+mesurée » et « Nouvelle cible » en calculs dépliés.
 
 ## Animations
 
 | Quoi | Propriété | Durée | Courbe |
 | --- | --- | --- | --- |
-| Auto-test afficheur | `fill` 88:88 puis valeur | 440 ms | `steps(1, end)` |
-| Tic des segments | `opacity` | 60 ms | `steps(2)` |
-| Pré-décompte | `opacity` 1 → 0,35 | 1 s, boucle | `steps(2, jump-none)` |
-| Lampes du juge | `opacity`, `scale(.85 → 1)` | 140 ms, décalage 70 ms | `cubic-bezier(.2,.9,.3,1)` |
-| Disques enfilés | `translateX(±120%)`, `opacity` | 240 ms, décalage 50 ms | `cubic-bezier(.2,.9,.3,1.15)` |
-| Nuage de magnésie | particules canvas | 700 ms | `ease-out` |
-| Tendance | `stroke-dashoffset` | 900 ms | `cubic-bezier(.6,0,.2,1)` |
-| Gravure de formule | `clip-path` | 160 ms, décalage 60 ms | `ease-out` |
-| Rack du jour | `scaleX` | 500 ms, décalage 80 ms | `cubic-bezier(.2,.9,.3,1)` |
-| Moletage sous le pouce | `background-image` | 90 ms | linéaire |
+| Arc de repos | `stroke-dashoffset` | 1 s par tic ; entrée 0,9 s | linéaire ; `cubic-bezier(.6,0,.2,1)` |
+| Pré-décompte | `opacity` 1 → 0,45 | 1 s, boucle | `steps(2, jump-none)` |
+| Cascade d'arrivée | `transform`, `opacity` | 420 ms, décalage 55 ms | `cubic-bezier(.2,.9,.3,1)` |
+| Point validé | `transform`, lueur | 600 ms | idem |
+| Calcul gravé | `clip-path` | 220 ms, décalage 60 ms | `ease-out` |
+| Jauges | `scaleX` | 500 ms, décalage 80 ms | `cubic-bezier(.2,.9,.3,1)` |
+| Disques enfilés | `translateX(±1.5rem)`, `opacity` | 340 ms, décalage 50 ms | idem |
+| Lueur au pointeur | `opacity` du dégradé | 300 ms | `ease` |
 
 Tout coupé sous `prefers-reduced-motion`.
 
 ## Placeholders
 
-Données d'exemple (80 kg × 10, 3 064 kcal, pesées de 21 jours) ; le nuage de magnésie n'est dessiné nulle part,
-il est codé avec la séance (P3). Les écrans Séance, Repas et Bilan sont codés dans leurs phases (P2 à P5) à partir
-de ce document ; P1 code le module de design et restyle les écrans existants.
+Données d'exemple des maquettes (`app/vitrine/donnees.ts`). Les écrans réels se codent dans leurs phases (P2 à P5)
+à partir de ce document.
