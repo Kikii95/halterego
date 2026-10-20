@@ -296,7 +296,7 @@ footer{font-size:14px;color:var(--ink-3);display:grid;gap:6px;border-top:1px sol
       x.appendChild(el("span","code","Bobine "+(i+1)+" · "+d.passes.length+" vues"));
       x.appendChild(el("span","nm",d.nom));
       var s=el("span","score");var n=d.passes.map(function(v){return v.note}).filter(function(v){return v!=null});
-      s.appendChild(el("span",null,"juge "+fmt(n[0])+" →"));s.appendChild(el("b",null,fmt(Math.max.apply(null,n))));x.appendChild(s);
+      s.appendChild(el("span",null,"juge "+fmt(n[0])+" →"));s.appendChild(el("b",null,fmt(n.length?Math.max.apply(null,n):null)));x.appendChild(s);
       x.appendChild(anneau());
       x.addEventListener("click",function(){etat.p=d.id;etat.ecran=null;tout()});
       b.appendChild(x);
