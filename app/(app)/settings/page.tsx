@@ -41,7 +41,7 @@ export default async function SettingsPage() {
               <p className="text-sm font-medium">Confidentialité et données</p>
               <p className="text-xs text-muted-foreground">Consentements, export, suppression (RGPD)</p>
             </div>
-            <Picto nom="chevron" className="size-4 text-craie-3" aria-hidden />
+            <Picto nom="chevron" className="size-4 text-texte-3" aria-hidden />
           </CardContent>
         </Card>
       </Link>

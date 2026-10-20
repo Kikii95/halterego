@@ -10,7 +10,7 @@ export const APP = {
 
 // Couleurs lues hors CSS (meta theme-color, manifest) : miroir de --sol (docs/direction-artistique.md § 3.2).
 export const THEME = {
-  SOL: "#141312",
+  FOND: "#0b0b0c",
 } as const;
 
 // Matériel de salle standard (fédération IPF) : barre olympique et disques calibrés, en kg.

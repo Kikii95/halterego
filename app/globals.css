@@ -2,10 +2,11 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 @import "./styles/tokens.css";
-@import "./styles/signature.css";
+@import "./styles/cadre.css";
+@import "./styles/composants.css";
 
-/* Direction artistique : docs/direction-artistique.md. Un seul thème (la salle) ; les variables shadcn
-   ci-dessous sont réécrites aux tokens de la DA. Le rouge (--led) est le temps : jamais une erreur. */
+/* Direction artistique : docs/direction-artistique.md (« l'instrument »). Un seul thème, sombre neutre ; les variables
+   shadcn ci-dessous sont réécrites aux tokens de la DA. Le signal est la seule couleur, le rouge ne dit que l'erreur. */
 
 @custom-variant dark (&:is(.dark *));
 
@@ -13,8 +14,8 @@
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --font-sans: var(--font-texte);
-  --font-heading: var(--font-affichage);
-  --font-serre: var(--font-serre);
+  --font-heading: var(--font-texte);
+  --font-mono: var(--font-chiffre);
   --color-ring: var(--ring);
   --color-input: var(--input);
   --color-border: var(--border);
@@ -31,46 +32,47 @@
   --color-popover: var(--popover);
   --color-card-foreground: var(--card-foreground);
   --color-card: var(--card);
-  --color-sol: var(--sol);
-  --color-boitier: var(--boitier);
-  --color-boitier-haut: var(--boitier-haut);
-  --color-vitre: var(--vitre);
-  --color-arete: var(--arete);
-  --color-acier: var(--acier);
-  --color-craie: var(--craie);
-  --color-craie-2: var(--craie-2);
-  --color-craie-3: var(--craie-3);
-  --color-led: var(--led);
-  --color-ambre: var(--ambre);
-  --radius-sm: var(--rayon-boitier);
-  --radius-md: var(--rayon-boitier);
-  --radius-lg: var(--rayon-touche);
-  --radius-xl: var(--rayon-touche);
+  --color-fond: var(--fond);
+  --color-creux: var(--creux);
+  --color-surface: var(--surface);
+  --color-surface-haute: var(--surface-haute);
+  --color-filet: var(--filet);
+  --color-contour: var(--contour);
+  --color-texte: var(--texte);
+  --color-texte-2: var(--texte-2);
+  --color-texte-3: var(--texte-3);
+  --color-signal: var(--signal);
+  --color-signal-texte: var(--signal-texte);
+  --color-alerte: var(--alerte);
+  --color-inverse: var(--inverse);
+  --radius-sm: var(--rayon-petit);
+  --radius-md: var(--rayon-bouton);
+  --radius-lg: var(--rayon-bouton);
+  --radius-xl: var(--rayon-carte);
 }
 
 :root {
-  --font-affichage: var(--nf-affichage), "Barlow Semi Condensed", sans-serif;
-  --font-texte: var(--nf-texte), sans-serif;
-  --font-serre: var(--nf-serre), var(--nf-texte), sans-serif;
-  --radius: var(--rayon-touche);
-  --background: var(--sol);
-  --foreground: var(--craie);
-  --card: var(--boitier);
-  --card-foreground: var(--craie);
-  --popover: var(--boitier-haut);
-  --popover-foreground: var(--craie);
-  --primary: var(--craie);
-  --primary-foreground: var(--sol);
-  --secondary: var(--boitier);
-  --secondary-foreground: var(--craie);
-  --muted: var(--boitier);
-  --muted-foreground: var(--craie-2);
-  --accent: var(--boitier-haut);
-  --accent-foreground: var(--craie);
-  --destructive: var(--ambre);
-  --border: var(--arete);
-  --input: var(--arete);
-  --ring: var(--ambre);
+  --font-texte: var(--nf-texte), system-ui, sans-serif;
+  --font-chiffre: var(--nf-chiffre), ui-monospace, monospace;
+  --radius: var(--rayon-bouton);
+  --background: var(--fond);
+  --foreground: var(--texte);
+  --card: var(--surface);
+  --card-foreground: var(--texte);
+  --popover: var(--surface-haute);
+  --popover-foreground: var(--texte);
+  --primary: var(--inverse);
+  --primary-foreground: var(--sur-inverse);
+  --secondary: var(--surface);
+  --secondary-foreground: var(--texte);
+  --muted: var(--surface);
+  --muted-foreground: var(--texte-2);
+  --accent: var(--surface-haute);
+  --accent-foreground: var(--texte);
+  --destructive: var(--alerte);
+  --border: var(--filet);
+  --input: var(--contour);
+  --ring: var(--signal);
   color-scheme: dark;
 }
 
@@ -83,8 +85,9 @@ html {
     @apply border-border outline-ring;
   }
   :focus-visible {
-    outline: 2px solid var(--ambre);
+    outline: 1.5px solid var(--signal);
     outline-offset: 2px;
+    box-shadow: var(--anneau);
   }
 }
 

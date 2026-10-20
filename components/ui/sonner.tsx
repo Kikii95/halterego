@@ -19,10 +19,10 @@ const Toaster = ({ ...props }: ToasterProps) => {
           <Picto nom="info" className="size-5" />
         ),
         warning: (
-          <Picto nom="lampeEteinte" className="size-5 text-ambre" />
+          <Picto nom="lampeEteinte" className="size-5 text-alerte" />
         ),
         error: (
-          <Picto nom="lampeEteinte" className="size-5 text-ambre" />
+          <Picto nom="lampeEteinte" className="size-5 text-alerte" />
         ),
         loading: (
           <Picto nom="info" className="size-5 animate-pulse" />

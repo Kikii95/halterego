@@ -1,50 +1,41 @@
-/* HaltèrEgo : copie de design/claude-design/ds/project/tokens.css, générée depuis tokens.json par design/outils/ds.py. Ne pas éditer à la main. */
-:root, [data-theme="salle"] {
-  --sol: #141312;
-  --sol-granule: #2b2926;
-  --boitier: #1d1c1a;
-  --boitier-haut: #2a2926;
-  --vitre: #0e0d0c;
-  --arete: #3a3834;
-  --acier: #8d9096;
-  --acier-clair: #c4c7cc;
-  --craie: #ece9e1;
-  --craie-2: #b4b0a7;
-  --craie-3: #8f8b83;
-  --craie-halo: #ece9e140;
-  --led: #ff4436;
-  --led-eteint: #ff44360f;
-  --led-halo: #ff443659;
-  --ambre: #ffb21f;
-  --ambre-halo: #ffb21f40;
-  --disque-25: #d42a2f;
-  --disque-20: #1d5fc4;
-  --disque-15: #f0c130;
-  --disque-10: #2c9a4c;
-  --disque-5: #e9e7e1;
-  --disque-2-5: #26262a;
-  --disque-1-25: #a8acb3;
-  --arete-usinee: inset 0 1px 0 #3a3834;
-  --vitre-creux: inset 0 2px 6px #00000080;
-}
+/* HaltèrEgo : tokens de la DA « l'instrument » (docs/direction-artistique.md, retouche 1). Sombre neutre = référence.
+   Surfaces étagées par la seule luminosité, filets d'un pixel, UN accent (signal) porté en lumière. */
 :root {
-  --espace-1: 0.25rem;
-  --espace-2: 0.5rem;
-  --espace-3: 0.75rem;
-  --espace-4: 1rem;
-  --espace-6: 1.5rem;
-  --espace-8: 2rem;
-  --rayon-boitier: 0.375rem;
-  --rayon-touche: 0.5rem;
-  --font-affichage: "Big Shoulders Display", "Barlow Semi Condensed", sans-serif;
-  --font-texte: Barlow, sans-serif;
-  --font-serre: "Barlow Semi Condensed", Barlow, sans-serif;
+  --fond: #0b0b0c;
+  --creux: #060607;
+  --surface: #131314;
+  --surface-haute: #1b1b1d;
+  --filet: #232325;
+  --contour: #303033;
+  --contour-champ: #5c5c61;
+  --texte: #ededed;
+  --texte-2: #a1a1a6;
+  --texte-3: #86868b;
+  --signal: #c6f24e;
+  --signal-texte: #d4f77a;
+  --signal-doux: #12160a;
+  --signal-bord: #3d4a18;
+  --alerte: #ff6b5e;
+  --alerte-doux: #1c0e0d;
+  --inverse: #e4e4e6;
+  --sur-inverse: #0b0b0c;
+
+  --lueur: 0 0 6px rgb(198 242 78 / 0.6), 0 0 18px rgb(198 242 78 / 0.2);
+  --lueur-fine: drop-shadow(0 0 3px rgb(198 242 78 / 0.8)) drop-shadow(0 0 9px rgb(198 242 78 / 0.35));
+  --lustre: linear-gradient(180deg, rgb(255 255 255 / 0.025), transparent 3.5rem);
+  --ombre-relief: 0 1px 0 rgb(0 0 0 / 0.5), 0 0.875rem 2rem -1rem #000;
+  --ombre-survol: 0 1px 0 rgb(0 0 0 / 0.5), 0 1.125rem 2.5rem -1.125rem #000, 0 0 0 1px rgb(255 255 255 / 0.02);
+  --anneau: 0 0 0 3px rgb(198 242 78 / 0.14), 0 0 0.875rem rgb(198 242 78 / 0.1);
+  --fx-lueur-pointeur: rgb(198 242 78 / 0.07);
+  --fx-grain: 0.04;
+
+  --rayon-carte: 0.75rem;
+  --rayon-bouton: 0.5rem;
+  --rayon-petit: 0.375rem;
+
+  --font-texte: "Hanken Grotesk", system-ui, sans-serif;
+  --font-chiffre: "Geist Mono", ui-monospace, Menlo, monospace;
+
+  --courbe-sortie: cubic-bezier(0.2, 0.9, 0.3, 1);
+  --courbe-douce: cubic-bezier(0.6, 0, 0.2, 1);
 }
-.charge-geante { font-family: var(--font-affichage); font-size: 6rem; font-weight: 900; line-height: 0.85; }
-.titre-ecran { font-family: var(--font-affichage); font-size: 2.25rem; font-weight: 800; line-height: 0.95; letter-spacing: 0.01em; }
-.valeur { font-family: var(--font-affichage); font-size: 1.375rem; font-weight: 800; line-height: 1; }
-.corps { font-family: var(--font-texte); font-size: 1rem; font-weight: 400; line-height: 1.5; }
-.formule { font-family: var(--font-texte); font-size: 0.9375rem; font-weight: 400; line-height: 1.45; }
-.source { font-family: var(--font-texte); font-size: 0.8125rem; font-weight: 400; line-height: 1.4; font-style: italic; }
-.libelle { font-family: var(--font-serre); font-size: 0.875rem; font-weight: 600; line-height: 1.2; }
-.nav { font-family: var(--font-serre); font-size: 0.75rem; font-weight: 600; line-height: 1.2; }

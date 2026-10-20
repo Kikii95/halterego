@@ -1,45 +1,50 @@
-import { Afficheur } from "@/components/signature/Afficheur";
-import { BarreChargee } from "@/components/signature/BarreChargee";
-import { Lampes } from "@/components/signature/Lampes";
-import { Moletage } from "@/components/signature/Moletage";
+import { AnneauRepos } from "@/components/signature/AnneauRepos";
+import { PlanDeCharge } from "@/components/signature/PlanDeCharge";
+import { PointSerie } from "@/components/signature/PointSerie";
+import { Button } from "@/components/ui/button";
 import { disquesParCote } from "@/lib/training/disques";
 import { SEANCE_EXEMPLE as S } from "./donnees";
 
 const kg = (n: number) => String(n).replace(".", ",");
+const ETAT = { faite: "valide", prochaine: "a-faire", "a-faire": "a-faire" } as const;
 
-// Variante A retenue (design/HANDOFF.md) avec les trois corrections du juge.
+// Écran signature : le repos entre deux séries (design/HANDOFF.md).
 export function SeanceRepos() {
   const { parCote } = disquesParCote(S.prochaine.charge);
   return (
-    <div className="seance">
+    <div className="seance cascade">
       <header className="seance__tete">
-        <h1 className="titre-ecran seance__exercice">{S.exercice}</h1>
+        <h1 className="titre-ecran">{S.exercice}</h1>
         <span className="libelle">{S.rang}</span>
       </header>
       <section className="seance__repos" aria-label="Repos">
-        <Afficheur secondes={S.reposRestantS} autotest className="seance__afficheur" />
-        <p className="afficheur__legende">Repos avant la série {S.prochaine.numero}</p>
+        <AnneauRepos restant={S.reposRestantS} total={S.reposTotalS} legende={`Repos · série ${S.prochaine.numero}`} className="seance__anneau" />
       </section>
-      <section className="seance__suite" aria-label="Prochaine série">
-        <Moletage className="seance__moletage" />
-        <p className="libelle m-0">Ensuite</p>
-        <p className="chiffre charge-geante m-0">
-          {kg(S.prochaine.charge)}<span className="unite">kg</span><span className="serie__fois">×</span>{S.prochaine.reps}
+      <section className="surface seance__suite" data-lueur aria-label="Prochaine série">
+        <span className="libelle">Prochaine série</span>
+        <p className="charge-geante m-0">
+          {kg(S.prochaine.charge)}<span className="unite">kg</span>
+          <span className="charge-geante__fois">×</span>{S.prochaine.reps}
         </p>
-        <BarreChargee charge={S.prochaine.charge} />
-        <p className="barre__detail">Par côté : {parCote.map(kg).join(" + ")}</p>
+        <PlanDeCharge charge={S.prochaine.charge} />
+        <p className="plan__legende">
+          <span>Par côté</span>
+          {parCote.map((d, i) => <span key={i} className="chiffre">{kg(d)}</span>)}
+          <span>kg</span>
+        </p>
       </section>
-      <ol className="bande-series" aria-label="Séries de l'exercice">
+      <ol className="surface seance__series series" aria-label="Séries de l'exercice">
         {S.series.map((s) => (
-          <li key={s.numero} className={`bande-series__pastille bande-series__pastille--${s.etat}`}>
-            <span className="chiffre">{kg(s.charge)}×{s.reps}</span>
-            <Lampes verdict={s.etat === "faite" ? "valide" : "a-faire"} />
+          <li key={s.numero} className={`series__ligne series__ligne--${s.etat}`}>
+            <span className="libelle">Série {s.numero}</span>
+            <span className="series__valeur">{kg(s.charge)} × {s.reps}</span>
+            <PointSerie etat={ETAT[s.etat]} />
           </li>
         ))}
       </ol>
       <div className="seance__actions">
-        <button type="button" className="pas">+30 s</button>
-        <button type="button" className="pas">Passer</button>
+        <Button variant="outline" size="lg">+30 s</Button>
+        <Button size="lg">Passer le repos</Button>
       </div>
     </div>
   );

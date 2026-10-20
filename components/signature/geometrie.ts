@@ -1,29 +1,4 @@
-// Géométrie des dessins signature (unités du viewBox SVG, pas des pixels d'écran). Source : design/outils/dessins.py.
-
-export const SEGMENTS = {
-  a: "M8,6 L14,0 L46,0 L52,6 L46,12 L14,12 Z",
-  b: "M54,8 L60,14 L60,44 L54,50 L48,44 L48,14 Z",
-  c: "M54,54 L60,60 L60,90 L54,96 L48,90 L48,60 Z",
-  d: "M8,98 L14,92 L46,92 L52,98 L46,104 L14,104 Z",
-  e: "M6,54 L12,60 L12,90 L6,96 L0,90 L0,60 Z",
-  f: "M6,8 L12,14 L12,44 L6,50 L0,44 L0,14 Z",
-  g: "M8,52 L14,46 L46,46 L52,52 L46,58 L14,58 Z",
-} as const;
-
-export type Segment = keyof typeof SEGMENTS;
-
-export const CHIFFRES: Record<string, string> = {
-  "0": "abcdef",
-  "1": "bc",
-  "2": "abged",
-  "3": "abgcd",
-  "4": "fgbc",
-  "5": "afgcd",
-  "6": "afgedc",
-  "7": "abc",
-  "8": "abcdefg",
-  "9": "abcdfg",
-};
+// Géométrie du plan de charge (unités du viewBox SVG, pas des pixels d'écran).
 
 // Hauteur et épaisseur de profil de chaque disque, proportionnelles aux disques IPF.
 export const PROFIL_DISQUE: Record<number, { h: number; l: number }> = {

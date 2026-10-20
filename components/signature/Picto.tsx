@@ -1,20 +1,19 @@
 import type { SVGProps } from "react";
 
-// Pictogrammes au trait d'acier (DA § 7) : 1,75 px à 24 px, extrémités carrées, angles vifs, sans remplissage.
+// Pictogrammes de la DA (§ 7) : trait de 1,6 à 24 px, extrémités et angles arrondis, sans remplissage.
 const TRACES = {
   jour: (
     <>
-      <rect x="3" y="6" width="18" height="12" />
-      <path d="M7 9v6M10 9v6M14 9h3v6h-3" />
+      <rect x="3.5" y="5" width="17" height="15" rx="3" />
+      <path d="M3.5 10h17M8 3v4M16 3v4" />
+      <circle cx="12" cy="15" r="1.25" />
     </>
   ),
   seance: (
     <>
-      <path d="M1 12h22" />
-      <rect x="5" y="6" width="2.5" height="12" />
-      <rect x="16.5" y="6" width="2.5" height="12" />
-      <rect x="3" y="8.5" width="2" height="7" />
-      <rect x="19" y="8.5" width="2" height="7" />
+      <path d="M7.5 12h9M2 12h1.5M20.5 12H22" />
+      <rect x="4.5" y="6" width="3" height="12" rx="1.5" />
+      <rect x="16.5" y="6" width="3" height="12" rx="1.5" />
     </>
   ),
   repas: (

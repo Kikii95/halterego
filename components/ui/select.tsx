@@ -51,7 +51,7 @@ function SelectTrigger({
     >
       {children}
       <SelectPrimitive.Icon asChild>
-        <Picto nom="bas" className="pointer-events-none size-4 text-craie-2" />
+        <Picto nom="bas" className="pointer-events-none size-4 text-texte-2" />
       </SelectPrimitive.Icon>
     </SelectPrimitive.Trigger>
   )

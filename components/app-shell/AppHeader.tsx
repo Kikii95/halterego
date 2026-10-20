@@ -6,8 +6,8 @@ export function AppHeader() {
   return (
     <header className="entete-app pt-safe">
       <Link href="/" className="flex min-h-touch items-center gap-2.5">
-        <Embleme className="size-8" />
-        <span className="font-heading text-2xl font-extrabold uppercase">{APP.NAME}</span>
+        <Embleme className="size-7" />
+        <span className="entete-app__nom">{APP.NAME}</span>
       </Link>
     </header>
   );

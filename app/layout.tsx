@@ -1,16 +1,16 @@
 import type { Metadata, Viewport } from "next";
-import { Barlow, Barlow_Semi_Condensed, Big_Shoulders } from "next/font/google";
+import { Geist_Mono, Hanken_Grotesk } from "next/font/google";
 import { Toaster } from "@/components/ui/sonner";
 import { ThemeProvider } from "@/components/theme-provider";
 import { ServiceWorkerRegister } from "@/components/pwa/ServiceWorkerRegister";
 import { InstallPrompt } from "@/components/pwa/InstallPrompt";
+import { SuiviPointeur } from "@/components/signature/SuiviPointeur";
 import { APP, THEME } from "@/core/constants";
 import "./globals.css";
 
 // Polices de la DA (§ 4), servies par l'app : disponibles hors ligne une fois mises en cache.
-const affichage = Big_Shoulders({ subsets: ["latin", "latin-ext"], weight: "variable", axes: ["opsz"], variable: "--nf-affichage" });
-const texte = Barlow({ subsets: ["latin", "latin-ext"], weight: ["400", "500", "600"], style: ["normal", "italic"], variable: "--nf-texte" });
-const serre = Barlow_Semi_Condensed({ subsets: ["latin", "latin-ext"], weight: ["500", "600", "700"], variable: "--nf-serre" });
+const texte = Hanken_Grotesk({ subsets: ["latin", "latin-ext"], style: ["normal", "italic"], variable: "--nf-texte" });
+const chiffre = Geist_Mono({ subsets: ["latin", "latin-ext"], variable: "--nf-chiffre" });
 
 export const metadata: Metadata = {
   applicationName: APP.NAME,
@@ -28,7 +28,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: THEME.SOL,
+  themeColor: THEME.FOND,
   colorScheme: "dark",
   width: "device-width",
   initialScale: 1,
@@ -37,13 +37,14 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="fr" className={`h-full ${affichage.variable} ${texte.variable} ${serre.variable}`} suppressHydrationWarning>
-      <body className="sol flex min-h-full flex-col">
+    <html lang="fr" className={`h-full ${texte.variable} ${chiffre.variable}`} suppressHydrationWarning>
+      <body className="fond flex min-h-full flex-col">
         <ThemeProvider attribute="class" forcedTheme="dark" disableTransitionOnChange>
           {children}
           <Toaster position="top-center" />
           <ServiceWorkerRegister />
           <InstallPrompt />
+          <SuiviPointeur />
         </ThemeProvider>
       </body>
     </html>
