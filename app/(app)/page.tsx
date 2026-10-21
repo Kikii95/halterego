@@ -1,28 +1,31 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { ApercuCibles } from "@/components/profil/ApercuCibles";
+import { PeseeDuMatin } from "@/components/journal/PeseeDuMatin";
+import { ResteDuJour } from "@/components/journal/ResteDuJour";
 import { SeanceDuJour } from "@/components/seance/SeanceDuJour";
 import { PageHeader } from "@/components/shared/PageHeader";
 import { LIBELLE_OBJECTIF } from "@/lib/nutrition";
 import { getAccountTimezone, requireAccountId } from "@/lib/server/current-user";
+import { getResumeDuJour } from "@/lib/server/services/journal.service";
 import { getCiblesDuJour } from "@/lib/server/services/profil.service";
 import { getEtatSeance } from "@/lib/server/services/seance.service";
 
 export const metadata: Metadata = { title: "Aujourd'hui" };
 
-// Aujourd'hui : les cibles du jour et leur calcul, puis la séance du jour. Le journal des repas (P4) en déduira le restant.
+// Aujourd'hui : ce qu'il reste à manger et son calcul, les macros, la pesée du matin, la séance du jour.
 export default async function TodayPage() {
   const accountId = await requireAccountId();
-  const [jour, timezone, seance] = await Promise.all([
+  const [jour, timezone, seance, resume] = await Promise.all([
     getCiblesDuJour(accountId),
     getAccountTimezone(accountId),
     getEtatSeance(accountId),
+    getResumeDuJour(accountId),
   ]);
   if (!jour) redirect("/onboarding/profil");
   const date = new Date().toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long", timeZone: timezone });
   return (
-    <div className="grid gap-6 cascade">
+    <div className="grid gap-6 cascade aujourdhui">
       <PageHeader
         title="Aujourd'hui"
         description={`${date} · ${LIBELLE_OBJECTIF[jour.profil.objectif].nom}`}
@@ -32,8 +35,13 @@ export default async function TodayPage() {
           </Link>
         }
       />
-      <ApercuCibles cibles={jour.cibles} />
-      <SeanceDuJour etat={seance} />
+      <div className="aujourdhui__colonne">
+        <ResteDuJour cibles={jour.cibles} mange={resume.total} nbLignes={resume.nbLignes} />
+      </div>
+      <div className="aujourdhui__colonne">
+        <PeseeDuMatin jour={resume.jour} peseeKg={resume.peseeKg} suggestionKg={jour.profil.poidsKg} />
+        <SeanceDuJour etat={seance} />
+      </div>
     </div>
   );
 }

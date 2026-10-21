@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.3.0 — 21/10/2026
+
+Phase 4, journal alimentaire. Une journée type se recopie et se corrige en quelques touches.
+
+- Table CIQUAL 2025 embarquée (3 322 aliments) et recherche tolérante aux accents, tes aliments en tête.
+- Open Food Facts à la demande, appelé par le serveur seulement, réponses gardées 7 jours.
+- Aliments perso (pour 100 g, énergie contrôlée contre les macros), récents avec leur dernière quantité, favoris.
+- Quatre repas, repas proposé selon l'heure, « comme hier » par repas ou pour toute la journée, correction et retrait.
+- Valeurs nutritionnelles figées à la saisie : une base mise à jour ne réécrit pas le passé.
+- Aujourd'hui : kcal restantes avec leur calcul, jauges de macros, pesée du matin.
+- Repas, favoris, aliments perso et pesées dans l'export et l'effacement RGPD.
+
+Sources : Anses. 2025. Table de composition nutritionnelle des aliments Ciqual (Licence Ouverte) ·
+Open Food Facts, base collaborative (ODbL).
+
 ## 0.2.0 — 21/10/2026
 
 Phase 3, séances. Carnet hors ligne, trois programmes, double progression, e1RM.

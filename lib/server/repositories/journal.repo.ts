@@ -1,0 +1,101 @@
+import { and, asc, desc, eq } from "drizzle-orm";
+import { JOURNAL } from "@/core/constants";
+import { favori, ligneRepas, pesee, type FavoriRecord, type LigneRepasRecord, type NewLigneRepas, type PeseeRecord } from "@/db/schema";
+import { defaultDb, type DB } from "./base";
+
+// Accès DB du journal : lignes de repas, favoris, pesées. Toujours filtré par compte.
+
+export async function lignesDuJour(accountId: string, jour: string, database: DB = defaultDb): Promise<LigneRepasRecord[]> {
+  return database
+    .select()
+    .from(ligneRepas)
+    .where(and(eq(ligneRepas.accountId, accountId), eq(ligneRepas.jour, jour)))
+    .orderBy(asc(ligneRepas.createdAt));
+}
+
+// Rejouable : la même ligne envoyée deux fois (double tap, réseau capricieux) n'en crée qu'une.
+export async function ajouterLignes(lignes: readonly NewLigneRepas[], database: DB = defaultDb): Promise<void> {
+  if (lignes.length === 0) return;
+  await database.insert(ligneRepas).values([...lignes]).onConflictDoNothing({ target: ligneRepas.id });
+}
+
+export async function findLigne(id: string, database: DB = defaultDb): Promise<LigneRepasRecord | null> {
+  const [row] = await database.select().from(ligneRepas).where(eq(ligneRepas.id, id)).limit(1);
+  return row ?? null;
+}
+
+export async function modifierQuantite(id: string, accountId: string, quantiteG: number, database: DB = defaultDb): Promise<void> {
+  await database.update(ligneRepas).set({ quantiteG }).where(and(eq(ligneRepas.id, id), eq(ligneRepas.accountId, accountId)));
+}
+
+export async function supprimerLigne(id: string, accountId: string, database: DB = defaultDb): Promise<void> {
+  await database.delete(ligneRepas).where(and(eq(ligneRepas.id, id), eq(ligneRepas.accountId, accountId)));
+}
+
+// Les dernières lignes saisies, pour en tirer les aliments récents et leur dernière quantité.
+export async function dernieresLignes(accountId: string, database: DB = defaultDb): Promise<LigneRepasRecord[]> {
+  return database
+    .select()
+    .from(ligneRepas)
+    .where(eq(ligneRepas.accountId, accountId))
+    .orderBy(desc(ligneRepas.createdAt))
+    .limit(JOURNAL.RECENTS_LIGNES_LUES);
+}
+
+export async function listerFavoris(accountId: string, database: DB = defaultDb): Promise<FavoriRecord[]> {
+  return database.select().from(favori).where(eq(favori.accountId, accountId)).orderBy(asc(favori.nom)).limit(JOURNAL.FAVORIS_MAX);
+}
+
+export async function ajouterFavori(input: typeof favori.$inferInsert, database: DB = defaultDb): Promise<void> {
+  await database.insert(favori).values(input).onConflictDoNothing();
+}
+
+export async function retirerFavori(accountId: string, source: FavoriRecord["source"], ref: string, database: DB = defaultDb): Promise<boolean> {
+  const rows = await database
+    .delete(favori)
+    .where(and(eq(favori.accountId, accountId), eq(favori.source, source), eq(favori.ref, ref)))
+    .returning({ ref: favori.ref });
+  return rows.length > 0;
+}
+
+export async function enregistrerPesee(accountId: string, jour: string, poidsKg: number, database: DB = defaultDb): Promise<void> {
+  await database
+    .insert(pesee)
+    .values({ accountId, jour, poidsKg })
+    .onConflictDoUpdate({ target: [pesee.accountId, pesee.jour], set: { poidsKg, updatedAt: new Date() } });
+}
+
+export async function peseeDuJour(accountId: string, jour: string, database: DB = defaultDb): Promise<PeseeRecord | null> {
+  const [row] = await database.select().from(pesee).where(and(eq(pesee.accountId, accountId), eq(pesee.jour, jour))).limit(1);
+  return row ?? null;
+}
+
+export async function dernierePesee(accountId: string, database: DB = defaultDb): Promise<PeseeRecord | null> {
+  const [row] = await database.select().from(pesee).where(eq(pesee.accountId, accountId)).orderBy(desc(pesee.jour)).limit(1);
+  return row ?? null;
+}
+
+export async function toutPourExport(accountId: string, database: DB = defaultDb) {
+  const [lignes, favoris, pesees] = await Promise.all([
+    database.select().from(ligneRepas).where(eq(ligneRepas.accountId, accountId)).orderBy(asc(ligneRepas.jour), asc(ligneRepas.createdAt)),
+    database.select().from(favori).where(eq(favori.accountId, accountId)).orderBy(asc(favori.nom)),
+    database.select().from(pesee).where(eq(pesee.accountId, accountId)).orderBy(asc(pesee.jour)),
+  ]);
+  return { lignes, favoris, pesees };
+}
+
+export const journalRepository = {
+  lignesDuJour,
+  ajouterLignes,
+  findLigne,
+  modifierQuantite,
+  supprimerLigne,
+  dernieresLignes,
+  listerFavoris,
+  ajouterFavori,
+  retirerFavori,
+  enregistrerPesee,
+  peseeDuJour,
+  dernierePesee,
+  toutPourExport,
+};

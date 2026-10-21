@@ -1,0 +1,154 @@
+/* Journal (P4) : repas, aliments, pesée. DA « l'instrument » : trouver vite, doser au pouce, voir le calcul.
+   Le signal marque le repas qui reçoit l'ajout et la quantité choisie ; tout le reste en gris étagés. */
+
+/* ---------- Écran Repas : saisie puis journée sur mobile, côte à côte dès 64 em ---------- */
+.repas-ecran { display: grid; gap: 1.25rem; align-items: start; }
+.repas-ecran__saisie, .repas-ecran__jour { display: grid; gap: 1rem; min-width: 0; }
+@media (min-width: 64em) {
+  .repas-ecran { grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); column-gap: clamp(2rem, 4vw, 5rem); }
+  .repas-ecran__saisie { position: sticky; top: 1.5rem; }
+}
+.repas-ecran[aria-busy="true"] .journee { opacity: 0.7; transition: opacity 0.2s; }
+.page-etroite { max-width: min(100%, 48rem); }
+
+/* ---------- Recherche : un champ, une veille lumineuse pendant la requête ---------- */
+.recherche { display: grid; gap: 1rem; }
+.recherche__champ {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 3.5rem;
+  padding-inline: 1rem;
+  border: 1px solid var(--contour-champ);
+  border-radius: var(--rayon-carte);
+  background: var(--creux);
+  overflow: hidden;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.recherche__champ:focus-within { border-color: var(--signal-bord); box-shadow: var(--anneau); }
+.recherche__champ input { flex: 1; min-width: 0; min-height: 3.25rem; padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; color: var(--texte); font-size: 1.0625rem; outline: none; }
+.recherche__champ input:focus, .recherche__champ input:focus-visible { outline: none; box-shadow: none; border: 0; }
+.recherche__champ input::placeholder { color: var(--texte-3); }
+.recherche__champ input::-webkit-search-cancel-button { filter: grayscale(1) brightness(1.6); }
+.recherche__picto { color: var(--texte-3); }
+.recherche__champ:focus-within .recherche__picto { color: var(--signal-texte); }
+.recherche__veille { position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: linear-gradient(90deg, transparent, var(--signal), transparent); background-size: 40% 100%; background-repeat: no-repeat; animation: balaye 0.9s linear infinite; box-shadow: var(--lueur); }
+@keyframes balaye { from { background-position: -40% 0; } to { background-position: 140% 0; } }
+.recherche__erreur { margin: 0; color: var(--alerte); font-size: 0.875rem; }
+.recherche__plus { display: grid; gap: 0.5rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); }
+
+/* ---------- Listes d'aliments : nom, provenance, énergie à droite ---------- */
+.aliments { display: grid; gap: 0.5rem; }
+.aliments h2 { margin: 0; }
+.aliments__vide { margin: 0; color: var(--texte-3); font-size: 0.9375rem; }
+.aliments__liste { list-style: none; margin: 0; padding: 0; display: grid; border: 1px solid var(--filet); border-radius: var(--rayon-carte); background: var(--surface); overflow: hidden; }
+.aliments__liste li { animation: arrive 0.32s var(--courbe-sortie) both; animation-delay: calc(var(--i, 0) * 28ms); }
+.aliments__liste li + li { border-top: 1px solid var(--filet); }
+.aliment {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: "nom valeur" "detail valeur";
+  align-items: center;
+  gap: 0.125rem 1rem;
+  width: 100%;
+  min-height: 3.5rem;
+  padding: 0.625rem 1rem;
+  text-align: left;
+  background: transparent;
+  color: inherit;
+  transition: background-color 0.15s;
+}
+.aliment:hover { background: var(--surface-haute); }
+.aliment:active { background: var(--signal-doux); }
+.aliment:focus-visible { outline: 1.5px solid var(--signal); outline-offset: -2px; }
+.aliment__nom { grid-area: nom; color: var(--texte); font-size: 0.9875rem; line-height: 1.3; }
+.aliment__detail { grid-area: detail; color: var(--texte-3); font-size: 0.8125rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.aliment__valeur { grid-area: valeur; color: var(--texte-2); font-size: 0.9375rem; white-space: nowrap; }
+.aliment__valeur .unite { font-size: 0.75rem; }
+
+/* ---------- Dosage : la quantité au pouce, ce qu'elle apporte ---------- */
+.ajout { display: grid; gap: 1.25rem; padding: clamp(1.125rem, 2.5vw, 1.5rem); animation: arrive 0.36s var(--courbe-sortie) both; }
+.ajout__tete { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; }
+.ajout__titre { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.375rem; min-width: 0; }
+.ajout__detail { color: var(--texte-3); font-size: 0.8125rem; }
+.ajout__nom { margin: 0; font-size: clamp(1.25rem, 3.5vw, 1.625rem); font-weight: 600; letter-spacing: -0.025em; line-height: 1.15; }
+.ajout__favori { display: grid; place-items: center; flex: none; width: 2.75rem; height: 2.75rem; border: 1px solid var(--contour); border-radius: 50%; background: var(--surface-haute); color: var(--texte-3); transition: color 0.2s, border-color 0.2s, filter 0.2s; }
+.ajout__favori[aria-pressed="true"] { color: var(--signal); border-color: var(--signal-bord); filter: var(--lueur-fine); }
+.ajout__favori:active { transform: scale(0.92); }
+.ajout__rapides { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.pastille-quantite { min-height: 2.75rem; padding-inline: 1rem; border: 1px solid var(--contour); border-radius: 999rem; background: var(--surface-haute); color: var(--texte-2); font-family: var(--font-chiffre); font-size: 0.875rem; transition: color 0.2s, border-color 0.2s, box-shadow 0.2s; }
+.pastille-quantite:hover { border-color: var(--contour-champ); color: var(--texte); }
+.pastille-quantite[aria-pressed="true"] { color: var(--signal-texte); border-color: var(--signal-bord); box-shadow: 0 0 1rem -0.4rem rgb(198 242 78 / 0.45); }
+.ajout__apport { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: end; gap: 0.75rem; margin: 0; padding-top: 1rem; border-top: 1px solid var(--filet); }
+.ajout__apport dd { margin: 0; white-space: nowrap; }
+.ajout__kcal { grid-column: 1 / -1; }
+@media (min-width: 40em) {
+  .ajout__apport { grid-template-columns: minmax(0, 1.6fr) repeat(3, minmax(0, 1fr)); }
+  .ajout__kcal { grid-column: auto; }
+}
+.ajout__kcal dd { display: inline-block; font-weight: 250; font-size: clamp(2.25rem, 9vw, 3.25rem); line-height: 1; letter-spacing: -0.045em; font-variant-numeric: tabular-nums; animation: allume 0.6s var(--courbe-sortie); }
+.ajout__kcal .unite { font-size: 0.875rem; letter-spacing: 0; }
+.ajout__macro { display: grid; gap: 0.25rem; }
+.ajout__macro .chiffre { font-size: 1.0625rem; color: var(--texte); }
+.ajout__macro .unite, .ajout__kcal .unite { font-size: 0.8125rem; }
+.ajout__actions { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 0.75rem; }
+
+/* ---------- La journée : un bloc par repas, le repas actif relevé d'un filet de signal ---------- */
+.journee { display: grid; overflow: hidden; }
+.bloc-repas { display: grid; border-top: 1px solid var(--filet); transition: background-color 0.2s, box-shadow 0.2s; }
+.bloc-repas:first-child { border-top: 0; }
+.bloc-repas--actif { box-shadow: inset 2px 0 0 var(--signal); background: linear-gradient(90deg, var(--signal-doux), transparent 55%); }
+.bloc-repas__tete { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; min-height: 3.25rem; padding: 0.75rem 1rem 0.5rem; background: transparent; color: inherit; text-align: left; }
+.bloc-repas__nom { font-weight: 600; letter-spacing: -0.015em; font-size: 1.0625rem; }
+.bloc-repas--actif .bloc-repas__nom::after { content: " · ici"; font-family: var(--font-chiffre); font-weight: 400; font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--signal-texte); }
+.bloc-repas__kcal { color: var(--texte-2); }
+.bloc-repas__kcal .unite, .totaux__mange .unite { font-size: 0.875rem; letter-spacing: 0; }
+.bloc-repas__vide { margin: 0; padding: 0 1rem 0.875rem; color: var(--texte-3); font-size: 0.875rem; }
+.bloc-repas__lignes { list-style: none; margin: 0; padding: 0 0 0.375rem; display: grid; }
+.bloc-repas__lignes li { animation: arrive 0.32s var(--courbe-sortie) both; }
+.ligne-repas { display: grid; grid-template-columns: minmax(0, 1fr) auto 4ch; align-items: baseline; gap: 0.75rem; width: 100%; min-height: 2.75rem; padding: 0.375rem 1rem; background: transparent; color: inherit; text-align: left; }
+.ligne-repas:hover { background: var(--surface-haute); }
+.ligne-repas__nom { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--texte); font-size: 0.9375rem; }
+.ligne-repas__g { color: var(--texte-3); font-size: 0.875rem; }
+.ligne-repas__kcal { color: var(--texte-2); font-size: 0.9375rem; text-align: right; }
+.editeur-ligne { display: grid; gap: 0.875rem; margin: 0.25rem 0.75rem 0.75rem; padding: 1rem; border: 1px solid var(--signal-bord); border-radius: var(--rayon-carte); background: var(--surface-haute); animation: arrive 0.28s var(--courbe-sortie) both; }
+.editeur-ligne__actions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.5rem; }
+
+/* « Comme hier » : bouton à contour pleine largeur (HANDOFF), le compte de la veille à droite. */
+.comme-hier { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "picto libelle" "picto detail"; align-items: center; gap: 0.125rem 0.75rem; padding-block: 0.5rem; margin: 0 1rem 0.875rem; min-height: 3rem; padding-inline: 1rem; border: 1px dashed var(--contour-champ); border-radius: var(--rayon-bouton); background: transparent; color: var(--texte-2); text-align: left; transition: color 0.2s, border-color 0.2s, box-shadow 0.2s; }
+.comme-hier:hover { color: var(--texte); border-color: var(--signal-bord); border-style: solid; box-shadow: 0 0 1rem -0.4rem rgb(198 242 78 / 0.35); }
+.comme-hier > .picto { grid-area: picto; }
+.comme-hier > span:not(.comme-hier__detail) { grid-area: libelle; }
+.comme-hier__detail { grid-area: detail; color: var(--texte-3); font-size: 0.8125rem; }
+.comme-hier--journee { margin: 0; min-height: 3.5rem; border-style: solid; border-color: var(--contour); background: var(--surface); }
+
+/* ---------- Totaux du jour ---------- */
+.totaux { display: grid; gap: 1.25rem; padding: clamp(1.125rem, 2.5vw, 1.5rem); }
+.totaux__tete { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.5rem 1rem; }
+.totaux__mange { margin: 0; }
+.totaux__mange .grand-chiffre { font-size: clamp(2.25rem, 8vw, 3rem); line-height: 1; }
+.totaux__reste { color: var(--texte-2); }
+
+/* ---------- Navigation par jour ---------- */
+.nav-jour { display: flex; gap: 0.5rem; }
+.nav-jour__fleche { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border: 1px solid var(--contour); border-radius: 50%; color: var(--texte-2); transition: color 0.2s, border-color 0.2s; }
+a.nav-jour__fleche:hover { color: var(--texte); border-color: var(--signal-bord); }
+span.nav-jour__fleche { border-color: var(--filet); }
+
+/* ---------- Aujourd'hui : reste et macros, puis pesée et séance ---------- */
+.aujourdhui__colonne { display: grid; gap: 1.5rem; align-content: start; min-width: 0; }
+@media (min-width: 64em) {
+  .aujourdhui { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); column-gap: clamp(2rem, 4vw, 5rem); align-items: start; }
+  .aujourdhui > :first-child { grid-column: 1 / -1; }
+}
+.pesee { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0.75rem 1rem; padding: clamp(1rem, 2.5vw, 1.25rem); }
+.pesee .libelle { grid-column: 1 / -1; }
+.pesee__valeur { margin: 0; }
+.pesee__valeur .grand-chiffre { font-size: clamp(2rem, 7vw, 2.75rem); line-height: 1; }
+.pesee__valeur .unite { font-size: 0.875rem; }
+.pesee__champ input { font-size: 1.125rem; }
+
+@media (prefers-reduced-motion: reduce) {
+  .recherche__veille { animation: none; background-position: 50% 0; }
+}

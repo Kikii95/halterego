@@ -1,5 +1,7 @@
 import { accountRepository } from "../repositories/account.repo";
+import { alimentRepository } from "../repositories/aliment.repo";
 import { consentRepository } from "../repositories/consent.repo";
+import { journalRepository } from "../repositories/journal.repo";
 import { profilRepository } from "../repositories/profil.repo";
 import { seanceRepository } from "../repositories/seance.repo";
 
@@ -32,12 +34,34 @@ function exportEntrainement({ programme, seances, series }: Entrainement) {
   };
 }
 
+type Journal = Awaited<ReturnType<typeof journalRepository.toutPourExport>>;
+type AlimentsPerso = Awaited<ReturnType<typeof alimentRepository.listerPerso>>;
+
+const pour100 = (r: { kcal: number; proteines: number; glucides: number; lipides: number }) => ({
+  kcal: r.kcal,
+  proteines: r.proteines,
+  glucides: r.glucides,
+  lipides: r.lipides,
+});
+
+// Journal alimentaire : repas (valeurs pour 100 g figées à la saisie), favoris, aliments perso, pesées.
+function exportJournal({ lignes, favoris, pesees }: Journal, perso: AlimentsPerso) {
+  return {
+    repas: lignes.map((l) => ({ jour: l.jour, repas: l.repas, source: l.source, ref: l.ref, nom: l.nom, quantiteG: l.quantiteG, pour100g: pour100(l), noteA: l.createdAt })),
+    favoris: favoris.map((f) => ({ source: f.source, ref: f.ref, nom: f.nom })),
+    alimentsPerso: perso.map((a) => ({ id: a.id, nom: a.nom, portionG: a.portionG, pour100g: pour100(a), creeA: a.createdAt })),
+    pesees: pesees.map((p) => ({ jour: p.jour, poidsKg: p.poidsKg, noteA: p.updatedAt })),
+  };
+}
+
 async function loadAll(accountId: string) {
-  const [account, consents, profil, entrainement] = await Promise.all([
+  const [account, consents, profil, entrainement, journal, perso] = await Promise.all([
     accountRepository.findById(accountId),
     consentRepository.listActive(accountId),
     profilRepository.findByAccount(accountId),
     seanceRepository.toutPourExport(accountId),
+    journalRepository.toutPourExport(accountId),
+    alimentRepository.listerPerso(accountId),
   ]);
   return {
     account: account
@@ -58,12 +82,13 @@ async function loadAll(accountId: string) {
         }
       : null,
     ...exportEntrainement(entrainement),
+    ...exportJournal(journal, perso),
   };
 }
 
 // Feuille plate : une ligne par donnee (rubrique, champ, valeur, date).
 async function toCsv(accountId: string): Promise<string> {
-  const { consents, profil, seances } = await loadAll(accountId);
+  const { consents, profil, seances, repas, pesees } = await loadAll(accountId);
   const header = ["rubrique", "champ", "valeur", "date"].join(",");
   const rows = consents.map((c) =>
     ["consentement", c.purpose, c.granted, c.grantedAt.toISOString()].map(csvCell).join(","),
@@ -80,6 +105,8 @@ async function toCsv(accountId: string): Promise<string> {
       rows.push(["serie", champ, `${x.chargeKg} kg × ${x.reps}`, x.faiteA.toISOString()].map(csvCell).join(","));
     }
   }
+  for (const l of repas) rows.push(["repas", `${l.jour} · ${l.repas} · ${l.nom}`, `${l.quantiteG} g`, l.noteA.toISOString()].map(csvCell).join(","));
+  for (const p of pesees) rows.push(["pesee", p.jour, `${p.poidsKg} kg`, p.noteA.toISOString()].map(csvCell).join(","));
   return [header, ...rows].join("\n");
 }
 

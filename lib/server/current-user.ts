@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
-import { accountRepository } from "./repositories/account.repo";
+import { fuseauDuCompte } from "./services/fuseau";
 
 export async function getAccountId(): Promise<string | null> {
   const session = await auth();
@@ -15,6 +15,5 @@ export async function requireAccountId(): Promise<string> {
 }
 
 export async function getAccountTimezone(accountId: string): Promise<string> {
-  const account = await accountRepository.findById(accountId);
-  return account?.timezone ?? "Europe/Paris";
+  return fuseauDuCompte(accountId);
 }

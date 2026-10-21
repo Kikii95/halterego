@@ -5,8 +5,10 @@ import { DB as DB_CONST } from "@/core/constants";
 import { LOCAL_DSN } from "@/core/settings";
 
 // `prepare: false` + pool reduit sous serverless → compatible Neon pooled (pgbouncer).
+// DB_POOL_MAX (local seulement) : 1 pour une base a session unique (PGlite servie en socket pour un essai).
+const poolMax = Number(process.env.DB_POOL_MAX) || (process.env.VERCEL ? DB_CONST.MAX_CONNECTIONS_SERVERLESS : DB_CONST.MAX_CONNECTIONS_LOCAL);
 const client = postgres(process.env.DATABASE_URL ?? LOCAL_DSN, {
-  max: process.env.VERCEL ? DB_CONST.MAX_CONNECTIONS_SERVERLESS : DB_CONST.MAX_CONNECTIONS_LOCAL,
+  max: poolMax,
   prepare: false,
 });
 
