@@ -1,6 +1,6 @@
 // Service worker — cache STATIQUE UNIQUEMENT. Ne met JAMAIS en cache de reponse
 // authentifiee, d'API, de RSC ou de donnee de sante (RGPD art. 9).
-const CACHE = "halterego-static-v1";
+const CACHE = "halterego-static-v2";
 const OFFLINE_URL = "/offline";
 const PRECACHE = [OFFLINE_URL, "/manifest.webmanifest"];
 
@@ -88,7 +88,7 @@ self.addEventListener("notificationclick", (event) => {
 const OFFLINE_DB = "halterego-offline";
 const OFFLINE_STORE = "writes";
 const SYNC_TAG = "sync-writes";
-const REPLAY_ENDPOINTS = [];
+const REPLAY_ENDPOINTS = ["/api/seance/serie", "/api/seance/serie/supprimer", "/api/seance/terminer"];
 
 function offlineDb() {
   return new Promise((resolve, reject) => {
@@ -111,6 +111,11 @@ function idbReq(request) {
   });
 }
 
+// Recopie de lib/offline/statut.ts : 401, 408, 429 et 5xx = on reessaiera ; autre 4xx = refus definitif.
+function refusDefinitif(status) {
+  return status >= 400 && status < 500 && status !== 401 && status !== 408 && status !== 429;
+}
+
 async function flushWrites() {
   let db;
   try {
@@ -126,9 +131,12 @@ async function flushWrites() {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify(item.input),
+        redirect: "manual", // une redirection (vers /login) n'est jamais un succes
       });
-      if (res.ok || res.status === 400) {
+      if ((res.ok && res.type !== "opaqueredirect") || refusDefinitif(res.status)) {
         await idbReq(db.transaction(OFFLINE_STORE, "readwrite").objectStore(OFFLINE_STORE).delete(item.id));
+      } else {
+        break; // on rejoue dans l'ordre : pas d'ecriture sautee
       }
     } catch (_e) {
       break; // reseau coupe → on reessaiera

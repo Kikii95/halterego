@@ -30,3 +30,13 @@ export const MACROS_EXEMPLE = [
   { macro: "glucides", grammes: 212, cible: 380 },
   { macro: "lipides", grammes: 48, cible: 85 },
 ] as const;
+
+// Historique d'exemple du carnet : le banc a touché le haut partout (la charge monte), le squat non.
+const serie = (chargeKg: number, reps: number) => ({ chargeKg, reps });
+export const HISTORIQUE_EXEMPLE = new Map([
+  ["squat", { derniereSeance: [serie(100, 8), serie(100, 7), serie(100, 7)], recordE1rm: 126 }],
+  ["developpe-couche", { derniereSeance: [serie(80, 10), serie(80, 10), serie(80, 10), serie(80, 10)], recordE1rm: 106 }],
+  ["rowing-barre", { derniereSeance: [serie(70, 12), serie(70, 11), serie(70, 10)], recordE1rm: 98 }],
+  ["leg-curl-assis", { derniereSeance: [serie(45, 15), serie(45, 15), serie(45, 15), serie(45, 15)], recordE1rm: 66 }],
+  ["elevations-laterales", { derniereSeance: [serie(10, 16), serie(10, 15), serie(10, 14)], recordE1rm: null }],
+]);

@@ -5,6 +5,7 @@
 @import "./styles/cadre.css";
 @import "./styles/composants.css";
 @import "./styles/formulaire.css";
+@import "./styles/seance.css";
 
 /* Direction artistique : docs/direction-artistique.md (« l'instrument »). Un seul thème, sombre neutre ; les variables
    shadcn ci-dessous sont réécrites aux tokens de la DA. Le signal est la seule couleur, le rouge ne dit que l'erreur. */

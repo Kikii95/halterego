@@ -5,7 +5,7 @@ import { Picto, type NomPicto } from "@/components/signature/Picto";
 
 const NAV: { label: string; picto: NomPicto; href: string }[] = [
   { label: "Aujourd'hui", picto: "jour", href: "/vitrine/jour" },
-  { label: "Séance", picto: "seance", href: "/vitrine" },
+  { label: "Séance", picto: "seance", href: "/vitrine/carnet" },
   { label: "Repas", picto: "repas", href: "#" },
   { label: "Bilan", picto: "bilan", href: "#" },
 ];

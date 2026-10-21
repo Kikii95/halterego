@@ -30,6 +30,8 @@ function hasSessionCookie(req: NextRequest): boolean {
 export function proxy(req: NextRequest) {
   const { pathname } = req.nextUrl;
   if (isPublic(pathname) || hasSessionCookie(req)) return NextResponse.next();
+  // Une API ne redirige jamais vers /login : la file hors ligne prendrait la page de connexion pour un succès.
+  if (pathname.startsWith("/api/")) return NextResponse.json({ ok: false, error: "Session expirée" }, { status: 401 });
   const url = new URL("/login", req.url);
   url.searchParams.set("callbackUrl", pathname);
   return NextResponse.redirect(url);

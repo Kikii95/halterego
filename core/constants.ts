@@ -38,6 +38,37 @@ export const NUTRITION = {
   POURCENT: 100,
 } as const;
 
+// Moteur d'entraînement (lib/training). Chaque valeur vient d'une source citée dans le module qui l'utilise.
+export const ENTRAINEMENT = {
+  EPLEY_DIVISEUR: 30,
+  E1RM_REPS_MAX: 12,
+  // Pas de charge par matériel : le plus petit saut réaliste (barre : deux disques de 1,25 kg).
+  INCREMENT_KG: { barre: 2.5, halteres: 2, machine: 5, poulie: 2.5, "poids-du-corps": 2.5 },
+  INCREMENT_MACHINE_ISOLATION_KG: 2.5,
+  REPOS_S: { LOURD: 180, POLYARTICULAIRE: 150, ISOLATION: 90 },
+  REPS_LOURDES_MAX: 6,
+  REPOS_AJOUT_S: 30,
+  SERIE_EFFORT_S: 40,
+  VOLUME_CIBLE_SERIES: { MIN: 10, MAX: 20 },
+  PART_SERIE_INDIRECTE: 0.5,
+  // Au-delà, une séance non terminée n'est plus « en cours » (oubli de la terminer).
+  SEANCE_EN_COURS_MAX_H: 6,
+  HISTORIQUE_SERIES_MAX: 500,
+  HISTORIQUE_SEANCES_PAGE: 30,
+  VIBRATION_FIN_REPOS_MS: 30,
+} as const;
+
+// Bornes de saisie d'une séance (validation des écritures hors ligne).
+export const SAISIE_SEANCE = {
+  CHARGE_MAX_KG: 500,
+  REPS_MAX: 100,
+  SERIES_MAX: 20,
+  POSITION_MAX: 30,
+  // Une saisie hors ligne peut arriver tard, jamais du futur (marge d'horloge du téléphone).
+  RETARD_MAX_JOURS: 14,
+  AVANCE_MAX_MS: 5 * 60 * 1000,
+} as const;
+
 // Bornes de saisie du profil (validation et formulaire).
 export const PROFIL = {
   AGE_MIN: 14,
@@ -51,6 +82,8 @@ export const PROFIL = {
 } as const;
 
 export const TIME = {
+  SECONDS_PER_MINUTE: 60,
+  MS_PER_SECOND: 1_000,
   MINUTES_PER_HOUR: 60,
   HOURS_PER_DAY: 24,
   MS_PER_MINUTE: 60_000,

@@ -4,9 +4,10 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Picto, type NomPicto } from "@/components/signature/Picto";
 
-// La navigation (DA § 2) : Séance, Repas et Bilan s'y ajoutent avec leurs phases (3, 4, 5).
+// La navigation (DA § 2) : Repas et Bilan s'y ajoutent avec leurs phases (4, 5).
 const ITEMS: { href: string; label: string; picto: NomPicto }[] = [
   { href: "/", label: "Aujourd'hui", picto: "jour" },
+  { href: "/seance", label: "Séance", picto: "seance" },
   { href: "/settings", label: "Réglages", picto: "reglages" },
 ];
 

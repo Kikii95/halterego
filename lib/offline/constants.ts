@@ -4,6 +4,8 @@ export const OFFLINE = {
   STORE: "writes",
   DB_VERSION: 1,
   SYNC_TAG: "sync-writes",
+  // Émis sur window après chaque vidage : les écrans qui comptent les saisies en attente se mettent à jour.
+  EVENT_VIDAGE: "halterego:file-videe",
   // Seules ces routes acceptent un rejeu hors-ligne (idempotentes cote serveur).
-  ENDPOINTS: [] as readonly string[],
+  ENDPOINTS: ["/api/seance/serie", "/api/seance/serie/supprimer", "/api/seance/terminer"] as readonly string[],
 } as const;

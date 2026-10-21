@@ -1,6 +1,7 @@
 import { accountRepository } from "../repositories/account.repo";
 import { consentRepository } from "../repositories/consent.repo";
 import { profilRepository } from "../repositories/profil.repo";
+import { seanceRepository } from "../repositories/seance.repo";
 
 // Export des donnees personnelles (RGPD art. 20 — portabilite). JSON = archive structuree
 // complete ; CSV = feuille plate. Chaque nouvelle table de donnees DOIT etre ajoutee ici.
@@ -12,11 +13,31 @@ function csvCell(value: string | number | boolean | null): string {
   return `"${text.replace(/"/g, '""')}"`;
 }
 
+type Entrainement = Awaited<ReturnType<typeof seanceRepository.toutPourExport>>;
+
+// Séances et séries, imbriquées : une séance porte ses séries.
+function exportEntrainement({ programme, seances, series }: Entrainement) {
+  return {
+    programme: programme ? { programmeId: programme.programmeId, choisiA: programme.choisiA } : null,
+    seances: seances.map((s) => ({
+      id: s.id,
+      programmeId: s.programmeId,
+      jourId: s.jourId,
+      debutA: s.debutA,
+      finA: s.finA,
+      series: series
+        .filter((x) => x.seanceId === s.id)
+        .map(({ exerciceId, position, numero, chargeKg, reps, faiteA }) => ({ exerciceId, position, numero, chargeKg, reps, faiteA })),
+    })),
+  };
+}
+
 async function loadAll(accountId: string) {
-  const [account, consents, profil] = await Promise.all([
+  const [account, consents, profil, entrainement] = await Promise.all([
     accountRepository.findById(accountId),
     consentRepository.listActive(accountId),
     profilRepository.findByAccount(accountId),
+    seanceRepository.toutPourExport(accountId),
   ]);
   return {
     account: account
@@ -36,12 +57,13 @@ async function loadAll(accountId: string) {
           updatedAt: profil.updatedAt,
         }
       : null,
+    ...exportEntrainement(entrainement),
   };
 }
 
 // Feuille plate : une ligne par donnee (rubrique, champ, valeur, date).
 async function toCsv(accountId: string): Promise<string> {
-  const { consents, profil } = await loadAll(accountId);
+  const { consents, profil, seances } = await loadAll(accountId);
   const header = ["rubrique", "champ", "valeur", "date"].join(",");
   const rows = consents.map((c) =>
     ["consentement", c.purpose, c.granted, c.grantedAt.toISOString()].map(csvCell).join(","),
@@ -50,6 +72,12 @@ async function toCsv(accountId: string): Promise<string> {
     const { updatedAt, ...champs } = profil;
     for (const [champ, valeur] of Object.entries(champs)) {
       rows.push(["profil", champ, valeur, updatedAt.toISOString()].map(csvCell).join(","));
+    }
+  }
+  for (const seance of seances) {
+    for (const x of seance.series) {
+      const champ = `${seance.programmeId}/${seance.jourId} · ${x.exerciceId} · série ${x.numero}`;
+      rows.push(["serie", champ, `${x.chargeKg} kg × ${x.reps}`, x.faiteA.toISOString()].map(csvCell).join(","));
     }
   }
   return [header, ...rows].join("\n");

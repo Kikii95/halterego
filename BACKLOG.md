@@ -9,5 +9,9 @@
 
 - [x] P1 : `/da` avant tout écran (le thème actuel est provisoire)
 - [x] P2 : profil + moteur nutrition ; ajouter les nouvelles tables à l'export et à l'effacement
+- [x] P3 : séances (catalogue, programmes, carnet hors ligne, progression, historique) ; tables à l'export et à l'effacement
+- [ ] P3 : valider en salle, en mode avion, puis synchro (critère de fin de phase)
+- [ ] Remplacer un exercice dans une séance (machine prise, matériel absent), par muscle primaire
+- [ ] Séries d'échauffement proposées (barre vide → 50 % → 75 %), hors volume
 - [ ] Rappel de pesée du matin : clés VAPID + cron (dormant sans elles)
 - [ ] Récupération du compte sans email : renouveler le lien même après la première connexion (décision à prendre)

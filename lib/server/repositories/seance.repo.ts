@@ -1,0 +1,169 @@
+import { and, asc, between, count, desc, eq, exists, inArray, isNull, lt, max, ne, sql } from "drizzle-orm";
+import { ENTRAINEMENT } from "@/core/constants";
+import {
+  programmeActif,
+  seance,
+  serie,
+  type NewSeance,
+  type NewSerie,
+  type ProgrammeActifRecord,
+  type SeanceRecord,
+  type SerieRecord,
+} from "@/db/schema";
+import { defaultDb, type DB } from "./base";
+
+// Accès DB des séances. Toutes les écritures sont rejouables : la file hors ligne peut renvoyer la même deux fois.
+
+export async function findProgramme(accountId: string, database: DB = defaultDb): Promise<ProgrammeActifRecord | null> {
+  const [row] = await database.select().from(programmeActif).where(eq(programmeActif.accountId, accountId)).limit(1);
+  return row ?? null;
+}
+
+export async function choisirProgramme(accountId: string, programmeId: string, database: DB = defaultDb): Promise<void> {
+  await database
+    .insert(programmeActif)
+    .values({ accountId, programmeId })
+    .onConflictDoUpdate({ target: programmeActif.accountId, set: { programmeId, choisiA: new Date() } });
+}
+
+export async function findSeance(id: string, database: DB = defaultDb): Promise<SeanceRecord | null> {
+  const [row] = await database.select().from(seance).where(eq(seance.id, id)).limit(1);
+  return row ?? null;
+}
+
+// Crée la séance si elle n'existe pas encore (première série reçue) ; ne réécrit jamais une séance existante.
+export async function ouvrirSeance(input: NewSeance, database: DB = defaultDb): Promise<void> {
+  await database.insert(seance).values(input).onConflictDoNothing({ target: seance.id });
+}
+
+export async function terminerSeance(id: string, accountId: string, finA: Date, database: DB = defaultDb): Promise<void> {
+  await database
+    .update(seance)
+    .set({ finA })
+    .where(and(eq(seance.id, id), eq(seance.accountId, accountId), isNull(seance.finA)));
+}
+
+// Même id = même série : le rejeu corrige la charge et les reps, et ne touche jamais la série d'un autre compte.
+export async function enregistrerSerie(input: NewSerie, database: DB = defaultDb): Promise<void> {
+  await database
+    .insert(serie)
+    .values(input)
+    .onConflictDoUpdate({
+      target: serie.id,
+      set: { chargeKg: input.chargeKg, reps: input.reps, faiteA: input.faiteA, updatedAt: new Date() },
+      setWhere: eq(serie.accountId, input.accountId),
+    });
+}
+
+export async function supprimerSerie(id: string, accountId: string, database: DB = defaultDb): Promise<void> {
+  await database.delete(serie).where(and(eq(serie.id, id), eq(serie.accountId, accountId)));
+}
+
+// La dernière séance où au moins une série a été notée (rotation du programme, reprise d'une séance en cours).
+export async function derniereSeance(accountId: string, database: DB = defaultDb): Promise<SeanceRecord | null> {
+  const avecSeries = exists(database.select({ un: sql`1` }).from(serie).where(eq(serie.seanceId, seance.id)));
+  const [row] = await database
+    .select()
+    .from(seance)
+    .where(and(eq(seance.accountId, accountId), avecSeries))
+    .orderBy(desc(seance.debutA))
+    .limit(1);
+  return row ?? null;
+}
+
+export async function seriesDeSeance(seanceId: string, accountId: string, database: DB = defaultDb): Promise<SerieRecord[]> {
+  return database
+    .select()
+    .from(serie)
+    .where(and(eq(serie.seanceId, seanceId), eq(serie.accountId, accountId)))
+    .orderBy(asc(serie.position), asc(serie.numero));
+}
+
+// Séries passées des exercices donnés, les plus récentes d'abord (hors séance en cours), bornées.
+export async function seriesPassees(
+  accountId: string,
+  exerciceIds: string[],
+  exclureSeanceId: string | null,
+  limite: number,
+  database: DB = defaultDb,
+): Promise<SerieRecord[]> {
+  if (exerciceIds.length === 0) return [];
+  const filtres = [eq(serie.accountId, accountId), inArray(serie.exerciceId, exerciceIds)];
+  if (exclureSeanceId) filtres.push(ne(serie.seanceId, exclureSeanceId));
+  return database.select().from(serie).where(and(...filtres)).orderBy(desc(serie.faiteA)).limit(limite);
+}
+
+export interface FiltreRecords {
+  exclureSeanceId?: string | null;
+  avant?: Date;
+}
+
+// Les séries qui comptent pour un record d'e1RM (1 à 12 reps), sans borne de date : le record est historique.
+export async function seriesPourRecords(
+  accountId: string,
+  exerciceIds: string[],
+  filtre: FiltreRecords,
+  database: DB = defaultDb,
+): Promise<Pick<SerieRecord, "exerciceId" | "chargeKg" | "reps">[]> {
+  if (exerciceIds.length === 0) return [];
+  const filtres = [
+    eq(serie.accountId, accountId),
+    inArray(serie.exerciceId, exerciceIds),
+    between(serie.reps, 1, ENTRAINEMENT.E1RM_REPS_MAX),
+  ];
+  if (filtre.exclureSeanceId) filtres.push(ne(serie.seanceId, filtre.exclureSeanceId));
+  if (filtre.avant) filtres.push(lt(serie.faiteA, filtre.avant));
+  return database
+    .select({ exerciceId: serie.exerciceId, chargeKg: serie.chargeKg, reps: serie.reps })
+    .from(serie)
+    .where(and(...filtres));
+}
+
+export interface ResumeSeance {
+  seance: SeanceRecord;
+  nbSeries: number;
+  tonnageKg: number;
+  derniereSerieA: Date | null;
+}
+
+export async function listerSeances(accountId: string, limite: number, database: DB = defaultDb): Promise<ResumeSeance[]> {
+  const rows = await database
+    .select({
+      seance,
+      nbSeries: count(serie.id),
+      tonnageKg: sql<number>`coalesce(sum(${serie.chargeKg} * ${serie.reps}), 0)`.mapWith(Number),
+      derniereSerieA: max(serie.faiteA),
+    })
+    .from(seance)
+    .innerJoin(serie, eq(serie.seanceId, seance.id))
+    .where(eq(seance.accountId, accountId))
+    .groupBy(seance.id)
+    .orderBy(desc(seance.debutA))
+    .limit(limite);
+  return rows;
+}
+
+export async function toutPourExport(accountId: string, database: DB = defaultDb) {
+  const [programme, seances, series] = await Promise.all([
+    findProgramme(accountId, database),
+    database.select().from(seance).where(eq(seance.accountId, accountId)).orderBy(asc(seance.debutA)),
+    database.select().from(serie).where(eq(serie.accountId, accountId)).orderBy(asc(serie.faiteA)),
+  ]);
+  return { programme, seances, series };
+}
+
+export const seanceRepository = {
+  findProgramme,
+  choisirProgramme,
+  findSeance,
+  ouvrirSeance,
+  terminerSeance,
+  enregistrerSerie,
+  supprimerSerie,
+  derniereSeance,
+  seriesDeSeance,
+  seriesPassees,
+  seriesPourRecords,
+  listerSeances,
+  toutPourExport,
+};

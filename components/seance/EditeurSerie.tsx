@@ -1,0 +1,65 @@
+"use client";
+
+import { useState } from "react";
+import { CalculDeplie } from "@/components/signature/CalculDeplie";
+import { PlanDeCharge } from "@/components/signature/PlanDeCharge";
+import { Button } from "@/components/ui/button";
+import { Pas } from "./Pas";
+import { SAISIE_SEANCE } from "@/core/constants";
+import { nombre } from "@/lib/nutrition";
+import { LIBELLE_CHARGE, SOURCE_PROGRESSION, disquesParCote, type ExercicePlan } from "@/lib/training";
+
+// La série en cours (HANDOFF « Séance — série en cours ») : charge et reps préremplies, réglées au pouce,
+// « Valider la série » en bouton inverse. En correction, la même surface reprend une série déjà notée.
+
+interface EditeurSerieProps {
+  exercice: ExercicePlan;
+  numero: number;
+  initial: { chargeKg: number; reps: number };
+  correction: boolean;
+  onValider: (chargeKg: number, reps: number) => void;
+  onAnnuler: () => void;
+}
+
+export function EditeurSerie({ exercice, numero, initial, correction, onValider, onAnnuler }: EditeurSerieProps) {
+  const [charge, setCharge] = useState(initial.chargeKg);
+  const [reps, setReps] = useState(initial.reps);
+  const barre = exercice.materiel === "barre";
+  const { parCote } = disquesParCote(charge);
+  const p = exercice.proposition;
+  return (
+    <section className="surface editeur" data-lueur aria-label={correction ? `Corriger la série ${numero}` : `Série ${numero}`}>
+      <div className="editeur__tete">
+        <span className="libelle">{correction ? `Correction · série ${numero}` : `Série ${numero} sur ${exercice.series}`}</span>
+        <span className="libelle">{LIBELLE_CHARGE[exercice.materiel]}</span>
+      </div>
+      <div className="editeur__reglages">
+        <Pas libelle="Charge" valeur={charge} pas={exercice.incrementKg} min={0} max={SAISIE_SEANCE.CHARGE_MAX_KG} unite="kg" onChange={setCharge} />
+        <Pas libelle="Reps" valeur={reps} pas={1} min={0} max={SAISIE_SEANCE.REPS_MAX} unite="reps" onChange={setReps} />
+      </div>
+      {barre ? (
+        <>
+          <PlanDeCharge charge={charge} />
+          <p className="plan__legende">
+            <span>Par côté</span>
+            {parCote.length ? parCote.map((d, i) => <span key={`${d}-${i}`} className="chiffre">{nombre(d, 2)}</span>) : <span className="chiffre">barre seule</span>}
+            {parCote.length ? <span>kg</span> : null}
+          </p>
+        </>
+      ) : null}
+      <div className="editeur__actions">
+        {correction ? <Button variant="ghost" size="lg" onClick={onAnnuler}>Annuler</Button> : null}
+        <Button size="lg" className="editeur__valider" onClick={() => onValider(charge, reps)}>
+          {correction ? "Corriger la série" : "Valider la série"}
+        </Button>
+      </div>
+      {correction ? null : (
+        <CalculDeplie
+          valeur={<span className="editeur__objectif">Objectif {p.chargeKg == null ? "" : `${nombre(p.chargeKg, 2)} kg × `}{p.repsCible}</span>}
+          lignes={p.etapes}
+          source={SOURCE_PROGRESSION}
+        />
+      )}
+    </section>
+  );
+}
