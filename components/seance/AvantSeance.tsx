@@ -33,7 +33,10 @@ export function AvantSeance({ titre, programmeNom, dureeMin, exercices, onCommen
         {exercices.map((e) => (
           <li key={e.position} className="avant__ligne">
             <span className="avant__rang chiffre">{e.position + 1}</span>
-            <span className="avant__nom">{e.nom}</span>
+            <span className="avant__nom">
+              {e.nom}
+              {e.proposition.motif === "allege" ? <span className="avant__allege"> · séance allégée (plateau)</span> : null}
+            </span>
             <span className="avant__consigne chiffre">{e.series} × {e.repsMin}–{e.repsMax}</span>
             <span className={`avant__objectif chiffre${e.proposition.motif === "monte" ? " avant__objectif--monte" : ""}`}>{objectif(e)}</span>
           </li>

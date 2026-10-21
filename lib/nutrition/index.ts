@@ -6,3 +6,8 @@ export { LIBELLE_ACTIVITE, LIBELLE_OBJECTIF, LIBELLE_SEXE } from "./libelles";
 export type { Activite, Cibles, EntreeNutrition, Etape, Objectif, Sexe } from "./types";
 export { entreeDepuisProfil, jourCalendaire, type ProfilNutrition } from "./profil";
 export { nombre, signe } from "./format";
+export { bilanHebdo, type BilanHebdo, type DepenseReference, type EntreeBilan } from "./bilan";
+export { mesurerDepense, pente, type MesureDepense } from "./depense";
+export { tendance, variationTendance, type Pesee, type PointTendance } from "./tendance";
+export { decalerJour, dernierJourSemaine, ecartJours, jourCourt, jourDeLaSemaine, jourLong, joursEntre } from "./jours";
+export type { DepenseRetenue } from "./cibles";

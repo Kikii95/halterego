@@ -20,9 +20,4 @@ export function minutesLocales(timezone: string, maintenant: Date = new Date()):
   return lire("hour") * TIME.MINUTES_PER_HOUR + lire("minute");
 }
 
-// AAAA-MM-JJ ± n jours, en calendrier pur (aucun fuseau : un jour du journal n'est pas un instant).
-export function decalerJour(jour: string, n: number): string {
-  const d = new Date(`${jour}T12:00:00Z`);
-  d.setUTCDate(d.getUTCDate() + n);
-  return d.toISOString().slice(0, 10);
-}
+export { decalerJour } from "@/lib/nutrition/jours";

@@ -1,6 +1,7 @@
 import { accountRepository } from "../repositories/account.repo";
 import { alimentRepository } from "../repositories/aliment.repo";
 import { consentRepository } from "../repositories/consent.repo";
+import { bilanRepository } from "../repositories/bilan.repo";
 import { journalRepository } from "../repositories/journal.repo";
 import { profilRepository } from "../repositories/profil.repo";
 import { seanceRepository } from "../repositories/seance.repo";
@@ -55,13 +56,14 @@ function exportJournal({ lignes, favoris, pesees }: Journal, perso: AlimentsPers
 }
 
 async function loadAll(accountId: string) {
-  const [account, consents, profil, entrainement, journal, perso] = await Promise.all([
+  const [account, consents, profil, entrainement, journal, perso, bilans] = await Promise.all([
     accountRepository.findById(accountId),
     consentRepository.listActive(accountId),
     profilRepository.findByAccount(accountId),
     seanceRepository.toutPourExport(accountId),
     journalRepository.toutPourExport(accountId),
     alimentRepository.listerPerso(accountId),
+    bilanRepository.toutPourExport(accountId),
   ]);
   return {
     account: account
@@ -83,12 +85,13 @@ async function loadAll(accountId: string) {
       : null,
     ...exportEntrainement(entrainement),
     ...exportJournal(journal, perso),
+    bilans: bilans.map(({ accountId: _compte, ...b }) => b),
   };
 }
 
 // Feuille plate : une ligne par donnee (rubrique, champ, valeur, date).
 async function toCsv(accountId: string): Promise<string> {
-  const { consents, profil, seances, repas, pesees } = await loadAll(accountId);
+  const { consents, profil, seances, repas, pesees, bilans } = await loadAll(accountId);
   const header = ["rubrique", "champ", "valeur", "date"].join(",");
   const rows = consents.map((c) =>
     ["consentement", c.purpose, c.granted, c.grantedAt.toISOString()].map(csvCell).join(","),
@@ -107,6 +110,7 @@ async function toCsv(accountId: string): Promise<string> {
   }
   for (const l of repas) rows.push(["repas", `${l.jour} · ${l.repas} · ${l.nom}`, `${l.quantiteG} g`, l.noteA.toISOString()].map(csvCell).join(","));
   for (const p of pesees) rows.push(["pesee", p.jour, `${p.poidsKg} kg`, p.noteA.toISOString()].map(csvCell).join(","));
+  for (const b of bilans) rows.push(["bilan", b.jour, `cible ${b.kcal} kcal · dépense ${b.depenseRetenue} kcal`, b.createdAt.toISOString()].map(csvCell).join(","));
   return [header, ...rows].join("\n");
 }
 

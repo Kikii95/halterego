@@ -56,6 +56,18 @@ export const ENTRAINEMENT = {
   HISTORIQUE_SERIES_MAX: 500,
   HISTORIQUE_SEANCES_PAGE: 30,
   VIBRATION_FIN_REPOS_MS: 30,
+  // Plateau (règle maison, réglable) : séances d'affilée sans gain de charge, de reps ni d'e1RM.
+  PLATEAU_SEANCES: 3,
+  // Séance allégée après un plateau : charge × 0,9 arrondie au pas, puis la double progression reprend.
+  ALLEGEMENT_CHARGE: 0.9,
+  // Une charge de travail sous 95 % de la précédente = nouveau départ (allègement ou reprise) : le plateau se recompte.
+  NOUVEAU_DEPART_PART: 0.95,
+  // Semaine allégée (Bell 2023) : volume divisé par deux, charges gardées, sur 7 jours.
+  SEMAINE_ALLEGEE_JOURS: 7,
+  SEMAINE_ALLEGEE_PART_SERIES: 0.5,
+  SEMAINE_ALLEGEE_PLATEAUX_MIN: 2,
+  // Limite de sécurité : une semaine allégée proposée d'office après 10 semaines d'entraînement sans.
+  SEMAINE_ALLEGEE_MAX_SEMAINES: 10,
 } as const;
 
 // Bornes de saisie d'une séance (validation des écritures hors ligne).
@@ -93,10 +105,30 @@ export const JOURNAL = {
   BONUS_PERSO: 2,
 } as const;
 
+// Bilan du dimanche (lib/nutrition/tendance, depense, bilan). Hypothèses annoncées comme telles dans l'app.
+export const BILAN = {
+  // Lissage de la pesée : moyenne mobile exponentielle, α = 0,1 (Walker, The Hacker's Diet, 1991).
+  EMA_ALPHA: 0.1,
+  // La dépense se mesure sur 2 à 8 semaines de données, jusqu'à la veille du bilan.
+  FENETRE_MIN_JOURS: 14,
+  FENETRE_MAX_JOURS: 56,
+  PESEES_MIN_PAR_SEMAINE: 3,
+  JOURS_NOTES_MIN_PAR_SEMAINE: 4,
+  // Un jour compte comme noté s'il atteint 40 % de la cible : en dessous, il manque visiblement des repas.
+  JOUR_NOTE_PART_MIN_CIBLE: 0.4,
+  // Écart de dépense retenu d'un bilan à l'autre, plafonné (règle maison : la tendance réagit à l'eau et au sel).
+  AJUSTEMENT_MAX_KCAL: 200,
+  COURBE_JOURS: 56,
+  // Pesées lues en plus avant la courbe : la moyenne mobile a besoin de quelques semaines pour se caler.
+  CHAUFFE_JOURS: 30,
+  HISTORIQUE: 8,
+  DIMANCHE: 0,
+} as const;
+
 // Open Food Facts : appelé par le serveur seulement, jamais à la frappe (10 recherches par minute et par IP).
 export const OPEN_FOOD_FACTS = {
   URL_RECHERCHE: "https://search.openfoodfacts.org/search",
-  USER_AGENT: "HalterEgo/0.3 (+https://halterego.vercel.app)",
+  USER_AGENT: "HalterEgo/0.4 (+https://halterego.vercel.app)",
   RESULTATS: 20,
   DELAI_MS: 6000,
   CACHE_JOURS: 7,
@@ -123,6 +155,7 @@ export const TIME = {
   HOURS_PER_DAY: 24,
   MS_PER_MINUTE: 60_000,
   MINUTES_PER_DAY: 1_440,
+  DAYS_PER_WEEK: 7,
 } as const;
 
 // Passkeys (WebAuthn : Face ID / Touch ID / Windows Hello). Le defi vit dans un cookie signe court.

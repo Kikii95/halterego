@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.4.0 — 21/10/2026
+
+Phase 5, bilan et boucle. La cible se recale chaque dimanche sur ce que tu manges et ce que pèse la tendance.
+
+- Tendance du poids : moyenne mobile exponentielle des pesées (α = 0,1), jours manquants interpolés.
+- Dépense mesurée : apports notés moins variation des réserves × 7 700 kcal/kg, droite des moindres carrés sur 2 à
+  8 semaines ; pas de mesure sans assez de pesées ou de jours notés, et l'app dit pourquoi.
+- Bilan du dimanche : courbe, dépense et nouvelle cible en calculs dépliés, le tout dit en clair ; validé, il fixe la
+  cible des jours suivants (Aujourd'hui, Repas). Écart de dépense plafonné à ±200 kcal par bilan.
+- Simulateur : 8 semaines de vie fictive bruitée, dépense retrouvée à ±50 kcal (médiane 21 kcal sur 200 tirages).
+- Plateau : 3 séances sans gain de charge, de reps ni d'e1RM → séance allégée sur l'exercice (charge × 0,9).
+- Semaine allégée sur signal (plateaux, fatigue déclarée, 10 semaines sans) : séries divisées par deux pendant 7 jours.
+- Rappel sur Aujourd'hui quand le bilan de la semaine attend ; Bilan dans la navigation.
+- Bilans dans l'export et l'effacement RGPD.
+
 ## 0.3.0 — 21/10/2026
 
 Phase 4, journal alimentaire. Une journée type se recopie et se corrige en quelques touches.

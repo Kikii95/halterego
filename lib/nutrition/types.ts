@@ -29,6 +29,9 @@ export interface Cibles {
   metabolismeBase: number;
   formuleMetabolisme: FormuleMetabolisme;
   depenseDepart: number;
+  // Dépense retenue pour la cible : celle de départ, ou celle du dernier bilan.
+  depense: number;
+  depenseMesuree: boolean;
   rythmePctSemaine: number;
   rythmeBorne: boolean;
   ecartJour: number;

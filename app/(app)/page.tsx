@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { BilanEnAttente } from "@/components/bilan/BilanEnAttente";
 import { PeseeDuMatin } from "@/components/journal/PeseeDuMatin";
 import { ResteDuJour } from "@/components/journal/ResteDuJour";
 import { SeanceDuJour } from "@/components/seance/SeanceDuJour";
 import { PageHeader } from "@/components/shared/PageHeader";
 import { LIBELLE_OBJECTIF } from "@/lib/nutrition";
 import { getAccountTimezone, requireAccountId } from "@/lib/server/current-user";
+import { bilanEnAttente } from "@/lib/server/services/bilan.service";
 import { getResumeDuJour } from "@/lib/server/services/journal.service";
 import { getCiblesDuJour } from "@/lib/server/services/profil.service";
 import { getEtatSeance } from "@/lib/server/services/seance.service";
@@ -16,11 +18,12 @@ export const metadata: Metadata = { title: "Aujourd'hui" };
 // Aujourd'hui : ce qu'il reste à manger et son calcul, les macros, la pesée du matin, la séance du jour.
 export default async function TodayPage() {
   const accountId = await requireAccountId();
-  const [jour, timezone, seance, resume] = await Promise.all([
+  const [jour, timezone, seance, resume, attente] = await Promise.all([
     getCiblesDuJour(accountId),
     getAccountTimezone(accountId),
     getEtatSeance(accountId),
     getResumeDuJour(accountId),
+    bilanEnAttente(accountId),
   ]);
   if (!jour) redirect("/onboarding/profil");
   const date = new Date().toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long", timeZone: timezone });
@@ -36,6 +39,7 @@ export default async function TodayPage() {
         }
       />
       <div className="aujourdhui__colonne">
+        {attente ? <BilanEnAttente dimanche={attente} /> : null}
         <ResteDuJour cibles={jour.cibles} mange={resume.total} nbLignes={resume.nbLignes} />
       </div>
       <div className="aujourdhui__colonne">

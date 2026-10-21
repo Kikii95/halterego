@@ -3,7 +3,7 @@ import { nombre, signe } from "./format";
 import { LIBELLE_ACTIVITE } from "./libelles";
 import { metabolismeDeBase } from "./metabolisme";
 import { repartirMacros } from "./macros";
-import type { Cibles, EntreeNutrition, Objectif } from "./types";
+import type { Cibles, EntreeNutrition, Etape, Objectif } from "./types";
 
 // Cible calorique de départ.
 // - Dépense = métabolisme de base × facteur d'activité (FAO/OMS/UNU 2001, facteurs usuels de McArdle).
@@ -42,21 +42,31 @@ function alertes(c: { kcal: number; metabolismeBase: number; rythme: Rythme; glu
   return liste;
 }
 
-export function calculerCibles(e: EntreeNutrition): Cibles {
+// Dépense mesurée par le bilan du dimanche : elle remplace « métabolisme × activité » dans le calcul.
+export interface DepenseRetenue {
+  kcal: number;
+  etapes: Etape[];
+}
+
+export function calculerCibles(e: EntreeNutrition, retenue?: DepenseRetenue): Cibles {
   const base = metabolismeDeBase(e);
   const facteur = ACTIVITE[e.activite];
-  const depense = base.kcal * facteur;
+  const depart = base.kcal * facteur;
+  const depense = retenue?.kcal ?? depart;
   const rythme = rythmeRetenu(e.objectif, e.rythmePctSemaine);
   const ecart = ecartJournalier(rythme.pct, e.poidsKg);
   const kcal = Math.round(depense + ecart);
   const macros = repartirMacros(kcal, e.poidsKg, e.objectif);
-  const etapes = [
+  const etapesDepense = retenue?.etapes ?? [
     base.etape,
     {
       nom: "Dépense de départ",
       formule: `${nombre(base.kcal)} × ${nombre(facteur, 3)} (activité ${LIBELLE_ACTIVITE[e.activite].nom.toLowerCase()})`,
-      resultat: `${nombre(depense)} kcal`,
+      resultat: `${nombre(depart)} kcal`,
     },
+  ];
+  const etapes = [
+    ...etapesDepense,
     {
       nom: "Écart pour l'objectif",
       formule: rythme.pct === 0 ? "aucun (maintien)" : `${signe(rythme.pct, 2)} % × ${nombre(e.poidsKg, 1)} kg × ${nombre(KCAL_PAR_KG_TISSU)} kcal ÷ ${JOURS_PAR_SEMAINE}`,
@@ -68,7 +78,9 @@ export function calculerCibles(e: EntreeNutrition): Cibles {
   return {
     metabolismeBase: Math.round(base.kcal),
     formuleMetabolisme: base.formule,
-    depenseDepart: Math.round(depense),
+    depenseDepart: Math.round(depart),
+    depense: Math.round(depense),
+    depenseMesuree: retenue != null,
     rythmePctSemaine: rythme.pct,
     rythmeBorne: rythme.borne,
     ecartJour: Math.round(ecart),

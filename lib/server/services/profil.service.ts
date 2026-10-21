@@ -1,10 +1,12 @@
 import { PROFIL } from "@/core/constants";
 import { AppError } from "@/core/errors";
 import type { ProfilRecord } from "@/db/schema";
-import { ageAu, calculerCibles, entreeDepuisProfil, jourCalendaire, type Cibles } from "@/lib/nutrition";
+import { ageAu, jourCalendaire, type Cibles } from "@/lib/nutrition";
 import { profilSchema } from "@/lib/validation/profil";
 import { getAccountTimezone } from "../current-user";
+import { bilanRepository } from "../repositories/bilan.repo";
 import { profilRepository } from "../repositories/profil.repo";
+import { ciblesActives } from "./cibles.service";
 
 // Profil de départ et cibles du jour. Le calcul vit dans lib/nutrition (pur) ; ici on lit, valide, enregistre.
 
@@ -29,7 +31,8 @@ export interface CiblesDuJour {
 }
 
 export async function getCiblesDuJour(accountId: string): Promise<CiblesDuJour | null> {
-  const [p, timezone] = await Promise.all([profilRepository.findByAccount(accountId), getAccountTimezone(accountId)]);
+  const jour = jourCalendaire(await getAccountTimezone(accountId));
+  const [p, bilan] = await Promise.all([profilRepository.findByAccount(accountId), bilanRepository.bilanEnVigueur(accountId, jour)]);
   if (!p) return null;
-  return { profil: p, cibles: calculerCibles(entreeDepuisProfil(p, jourCalendaire(timezone))) };
+  return { profil: p, cibles: ciblesActives(p, jour, bilan) };
 }

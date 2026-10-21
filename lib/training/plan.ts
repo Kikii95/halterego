@@ -1,5 +1,6 @@
 import { ENTRAINEMENT, MATERIEL, TIME } from "@/core/constants";
 import { exercice } from "./catalogue";
+import { detecterPlateau, seanceAllegee, seriesSemaineAllegee } from "./plateau";
 import { proposer } from "./progression";
 import type { Creneau, Exercice, JourProgramme, Programme, Proposition, SerieNotee } from "./types";
 
@@ -40,26 +41,42 @@ export function reposS(ex: Exercice, creneau: Creneau): number {
 export interface HistoriqueExercice {
   derniereSeance: readonly SerieNotee[];
   recordE1rm: number | null;
+  // Les séances récentes de l'exercice, de la plus ancienne à la plus récente (détection de plateau).
+  seances?: readonly (readonly SerieNotee[])[];
 }
 
-export function planJour(jour: JourProgramme, historique: ReadonlyMap<string, HistoriqueExercice>): ExercicePlan[] {
+// Semaine allégée : moitié des séries, mêmes charges. Sinon, un plateau donne une séance allégée sur l'exercice.
+function propositionDuJour(creneau: Creneau, ex: Exercice, passe: HistoriqueExercice | undefined, semaineAllegee: boolean): Proposition {
+  const pas = incrementKg(ex);
+  const normale = proposer(creneau, passe?.derniereSeance ?? [], pas, chargeDepart(ex));
+  if (semaineAllegee || normale.motif === "monte" || !passe?.seances) return normale;
+  const plateau = detecterPlateau(passe.seances);
+  return plateau.enPlateau ? seanceAllegee(creneau, plateau, pas) : normale;
+}
+
+export function planJour(
+  jour: JourProgramme,
+  historique: ReadonlyMap<string, HistoriqueExercice>,
+  semaineAllegee = false,
+): ExercicePlan[] {
   return jour.creneaux.flatMap((creneau, position) => {
     const ex = exercice(creneau.exerciceId);
     if (!ex) return [];
     const passe = historique.get(ex.id);
     const pas = incrementKg(ex);
+    const series = semaineAllegee ? seriesSemaineAllegee(creneau.series) : creneau.series;
     return [
       {
         exerciceId: ex.id,
         nom: ex.nom,
         position,
-        series: creneau.series,
+        series,
         repsMin: creneau.repsMin,
         repsMax: creneau.repsMax,
         reposS: reposS(ex, creneau),
         incrementKg: pas,
         materiel: ex.materiel,
-        proposition: proposer(creneau, passe?.derniereSeance ?? [], pas, chargeDepart(ex)),
+        proposition: propositionDuJour(creneau, ex, passe, semaineAllegee),
         recordE1rm: passe?.recordE1rm ?? null,
       },
     ];

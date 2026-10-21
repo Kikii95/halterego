@@ -3,8 +3,14 @@ import { nombre, type Cibles } from "@/lib/nutrition";
 
 // Les cibles et leur calcul complet. Partagé par l'onboarding (aperçu en direct) et l'écran Aujourd'hui.
 
-export const SOURCES_CIBLES =
-  "Mifflin-St Jeor 1990 · Cunningham 1991 · 7 700 kcal/kg (Wishnofsky 1958) · protéines Morton 2018 et Helms 2014 · lipides Iraki 2019. Point de départ : la dépense mesurée le remplacera.";
+const REFERENCES_CIBLES =
+  "Mifflin-St Jeor 1990 · Cunningham 1991 · 7 700 kcal/kg (Wishnofsky 1958) · protéines Morton 2018 et Helms 2014 · lipides Iraki 2019.";
+
+export const SOURCES_CIBLES = `${REFERENCES_CIBLES} Point de départ : la dépense mesurée le remplacera.`;
+
+// Une fois le premier bilan appliqué, la dépense vient de la mesure et non plus du facteur d'activité.
+export const sourcesCibles = (mesuree: boolean) =>
+  mesuree ? `${REFERENCES_CIBLES} Dépense mesurée au bilan du dimanche (méthode MacroFactor).` : SOURCES_CIBLES;
 
 const MACROS = [
   { cle: "proteinesG", nom: "Protéines" },

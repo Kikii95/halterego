@@ -1,0 +1,58 @@
+import { ENTRAINEMENT, TIME } from "@/core/constants";
+import type { SerieRecord } from "@/db/schema";
+import { decalerJour, dernierJourSemaine, jourCalendaire } from "@/lib/nutrition";
+import { detecterPlateau, exercice, programme, type Plateau } from "@/lib/training";
+import { bilanRepository } from "../repositories/bilan.repo";
+import { seanceRepository } from "../repositories/seance.repo";
+
+// Le suivi de l'entraînement pour le bilan : plateaux par exercice, semaine allégée en cours, semaines sans.
+
+// Les séances d'un exercice, de la plus ancienne à la plus récente, depuis des séries triées du plus récent au plus ancien.
+export function seancesDeLExercice(recentes: readonly SerieRecord[], exerciceId: string): SerieRecord[][] {
+  const parSeance = new Map<string, SerieRecord[]>();
+  for (const s of recentes) {
+    if (s.exerciceId !== exerciceId) continue;
+    parSeance.set(s.seanceId, [...(parSeance.get(s.seanceId) ?? []), s]);
+  }
+  return [...parSeance.values()].reverse();
+}
+
+// Dernier jour de la semaine allégée en cours, ou null.
+export async function semaineAllegeeJusquA(accountId: string, jour: string): Promise<string | null> {
+  const b = await bilanRepository.dernierAllegement(accountId);
+  if (!b) return null;
+  const fin = decalerJour(b.jour, ENTRAINEMENT.SEMAINE_ALLEGEE_JOURS - 1);
+  return jour >= b.jour && jour <= fin ? fin : null;
+}
+
+export interface PlateauExercice extends Plateau {
+  exerciceId: string;
+  nom: string;
+}
+
+export async function plateauxDuProgramme(accountId: string): Promise<PlateauExercice[]> {
+  const actif = await seanceRepository.findProgramme(accountId);
+  const prog = actif ? programme(actif.programmeId) : undefined;
+  if (!prog) return [];
+  const ids = [...new Set(prog.jours.flatMap((j) => j.creneaux.map((c) => c.exerciceId)))];
+  const recentes = await seanceRepository.seriesPassees(accountId, ids, null, ENTRAINEMENT.HISTORIQUE_SERIES_MAX);
+  return ids
+    .map((id) => ({ exerciceId: id, nom: exercice(id)?.nom ?? id, ...detecterPlateau(seancesDeLExercice(recentes, id)) }))
+    .filter((p) => p.enPlateau);
+}
+
+// Semaines (du lundi au dimanche) avec au moins une séance depuis la dernière semaine allégée.
+export async function semainesSansAllegement(accountId: string, timezone: string, maintenant: Date): Promise<number> {
+  const b = await bilanRepository.dernierAllegement(accountId);
+  const maxJours = ENTRAINEMENT.SEMAINE_ALLEGEE_MAX_SEMAINES * 2 * TIME.DAYS_PER_WEEK;
+  const depuis = b ? new Date(`${b.jour}T00:00:00Z`) : new Date(maintenant.getTime() - maxJours * TIME.HOURS_PER_DAY * TIME.MS_PER_MINUTE * TIME.MINUTES_PER_HOUR);
+  const debuts = await seanceRepository.debutsDepuis(accountId, depuis);
+  const finAllegement = b ? decalerJour(b.jour, ENTRAINEMENT.SEMAINE_ALLEGEE_JOURS - 1) : "";
+  const semaines = new Set(
+    debuts
+      .map((d) => jourCalendaire(timezone, d))
+      .filter((j) => j > finAllegement)
+      .map((j) => dernierJourSemaine(decalerJour(j, TIME.DAYS_PER_WEEK - 1), 0)),
+  );
+  return semaines.size;
+}

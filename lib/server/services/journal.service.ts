@@ -1,5 +1,5 @@
 import { JOURNAL } from "@/core/constants";
-import { calculerCibles, entreeDepuisProfil, jourCalendaire, type Cibles } from "@/lib/nutrition";
+import { jourCalendaire, type Cibles } from "@/lib/nutrition";
 import {
   REPAS,
   apportsLigne,
@@ -14,10 +14,12 @@ import {
   type Nutriments,
   type Repas,
 } from "@/lib/foods";
+import { bilanRepository } from "../repositories/bilan.repo";
 import { journalRepository } from "../repositories/journal.repo";
 import { fuseauDuCompte } from "./fuseau";
 import { profilRepository } from "../repositories/profil.repo";
 import { alimentDeFavori, alimentDeLigne, cleAliment, ligneJournal } from "./aliment-conversions";
+import { ciblesActives } from "./cibles.service";
 
 // Lecture du journal : la journée demandée, ce qu'il en reste, et tout ce qui rend la saisie rapide
 // (récents avec leur dernière quantité, favoris, repas d'hier à recopier).
@@ -76,12 +78,13 @@ export async function getJournee(accountId: string, jourDemande?: string, mainte
   const timezone = await fuseauDuCompte(accountId);
   const aujourdHui = jourCalendaire(timezone, maintenant);
   const jour = jourDansLaFenetre(jourDemande, aujourdHui);
-  const [lignes, lignesHier, dernieres, favoris, profil] = await Promise.all([
+  const [lignes, lignesHier, dernieres, favoris, profil, bilan] = await Promise.all([
     journalRepository.lignesDuJour(accountId, jour),
     journalRepository.lignesDuJour(accountId, decalerJour(jour, -1)),
     journalRepository.dernieresLignes(accountId),
     journalRepository.listerFavoris(accountId),
     profilRepository.findByAccount(accountId),
+    bilanRepository.bilanEnVigueur(accountId, jour),
   ]);
   const duJour = lignes.map(ligneJournal);
   const plusAncien = decalerJour(aujourdHui, -JOURNAL.JOURS_PASSES_MAX);
@@ -92,7 +95,7 @@ export async function getJournee(accountId: string, jourDemande?: string, mainte
     suivant: jour < aujourdHui ? decalerJour(jour, 1) : null,
     lignes: duJour,
     total: totalJour(duJour),
-    cibles: profil ? calculerCibles(entreeDepuisProfil(profil, jour)) : null,
+    cibles: profil ? ciblesActives(profil, jour, bilan) : null,
     recents: recentsDe(dernieres),
     favoris: favoris.map(alimentDeFavori),
     hier: apercuHier(lignesHier.map(ligneJournal)),

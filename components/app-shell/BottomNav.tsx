@@ -4,11 +4,12 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Picto, type NomPicto } from "@/components/signature/Picto";
 
-// La navigation (DA § 2) : Bilan s'y ajoute avec la phase 5.
+// La navigation (DA § 2).
 const ITEMS: { href: string; label: string; picto: NomPicto }[] = [
   { href: "/", label: "Aujourd'hui", picto: "jour" },
   { href: "/seance", label: "Séance", picto: "seance" },
   { href: "/repas", label: "Repas", picto: "repas" },
+  { href: "/bilan", label: "Bilan", picto: "bilan" },
   { href: "/settings", label: "Réglages", picto: "reglages" },
 ];
 

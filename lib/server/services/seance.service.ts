@@ -16,7 +16,10 @@ import {
   type Programme,
 } from "@/lib/training";
 import type { SerieCarnet } from "@/lib/training/carnet";
+import { jourCalendaire } from "@/lib/nutrition";
 import { seanceRepository } from "../repositories/seance.repo";
+import { seancesDeLExercice, semaineAllegeeJusquA } from "./entrainement-suivi.service";
+import { fuseauDuCompte } from "./fuseau";
 
 // Lecture des séances : la prochaine à faire (ou celle en cours), l'historique, le détail d'une séance.
 
@@ -34,6 +37,8 @@ export type EtatSeance =
       exercices: ExercicePlan[];
       dureeMin: number;
       enCours: SeanceEnCours | null;
+      // Dernier jour de la semaine allégée en cours (séries divisées par deux), ou null.
+      semaineAllegee: string | null;
     };
 
 export function versCarnet(s: SerieRecord): SerieCarnet {
@@ -59,7 +64,7 @@ async function historique(
       .filter((s) => s.exerciceId === id && s.seanceId === derniereId)
       .sort((a, b) => a.numero - b.numero);
     const record = meilleureE1rm(pourRecords.filter((s) => s.exerciceId === id));
-    resultat.set(id, { derniereSeance: derniere, recordE1rm: record > 0 ? record : null });
+    resultat.set(id, { derniereSeance: derniere, recordE1rm: record > 0 ? record : null, seances: seancesDeLExercice(recentes, id) });
   }
   return resultat;
 }
@@ -86,8 +91,20 @@ export async function getEtatSeance(accountId: string, maintenant = new Date()):
   const jourEnCours = enCours && derniere?.programmeId === prog.id ? jourDe(prog, derniere.jourId) : undefined;
   const dernierJour = derniere?.programmeId === prog.id ? derniere.jourId : null;
   const jour = jourEnCours ?? prochainJour(prog, dernierJour);
-  const exercices = planJour(jour, await historique(accountId, jour, jourEnCours ? (enCours?.id ?? null) : null));
-  return { programme: prog, jour, exercices, dureeMin: dureeEstimeeMin(exercices), enCours: jourEnCours ? enCours : null };
+  const aujourdHui = jourCalendaire(await fuseauDuCompte(accountId), maintenant);
+  const [passe, semaineAllegee] = await Promise.all([
+    historique(accountId, jour, jourEnCours ? (enCours?.id ?? null) : null),
+    semaineAllegeeJusquA(accountId, aujourdHui),
+  ]);
+  const exercices = planJour(jour, passe, semaineAllegee != null);
+  return {
+    programme: prog,
+    jour,
+    exercices,
+    dureeMin: dureeEstimeeMin(exercices),
+    enCours: jourEnCours ? enCours : null,
+    semaineAllegee,
+  };
 }
 
 export interface ResumeHistorique {

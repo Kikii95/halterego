@@ -1,4 +1,4 @@
-import { SOURCES_CIBLES } from "@/components/profil/ApercuCibles";
+import { sourcesCibles } from "@/components/profil/ApercuCibles";
 import { CalculDeplie } from "@/components/signature/CalculDeplie";
 import { JaugesMacros } from "@/components/signature/JaugesMacros";
 import { arrondi, resteDuJour, type Nutriments } from "@/lib/foods";
@@ -22,7 +22,7 @@ export function ResteDuJour({ cibles, mange, nbLignes }: { cibles: Cibles; mange
           </span>
         }
         lignes={lignes}
-        source={`${SOURCES_CIBLES} Journal : Ciqual 2025 (Anses), Open Food Facts.`}
+        source={`${sourcesCibles(cibles.depenseMesuree)} Journal : Ciqual 2025 (Anses), Open Food Facts.`}
       />
       <section className="surface grid gap-4 p-5" data-lueur>
         <span className="libelle">Macros du jour</span>

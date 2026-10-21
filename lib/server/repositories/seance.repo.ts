@@ -1,4 +1,4 @@
-import { and, asc, between, count, desc, eq, exists, inArray, isNull, lt, max, ne, sql } from "drizzle-orm";
+import { and, asc, between, count, desc, eq, exists, inArray, gte, isNull, lt, max, ne, sql } from "drizzle-orm";
 import { ENTRAINEMENT } from "@/core/constants";
 import {
   programmeActif,
@@ -143,6 +143,15 @@ export async function listerSeances(accountId: string, limite: number, database:
   return rows;
 }
 
+// Débuts des séances depuis une date : les semaines d'entraînement comptées pour la semaine allégée.
+export async function debutsDepuis(accountId: string, depuis: Date, database: DB = defaultDb): Promise<Date[]> {
+  const rows = await database
+    .select({ debutA: seance.debutA })
+    .from(seance)
+    .where(and(eq(seance.accountId, accountId), gte(seance.debutA, depuis)));
+  return rows.map((r) => r.debutA);
+}
+
 export async function toutPourExport(accountId: string, database: DB = defaultDb) {
   const [programme, seances, series] = await Promise.all([
     findProgramme(accountId, database),
@@ -153,6 +162,7 @@ export async function toutPourExport(accountId: string, database: DB = defaultDb
 }
 
 export const seanceRepository = {
+  debutsDepuis,
   findProgramme,
   choisirProgramme,
   findSeance,

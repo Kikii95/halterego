@@ -1,5 +1,5 @@
-import { and, asc, desc, eq } from "drizzle-orm";
-import { JOURNAL } from "@/core/constants";
+import { and, asc, between, desc, eq, sql } from "drizzle-orm";
+import { JOURNAL, NUTRITION } from "@/core/constants";
 import { favori, ligneRepas, pesee, type FavoriRecord, type LigneRepasRecord, type NewLigneRepas, type PeseeRecord } from "@/db/schema";
 import { defaultDb, type DB } from "./base";
 
@@ -75,6 +75,28 @@ export async function dernierePesee(accountId: string, database: DB = defaultDb)
   return row ?? null;
 }
 
+export async function premierePesee(accountId: string, database: DB = defaultDb): Promise<PeseeRecord | null> {
+  const [row] = await database.select().from(pesee).where(eq(pesee.accountId, accountId)).orderBy(asc(pesee.jour)).limit(1);
+  return row ?? null;
+}
+
+export async function peseesEntre(accountId: string, du: string, au: string, database: DB = defaultDb): Promise<PeseeRecord[]> {
+  return database
+    .select()
+    .from(pesee)
+    .where(and(eq(pesee.accountId, accountId), between(pesee.jour, du, au)))
+    .orderBy(asc(pesee.jour));
+}
+
+// kcal notées par jour, calculées depuis les valeurs figées des lignes (pour 100 g).
+export async function kcalParJour(accountId: string, du: string, au: string, database: DB = defaultDb): Promise<{ jour: string; kcal: number }[]> {
+  return database
+    .select({ jour: ligneRepas.jour, kcal: sql<number>`sum(${ligneRepas.quantiteG} * ${ligneRepas.kcal} / ${NUTRITION.POURCENT})`.mapWith(Number) })
+    .from(ligneRepas)
+    .where(and(eq(ligneRepas.accountId, accountId), between(ligneRepas.jour, du, au)))
+    .groupBy(ligneRepas.jour);
+}
+
 export async function toutPourExport(accountId: string, database: DB = defaultDb) {
   const [lignes, favoris, pesees] = await Promise.all([
     database.select().from(ligneRepas).where(eq(ligneRepas.accountId, accountId)).orderBy(asc(ligneRepas.jour), asc(ligneRepas.createdAt)),
@@ -97,5 +119,8 @@ export const journalRepository = {
   enregistrerPesee,
   peseeDuJour,
   dernierePesee,
+  premierePesee,
+  peseesEntre,
+  kcalParJour,
   toutPourExport,
 };

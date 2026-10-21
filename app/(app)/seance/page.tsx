@@ -12,5 +12,5 @@ export default async function SeancePage() {
   const etat = await getEtatSeance(accountId);
   if (!etat.programme) redirect("/seance/programme");
   const init = { programmeId: etat.programme.id, jourId: etat.jour.id, exercices: etat.exercices, enCours: etat.enCours };
-  return <Carnet init={init} titre={etat.jour.nom} programmeNom={etat.programme.nom} dureeMin={etat.dureeMin} />;
+  return <Carnet init={init} titre={etat.jour.nom} programmeNom={etat.semaineAllegee ? `${etat.programme.nom} · semaine allégée` : etat.programme.nom} dureeMin={etat.dureeMin} />;
 }

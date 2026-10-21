@@ -16,3 +16,13 @@ export {
 export { bilanSeance, dureeMin, type Bilan, type LigneBilan, type SerieBilan } from "./bilan";
 export { disquesParCote, type Chargement } from "./disques";
 export type * from "./types";
+export {
+  SOURCE_PLATEAU,
+  detecterPlateau,
+  proposerSemaineAllegee,
+  seanceAllegee,
+  seriesSemaineAllegee,
+  type Plateau,
+  type PropositionAllegement,
+  type SignauxAllegement,
+} from "./plateau";

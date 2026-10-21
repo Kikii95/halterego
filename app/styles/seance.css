@@ -116,6 +116,7 @@
 .avant__ligne:first-child { border-top: 0; }
 .avant__rang { grid-area: rang; color: var(--texte-3); font-size: 0.875rem; }
 .avant__nom { grid-area: nom; color: var(--texte); }
+.avant__allege { color: var(--texte-3); font-size: 0.8125rem; }
 .avant__consigne { grid-area: consigne; font-size: 0.8125rem; color: var(--texte-3); }
 .avant__objectif { grid-area: objectif; color: var(--texte); text-align: right; }
 .avant__objectif--monte { color: var(--signal-texte); text-shadow: 0 0 0.75rem rgb(198 242 78 / 0.35); }

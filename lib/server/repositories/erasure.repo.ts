@@ -2,6 +2,7 @@ import { eq } from "drizzle-orm";
 import { db as defaultDb, type DB } from "@/db/client";
 import {
   alimentPerso,
+  bilan,
   favori,
   ligneRepas,
   pesee,
@@ -27,6 +28,7 @@ export async function deleteAllData(accountId: string, database: DB = defaultDb)
     await tx.delete(favori).where(eq(favori.accountId, accountId));
     await tx.delete(alimentPerso).where(eq(alimentPerso.accountId, accountId));
     await tx.delete(pesee).where(eq(pesee.accountId, accountId));
+    await tx.delete(bilan).where(eq(bilan.accountId, accountId));
     // Les recherches Open Food Facts disent ce que tu manges : application mono-compte, le cache part avec tes données.
     await tx.delete(rechercheOff);
   });

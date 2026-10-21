@@ -54,7 +54,7 @@ export interface SerieNotee {
   reps: number;
 }
 
-export type MotifProgression = "premiere" | "monte" | "progresse" | "consolide";
+export type MotifProgression = "premiere" | "monte" | "progresse" | "consolide" | "allege";
 
 export interface Proposition {
   chargeKg: number | null;
