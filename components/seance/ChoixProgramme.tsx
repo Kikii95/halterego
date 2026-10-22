@@ -5,10 +5,15 @@ import { useTransition } from "react";
 import { toast } from "sonner";
 import { choisirProgrammeAction } from "@/app/(app)/seance/actions";
 import { Button } from "@/components/ui/button";
+import { ENTRAINEMENT } from "@/core/constants";
 import { nombre } from "@/lib/nutrition";
 import { LIBELLE_MUSCLE, PROGRAMMES, exercice, volumeHebdo, type Muscle, type Programme } from "@/lib/training";
 
 // Les trois programmes, côte à côte : rythme, journées, et le volume par muscle qui les justifie.
+
+const { MIN, MAX } = ENTRAINEMENT.VOLUME_CIBLE_SERIES;
+// Échelle de la jauge de volume : la zone cible (10 à 20 séries) en occupe le milieu.
+const ECHELLE_SERIES = MAX + MIN / 2;
 
 const MUSCLES_SUIVIS: Muscle[] = ["pectoraux", "dos", "epaules", "quadriceps", "ischios", "fessiers", "biceps", "triceps"];
 
@@ -31,9 +36,10 @@ function CarteProgramme({ prog, actif, enCours, onChoisir }: { prog: Programme; 
       </ul>
       <dl className="programme__volume" aria-label="Séries par muscle et par semaine">
         {MUSCLES_SUIVIS.map((m) => (
-          <div key={m}>
+          <div key={m} className={(volume[m] ?? 0) >= MIN && (volume[m] ?? 0) <= MAX ? "volume volume--cible" : "volume"}>
             <dt>{LIBELLE_MUSCLE[m]}</dt>
             <dd className="chiffre">{nombre(volume[m] ?? 0, 1)}</dd>
+            <span className="volume__rail" aria-hidden style={{ "--part": Math.min(1, (volume[m] ?? 0) / ECHELLE_SERIES) } as React.CSSProperties} />
           </div>
         ))}
       </dl>

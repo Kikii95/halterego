@@ -51,6 +51,7 @@ export function JournalRepas({ journee, alimentInitial = null }: { journee: Jour
         )}
       </div>
       <div className="repas-ecran__jour">
+        <TotauxJour total={journee.total} cibles={journee.cibles} />
         <CopierLaJournee journee={journee} onCopier={() => j.copierHier(null)} />
         <div className="surface journee" data-lueur>
           {REPAS.map((r: Repas) => (
@@ -67,7 +68,6 @@ export function JournalRepas({ journee, alimentInitial = null }: { journee: Jour
             />
           ))}
         </div>
-        <TotauxJour total={journee.total} cibles={journee.cibles} />
         <p className="calcul__source">{MENTION_SOURCES}</p>
       </div>
     </div>

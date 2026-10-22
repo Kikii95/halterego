@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { nombre } from "@/lib/nutrition";
-import type { Bilan } from "@/lib/training";
+import type { Bilan, LigneBilan } from "@/lib/training";
 
 // Fin de séance : la durée en grand, puis séries, charge totale et records d'e1RM, exercice par exercice.
 
@@ -25,7 +25,38 @@ export function BilanFin({ bilan, titre, enAttente }: { bilan: Bilan; titre: str
   );
 }
 
+const tonnage = (l: LigneBilan) => l.series.reduce((t, s) => t + s.chargeKg * s.reps, 0);
+
+// Une ligne d'exercice : chaque série en barre (hauteur = répétitions), le tonnage de l'exercice en trace.
+function LigneDetail({ ligne: l, tonnageMax, repsMax, rang }: { ligne: LigneBilan; tonnageMax: number; repsMax: number; rang: number }) {
+  const t = tonnage(l);
+  return (
+    <li className={`bilan__ligne${l.record ? " bilan__ligne--record" : ""}`}>
+      <div className="bilan__tete">
+        <span className="bilan__nom">{l.nom}</span>
+        <span className="libelle">{l.meilleureE1rm > 0 ? `e1RM ${nombre(l.meilleureE1rm, 1)} kg${l.record ? " · record" : ""}` : "—"}</span>
+      </div>
+      <ol className="bilan__barres" aria-label="Séries">
+        {l.series.map((s, k) => (
+          <li key={`${k}-${s.chargeKg}-${s.reps}`} style={{ "--part": s.reps / repsMax, "--i": rang * 3 + k } as React.CSSProperties}>
+            <span className="bilan__barre" aria-hidden />
+            <span className="chiffre">{nombre(s.chargeKg, 2)}×{s.reps}</span>
+          </li>
+        ))}
+      </ol>
+      <div className="bilan__tonnage">
+        <span className="chiffre">{nombre(t)} <span className="unite">kg</span></span>
+        <span className="trace trace--fort" aria-hidden>
+          <span className="trace__part" style={{ "--part": t / tonnageMax, "--i": rang } as React.CSSProperties} />
+        </span>
+      </div>
+    </li>
+  );
+}
+
 export function BilanDetail({ bilan }: { bilan: Bilan }) {
+  const tonnageMax = Math.max(1, ...bilan.lignes.map(tonnage));
+  const repsMax = Math.max(1, ...bilan.lignes.flatMap((l) => l.series.map((s) => s.reps)));
   return (
     <>
       <dl className="surface bilan__chiffres" data-lueur>
@@ -34,12 +65,8 @@ export function BilanDetail({ bilan }: { bilan: Bilan }) {
         <div><dt className="libelle">Records</dt><dd className={`grand-chiffre${bilan.records > 0 ? " bilan__records" : ""}`}>{bilan.records}</dd></div>
       </dl>
       <ul className="surface bilan__lignes">
-        {bilan.lignes.map((l) => (
-          <li key={l.exerciceId} className={`bilan__ligne${l.record ? " bilan__ligne--record" : ""}`}>
-            <span className="bilan__nom">{l.nom}</span>
-            <span className="chiffre bilan__series">{l.series.map((s) => `${nombre(s.chargeKg, 2)}×${s.reps}`).join("  ")}</span>
-            <span className="libelle">{l.meilleureE1rm > 0 ? `e1RM ${nombre(l.meilleureE1rm, 1)} kg${l.record ? " · record" : ""}` : "—"}</span>
-          </li>
+        {bilan.lignes.map((l, i) => (
+          <LigneDetail key={l.exerciceId} ligne={l} tonnageMax={tonnageMax} repsMax={repsMax} rang={i} />
         ))}
       </ul>
     </>

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { AnneauMarque } from "@/components/signature/AnneauMarque";
+import { AnneauMarque, CadranFond } from "@/components/signature/AnneauMarque";
 import { Picto } from "@/components/signature/Picto";
 import { Button } from "@/components/ui/button";
 
@@ -8,6 +8,7 @@ const PART_VIDE = 0.04;
 export default function NotFound() {
   return (
     <main className="page-signal">
+      <CadranFond />
       <div className="page-signal__cadran">
         <AnneauMarque part={PART_VIDE}>
           <Picto nom="rien" />

@@ -9,6 +9,9 @@ interface PageHeaderProps {
   mesure?: number | null;
 }
 
+// Au-delà, la lecture n'est plus une étiquette : elle passe en texte courant (capitales espacées = étiquettes courtes).
+const ETIQUETTE_MAX = 32;
+
 // L'en-tête d'écran (DA v2 § 2) : titre, lecture en mono, puis le réglet qui se trace.
 export function PageHeader({ title, description, action, mesure }: PageHeaderProps) {
   return (
@@ -16,7 +19,9 @@ export function PageHeader({ title, description, action, mesure }: PageHeaderPro
       <div className="entete-ecran__ligne">
         <div className="entete-ecran__textes">
           <h1 className="titre-ecran">{title}</h1>
-          {description ? <p className="libelle m-0">{description}</p> : null}
+          {description ? (
+            <p className={description.length <= ETIQUETTE_MAX ? "libelle m-0" : "entete-ecran__lecture"}>{description}</p>
+          ) : null}
         </div>
         {action}
       </div>

@@ -10,18 +10,31 @@
 .carnet .seance__series { grid-area: series; }
 .carnet__pied { grid-area: pied; }
 @media (min-width: 64em) {
+  /* Le carnet tient la hauteur de l'écran : l'instrument au centre, le pied en bas, rien ne flotte à mi-hauteur. */
   .carnet {
+    min-height: calc(100dvh - clamp(2rem, 3vw, 3.5rem) - 2rem);
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
     grid-template-areas: "tete tete" "principal suite" "principal series" "actions series" "pied pied";
-    grid-template-rows: auto auto auto 1fr auto;
+    grid-template-rows: auto minmax(0, 1fr) minmax(0, 1fr) auto auto;
     column-gap: clamp(2rem, 4vw, 5rem);
     align-items: start;
   }
-  /* Série en cours (pas de « prochaine série ») : la liste monte à côté de l'éditeur. */
+  .carnet .seance__repos { align-self: center; }
+  .carnet .seance__suite { align-self: end; }
+  .carnet .seance__anneau { width: min(100%, 58dvh, 44rem); }
+  .carnet__pied { align-self: end; }
+  /* Série en cours (pas de « prochaine série ») : éditeur et séries côte à côte, centrés dans la hauteur. */
   .carnet:not(:has(.seance__suite)) {
     grid-template-areas: "tete tete" "principal series" "actions series" "pied pied";
-    grid-template-rows: auto auto 1fr auto;
+    grid-template-rows: auto minmax(0, 1fr) auto auto;
   }
+  .carnet:not(:has(.seance__suite)) .editeur,
+  .carnet:not(:has(.seance__suite)) .seance__series { align-self: center; }
+  .carnet .editeur { gap: clamp(1.125rem, 2.4dvh, 2.5rem); padding: clamp(1.5rem, 2.2vw, 3rem); }
+  .carnet .pas__champ { font-size: clamp(4.25rem, 10dvh, 12rem); }
+  .carnet .pas__reglage { grid-template-columns: clamp(3.5rem, 5dvh, 5.5rem) minmax(0, 1fr) clamp(3.5rem, 5dvh, 5.5rem); }
+  .carnet .pas__bouton { height: clamp(3.5rem, 5dvh, 5.5rem); }
+  .carnet .editeur__actions > * { min-height: clamp(3.5rem, 5dvh, 5rem); }
 }
 .carnet__consigne { font-size: 0.875rem; color: var(--texte-2); }
 .carnet__fleches { display: flex; gap: 0.5rem; }
@@ -134,12 +147,27 @@
 .bilan__chiffres dd { margin: 0; font-size: clamp(1.75rem, 1.3rem + 1.6vw, 2.5rem); }
 .bilan__records { color: var(--signal-texte); text-shadow: 0 0 1rem rgb(198 242 78 / 0.4); }
 .bilan__lignes { list-style: none; margin: 0; padding: 0; overflow: hidden; }
-.bilan__ligne { display: grid; gap: 0.25rem; padding: 0.875rem 1.125rem; border-top: 1px solid var(--filet); }
+.bilan__ligne { display: grid; gap: 0.875rem; padding: 1rem 1.125rem; border-top: 1px solid var(--filet); align-items: end; }
 .bilan__ligne:first-child { border-top: 0; }
-.bilan__ligne--record { box-shadow: inset 2px 0 0 var(--signal); }
+.bilan__ligne--record { box-shadow: inset 2px 0 0 var(--signal); background: linear-gradient(90deg, var(--signal-doux), transparent 40%); }
 .bilan__ligne--record .libelle { color: var(--signal-texte); }
+.bilan__tete { display: grid; gap: 0.25rem; align-self: center; }
 .bilan__nom { color: var(--texte); }
-.bilan__series { font-size: 0.875rem; color: var(--texte-2); word-spacing: 0.4em; }
+/* Les séries en barres : la hauteur dit les répétitions, la charge est écrite dessous. */
+.bilan__barres { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; align-items: end; gap: 0.5rem 1rem; }
+.bilan__barres li { display: grid; justify-items: start; gap: 0.375rem; }
+.bilan__barre { display: block; width: 0.25rem; height: calc(var(--part, 0) * 2.5rem + 0.25rem); border-radius: 1px; background: var(--texte-2); transform-origin: bottom; animation: monte 0.5s var(--courbe-sortie) both; animation-delay: calc(var(--i, 0) * 30ms + 0.2s); }
+.bilan__ligne--record .bilan__barre { background: var(--signal); box-shadow: var(--lueur); }
+.bilan__barres .chiffre { font-size: 0.875rem; color: var(--texte-2); }
+.bilan__tonnage { display: grid; gap: 0.5rem; }
+.bilan__tonnage .chiffre { color: var(--texte); }
+@keyframes monte { from { transform: scaleY(0); } }
+@media (min-width: 48em) {
+  .bilan__ligne { grid-template-columns: minmax(12rem, 1fr) minmax(0, 1.6fr) minmax(9rem, 0.8fr); column-gap: clamp(1.5rem, 3vw, 4rem); padding-block: 1.125rem; }
+  .bilan__tonnage { justify-items: end; text-align: right; }
+  .bilan__tonnage .trace { width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) { .bilan__barre { animation: none; } }
 .bilan__suite { display: flex; flex-wrap: wrap; gap: 0.5rem; }
 
 /* ---------- Historique ---------- */
@@ -190,3 +218,28 @@
 }
 .seance-jour__lien--principal { background: var(--inverse); color: var(--sur-inverse); transition: box-shadow 0.2s ease; }
 .seance-jour__lien--principal:hover { box-shadow: 0 0 0 1px rgb(198 242 78 / 0.45), 0 0 1.125rem -0.2rem rgb(198 242 78 / 0.4); }
+
+/* Volume par muscle : un rail gradué, la zone cible (10 à 20 séries) en bande claire, le trait en blanc quand il y tombe. */
+.volume { position: relative; }
+.volume__rail {
+  position: relative;
+  display: block;
+  height: 0.25rem;
+  margin-top: 0.25rem;
+  border-radius: 1px;
+  background:
+    linear-gradient(90deg, transparent 40%, rgb(255 255 255 / 0.07) 40% 80%, transparent 80%),
+    var(--filet);
+}
+.volume__rail::after {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: calc(var(--part, 0) * 100%);
+  border-radius: inherit;
+  background: var(--texte-3);
+  transform-origin: left;
+  animation: remplit 0.6s var(--courbe-sortie) both;
+}
+.volume--cible .volume__rail::after { background: var(--texte); }
+@media (prefers-reduced-motion: reduce) { .volume__rail::after { animation: none; } }

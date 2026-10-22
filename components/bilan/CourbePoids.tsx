@@ -64,8 +64,8 @@ export function CourbePoids({ points }: { points: readonly PointTendance[] }) {
         <span>{jourCourt(fin.jour)}</span>
       </div>
       <p className="courbe__legende">
-        <span className="courbe__puce courbe__puce--pesee" /> pesée du matin <span className="courbe__puce courbe__puce--tendance" /> tendance (moyenne
-        mobile α 0,1, Walker 1991)
+        <span className="courbe__cle"><span className="courbe__puce courbe__puce--pesee" />pesée du matin</span>
+        <span className="courbe__cle"><span className="courbe__puce" />tendance (moyenne mobile α 0,1, Walker 1991)</span>
       </p>
     </section>
   );

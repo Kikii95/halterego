@@ -19,3 +19,14 @@ export function AnneauMarque({ part, children }: { part: number; children: React
     </>
   );
 }
+
+// Le grand cadran gradué, vide, derrière une page de signal : l'instrument à l'arrêt occupe l'écran (bureau seulement).
+export function CadranFond() {
+  return (
+    <svg className="cadran-fond" viewBox="0 0 100 100" aria-hidden>
+      <circle className="cadran-fond__piste" cx="50" cy="50" r="49" />
+      <circle className="cadran-fond__graduation" cx="50" cy="50" r="46" pathLength="360" />
+      <circle className="cadran-fond__majeures" cx="50" cy="50" r="45" pathLength="360" />
+    </svg>
+  );
+}

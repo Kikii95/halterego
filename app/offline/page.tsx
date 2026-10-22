@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { AnneauMarque } from "@/components/signature/AnneauMarque";
+import { AnneauMarque, CadranFond } from "@/components/signature/AnneauMarque";
 import { Picto } from "@/components/signature/Picto";
 
 export const metadata: Metadata = {
@@ -12,6 +12,7 @@ const PART_VIDE = 0.04;
 export default function OfflinePage() {
   return (
     <main className="page-signal">
+      <CadranFond />
       <div className="page-signal__cadran">
         <AnneauMarque part={PART_VIDE}>
           <Picto nom="horsLigne" />

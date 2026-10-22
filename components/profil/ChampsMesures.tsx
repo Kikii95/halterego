@@ -1,5 +1,6 @@
 "use client";
 
+import { ChampDate } from "./ChampDate";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { PROFIL } from "@/core/constants";
@@ -40,7 +41,7 @@ export function ChampsMesures({ saisie, maj }: { saisie: SaisieProfil; maj: Maj 
       <div className="groupe__champs">
         <div className="champ">
           <Label htmlFor="profil-naissance">Date de naissance</Label>
-          <Input id="profil-naissance" type="date" value={saisie.naissance} onChange={(e) => maj("naissance", e.target.value)} />
+          <ChampDate id="profil-naissance" valeur={saisie.naissance} onChange={(iso) => maj("naissance", iso)} />
         </div>
         <ChampNombre id="tailleCm" nom="Taille" unite="cm" valeur={saisie.tailleCm} maj={maj} />
         <ChampNombre id="poidsKg" nom="Poids" unite="kg" valeur={saisie.poidsKg} maj={maj} />

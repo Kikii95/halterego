@@ -135,6 +135,7 @@
 .nav-jour__fleche { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border: 1px solid var(--contour); border-radius: 50%; color: var(--texte-2); transition: color 0.2s, border-color 0.2s; }
 a.nav-jour__fleche:hover { color: var(--texte); border-color: var(--signal-bord); }
 span.nav-jour__fleche { border-color: var(--filet); }
+.nav-jour__fleche--fermee { color: var(--texte-3); opacity: 0.4; }
 
 /* ---------- Aujourd'hui : reste et macros, puis pesée et séance ---------- */
 .aujourdhui__colonne { display: grid; gap: 1.5rem; align-content: start; min-width: 0; }

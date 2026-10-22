@@ -86,16 +86,35 @@
 .entree__instrument .anneau__arc { animation: arc-marque 2.4s 0.2s var(--courbe-douce) both; }
 .entree__instrument .entree__embleme { width: 34%; height: auto; }
 @keyframes arc-marque { from { stroke-dashoffset: 1; } }
-.entree__marque { justify-items: start; }
 .entree__formulaire { width: min(100%, 32rem); }
 .entree__titre { margin: 0; font-size: clamp(1.75rem, 1.2rem + 1.8vw, 2.75rem); font-weight: 600; letter-spacing: -0.03em; line-height: 1.05; }
 .entree__texte { margin: 0; color: var(--texte-2); max-width: 46ch; line-height: 1.55; }
+/* Au pouce : une seule colonne centrée, la marque dans son anneau au-dessus du panneau. */
 @media (max-width: 63.99em) {
-  .entree { align-content: start; gap: 2rem; padding-top: clamp(2rem, 8dvh, 5rem); }
+  .entree { align-content: start; justify-items: center; gap: 2rem; padding-top: clamp(2rem, 8dvh, 5rem); }
+  .entree__marque { justify-items: center; text-align: center; }
   .entree__instrument { width: clamp(7rem, 34vw, 12rem); }
 }
+/* Au bureau : une seule composition serrée au centre, la marque et le panneau reliés par une graduation verticale. */
 @media (min-width: 64em) {
-  .entree { grid-template-columns: minmax(0, 1fr) minmax(0, 32rem); width: min(100%, 120rem); }
+  .entree { grid-template-columns: auto minmax(0, 32rem); justify-content: center; column-gap: 0; width: min(100%, 120rem); }
+  .entree__marque { justify-items: start; padding-right: clamp(3rem, 5vw, 7rem); }
+  .entree__formulaire { position: relative; padding-left: clamp(3rem, 5vw, 7rem); }
+  .entree__formulaire::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: -25%;
+    bottom: -25%;
+    width: 0.75rem;
+    background:
+      repeating-linear-gradient(180deg, var(--graduation-forte) 0 1px, transparent 1px 5rem) left top / 0.75rem 100% no-repeat,
+      repeating-linear-gradient(180deg, var(--graduation) 0 1px, transparent 1px 0.625rem) left top / 0.375rem 100% no-repeat,
+      linear-gradient(var(--filet), var(--filet)) left top / 1px 100% no-repeat;
+    -webkit-mask-image: linear-gradient(180deg, transparent, #000 20%, #000 80%, transparent);
+    mask-image: linear-gradient(180deg, transparent, #000 20%, #000 80%, transparent);
+    pointer-events: none;
+  }
 }
 
 /* ---------- Lecture longue (politique) : titre à gauche qui reste, sections à droite ---------- */
@@ -118,3 +137,24 @@
 .page-signal__cadran .picto { width: 30%; height: 30%; color: var(--texte-2); }
 .page-signal .titre-ecran { font-size: clamp(2rem, 1.4rem + 2vw, 3.25rem); }
 .page-signal p { max-width: 44ch; }
+.cadran-fond { display: none; }
+@media (min-width: 64em) {
+  .page-signal { position: relative; isolation: isolate; min-height: calc(100dvh - 6rem); }
+  .cadran-fond {
+    display: block;
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    z-index: -1;
+    width: min(92vw, 88dvh);
+    height: auto;
+    translate: -50% -50%;
+    transform: rotate(-90deg);
+    overflow: visible;
+    pointer-events: none;
+    animation: apparait 1.2s var(--courbe-douce) both;
+  }
+  .cadran-fond__piste { fill: none; stroke: var(--filet); stroke-width: 0.15; }
+  .cadran-fond__graduation { fill: none; stroke: var(--graduation); stroke-width: 1.2; stroke-dasharray: 0.08 1.92; }
+  .cadran-fond__majeures { fill: none; stroke: var(--graduation-forte); stroke-width: 2; stroke-dasharray: 0.15 29.85; }
+}
