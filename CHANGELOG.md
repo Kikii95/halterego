@@ -1,5 +1,15 @@
 # Changelog
 
+## Non publié — 22/10/2026
+
+DA v2 : « l'instrument » tenu sur les 24 écrans, de 390 px à la 4K (4 passes jugées, 7,5/10).
+
+- Action due en tête (bilan à valider, « Appliquer »), action principale au pouce et visible en 4K, bouton principal blanc.
+- Chrono de repos à pleine taille avec l'arc qui se consume ; cadran du jour à arcs légendés.
+- Réglet sous les titres qui porte une mesure (kcal, séries) ; total du jour en tête des repas.
+- Repas, bilan, profil, réglages et consentement repris aux tokens ; Face ID en premier à la connexion.
+- Dates en JJ/MM/AAAA, espaces fines des milliers.
+
 ## 0.4.0 — 21/10/2026
 
 Phase 5, bilan et boucle. La cible se recale chaque dimanche sur ce que tu manges et ce que pèse la tendance.
