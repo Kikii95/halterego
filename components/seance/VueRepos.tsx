@@ -26,8 +26,8 @@ export function VueRepos({ restant, total, suivant, change, onAllonger, onPasser
       </section>
       {suivant ? (
         <section className="surface seance__suite" data-lueur aria-label="Prochaine série">
-          <span className="libelle">{change ? `Ensuite · ${suivant.exercice.nom}` : "Prochaine série"}</span>
-          <p className="charge-geante m-0">
+          <span className="libelle">{change ? "Ensuite" : "Prochaine série"}</span>
+          <p className="charge-geante seance__suite-charge m-0">
             {nombre(suivant.chargeKg, 2)}<span className="unite">kg</span>
             <span className="charge-geante__fois">×</span>{suivant.reps}
           </p>

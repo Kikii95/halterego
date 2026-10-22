@@ -80,7 +80,7 @@
 /* ---------- Écrans d'entrée : la marque dans un anneau gradué, le formulaire en panneau ---------- */
 .entree { position: relative; }
 .entree::before { content: ""; position: fixed; inset: 0; z-index: -1; background: var(--halo-ambiance); pointer-events: none; }
-.entree__instrument { position: relative; display: grid; place-items: center; width: clamp(9rem, 24vw, 24rem); aspect-ratio: 1; }
+.entree__instrument { position: relative; display: grid; place-items: center; width: clamp(9rem, 17vw, 17rem); aspect-ratio: 1; }
 .entree__instrument .anneau__arc { stroke-width: 1.25; filter: drop-shadow(0 0 2px rgb(198 242 78 / 0.7)) drop-shadow(0 0 6px rgb(198 242 78 / 0.22)); }
 .entree__instrument .anneau { position: absolute; inset: 0; }
 .entree__instrument .anneau__arc { animation: arc-marque 2.4s 0.2s var(--courbe-douce) both; }

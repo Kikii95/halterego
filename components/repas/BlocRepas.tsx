@@ -8,6 +8,7 @@ import type { ApercuHier } from "@/lib/server/services/journal.service";
 import { EditeurLigne } from "./EditeurLigne";
 
 // Un repas de la journée : ses lignes « nom — g — kcal », touchables pour corriger ; vide, il propose « comme hier ».
+// Chaque ligne porte en fond sa part des kcal du repas (un trait qui se remplit), pour voir d'un coup d'œil ce qui pèse.
 
 interface BlocRepasProps {
   repas: Repas;
@@ -48,7 +49,13 @@ export function BlocRepas({ repas, lignes, hier, actif, onActiver, onCopierHier,
               </li>
             ) : (
               <li key={l.id}>
-                <button type="button" className="ligne-repas" onClick={() => setEdition(l.id)} aria-label={`Corriger ${l.nom}`}>
+                <button
+                  type="button"
+                  className="ligne-repas"
+                  onClick={() => setEdition(l.id)}
+                  aria-label={`Corriger ${l.nom}`}
+                  style={{ "--part": apportsLigne(l).kcal / Math.max(1, kcal) } as React.CSSProperties}
+                >
                   <span className="ligne-repas__nom">{l.nom}</span>
                   <span className="chiffre ligne-repas__g">{nombre(l.quantiteG)} g</span>
                   <span className="chiffre ligne-repas__kcal">{nombre(apportsLigne(l).kcal)}</span>

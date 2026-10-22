@@ -1,11 +1,12 @@
 import { sourcesCibles } from "@/components/profil/ApercuCibles";
 import { Cadran } from "@/components/signature/Cadran";
 import { CalculDeplie } from "@/components/signature/CalculDeplie";
+import { JaugesMacros } from "@/components/signature/JaugesMacros";
 import { arrondi, resteDuJour, type Nutriments } from "@/lib/foods";
 import { nombre, type Cibles } from "@/lib/nutrition";
 
 // Le chiffre de l'écran Aujourd'hui (HANDOFF) : les kcal restantes dans le cadran du jour, les macros portées par ses
-// anneaux intérieurs, puis tout le calcul depuis le profil.
+// anneaux intérieurs (chaque anneau a sa légende au même trait), puis tout le calcul depuis le profil.
 
 export function ResteDuJour({ cibles, mange, nbLignes }: { cibles: Cibles; mange: Nutriments; nbLignes: number }) {
   const reste = resteDuJour(cibles.kcal, mange, nbLignes);
@@ -33,9 +34,8 @@ export function ResteDuJour({ cibles, mange, nbLignes }: { cibles: Cibles; mange
       valeur={
         <div className="jour">
           <dl className="jour__kcal">
-            <div className="jour__item"><dt>Mangé</dt><dd className="chiffre">{nombre(m.kcal)} <span className="unite">kcal</span></dd></div>
+            <div className="jour__item jour__item--signal"><dt><span className="jour__repere" aria-hidden />Mangé</dt><dd className="chiffre">{nombre(m.kcal)} <span className="unite">kcal</span></dd></div>
             <div className="jour__item"><dt>Cible</dt><dd className="chiffre">{nombre(cibles.kcal)} <span className="unite">kcal</span></dd></div>
-            <div className="jour__item"><dt>Lignes</dt><dd className="chiffre">{nbLignes}</dd></div>
           </dl>
           <dl className="jour__macros">
             {macros.map((x, k) => (
@@ -50,5 +50,22 @@ export function ResteDuJour({ cibles, mange, nbLignes }: { cibles: Cibles; mange
       lignes={lignes}
       source={`${sourcesCibles(cibles.depenseMesuree)} Journal : Ciqual 2025 (Anses), Open Food Facts.`}
     />
+  );
+}
+
+// Le détail des macros (bureau seulement : au pouce, le cadran les porte déjà).
+export function MacrosDuJour({ cibles, mange }: { cibles: Cibles; mange: Nutriments }) {
+  const m = arrondi(mange);
+  return (
+    <section className="surface aujourdhui__macros grid gap-4 p-5" data-lueur>
+      <span className="libelle">Macros du jour</span>
+      <JaugesMacros
+        apports={[
+          { macro: "proteines", grammes: m.proteines, cible: cibles.proteinesG },
+          { macro: "glucides", grammes: m.glucides, cible: cibles.glucidesG },
+          { macro: "lipides", grammes: m.lipides, cible: cibles.lipidesG },
+        ]}
+      />
+    </section>
   );
 }

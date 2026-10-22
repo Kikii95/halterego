@@ -138,6 +138,14 @@ Chargées par `next/font/google` (auto-hébergées, disponibles hors ligne).
 
 Tout est coupé sous `prefers-reduced-motion` ; la page est complète au repos.
 
+**Règles v2 (passe 3, lisibilité d'abord).** Au téléphone (390 × 844), l'action principale de chaque écran tient
+au-dessus du pli : le décor cède avant le geste (anneau de repos réduit, « +30 s / Passer le repos » sous l'anneau ;
+pesée et séance sous le cadran du jour). Le réglet n'apparaît que là où il mesure une donnée (Aujourd'hui, Repas,
+Séance) ; ailleurs, un filet simple. Chaque anneau du cadran a sa légende au même trait et à la même luminosité ; le
+trait au signal légende l'arc des kcal. L'action principale d'une saisie (« Valider la série ») est au signal en
+lumière : filet lime, lueur, texte lime, jamais d'aplat. En mono, l'espace des milliers est ramenée à une espace fine
+(`word-spacing` négatif sur les classes chiffrées). Barres de séries : hauteur = charge × répétitions.
+
 **Règles de texte v2 (passe 2).** Capitales mono espacées réservées aux étiquettes courtes (≤ 32 signes) ; une lecture
 plus longue sous un titre passe en texte courant. `text-rendering: geometricPrecision` sur le corps : sans lui, les petits
 textes gris prennent des trous. Dates au format français partout (champ de naissance maison JJ/MM/AAAA en mono).

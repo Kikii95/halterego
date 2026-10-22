@@ -27,9 +27,11 @@ export function BilanFin({ bilan, titre, enAttente }: { bilan: Bilan; titre: str
 
 const tonnage = (l: LigneBilan) => l.series.reduce((t, s) => t + s.chargeKg * s.reps, 0);
 
-// Une ligne d'exercice : chaque série en barre (hauteur = répétitions), le tonnage de l'exercice en trace.
-function LigneDetail({ ligne: l, tonnageMax, repsMax, rang }: { ligne: LigneBilan; tonnageMax: number; repsMax: number; rang: number }) {
+// Une ligne d'exercice : chaque série en barre (hauteur = charge × répétitions, face à la plus lourde de l'exercice), le
+// tonnage de l'exercice en trace.
+function LigneDetail({ ligne: l, tonnageMax, rang }: { ligne: LigneBilan; tonnageMax: number; rang: number }) {
   const t = tonnage(l);
+  const serieMax = Math.max(1, ...l.series.map((s) => s.chargeKg * s.reps));
   return (
     <li className={`bilan__ligne${l.record ? " bilan__ligne--record" : ""}`}>
       <div className="bilan__tete">
@@ -38,7 +40,7 @@ function LigneDetail({ ligne: l, tonnageMax, repsMax, rang }: { ligne: LigneBila
       </div>
       <ol className="bilan__barres" aria-label="Séries">
         {l.series.map((s, k) => (
-          <li key={`${k}-${s.chargeKg}-${s.reps}`} style={{ "--part": s.reps / repsMax, "--i": rang * 3 + k } as React.CSSProperties}>
+          <li key={`${k}-${s.chargeKg}-${s.reps}`} style={{ "--part": (s.chargeKg * s.reps) / serieMax, "--i": rang * 3 + k } as React.CSSProperties}>
             <span className="bilan__barre" aria-hidden />
             <span className="chiffre">{nombre(s.chargeKg, 2)}×{s.reps}</span>
           </li>
@@ -56,7 +58,6 @@ function LigneDetail({ ligne: l, tonnageMax, repsMax, rang }: { ligne: LigneBila
 
 export function BilanDetail({ bilan }: { bilan: Bilan }) {
   const tonnageMax = Math.max(1, ...bilan.lignes.map(tonnage));
-  const repsMax = Math.max(1, ...bilan.lignes.flatMap((l) => l.series.map((s) => s.reps)));
   return (
     <>
       <dl className="surface bilan__chiffres" data-lueur>
@@ -66,7 +67,7 @@ export function BilanDetail({ bilan }: { bilan: Bilan }) {
       </dl>
       <ul className="surface bilan__lignes">
         {bilan.lignes.map((l, i) => (
-          <LigneDetail key={l.exerciceId} ligne={l} tonnageMax={tonnageMax} repsMax={repsMax} rang={i} />
+          <LigneDetail key={l.exerciceId} ligne={l} tonnageMax={tonnageMax} rang={i} />
         ))}
       </ul>
     </>

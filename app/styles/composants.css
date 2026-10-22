@@ -110,7 +110,7 @@
 .seance { display: grid; gap: 1.5rem; grid-template-areas: "tete" "repos" "suite" "series" "actions"; }
 .seance__tete { grid-area: tete; display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; }
 .seance__repos { grid-area: repos; display: grid; justify-items: center; gap: 0.5rem; }
-.seance__anneau { width: min(72vw, 36dvh, 22rem); }
+.seance__anneau { width: min(58vw, 29dvh, 18rem); }
 .seance__suite { grid-area: suite; display: grid; gap: 0.875rem; padding: 1.25rem; }
 .seance__series { grid-area: series; overflow: hidden; }
 .seance__actions { grid-area: actions; display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }

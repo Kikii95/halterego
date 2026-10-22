@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { APP } from "@/core/constants";
-import { Reglet } from "@/components/signature/Reglet";
 
 export const metadata: Metadata = {
   title: "Politique de confidentialité",
@@ -28,7 +27,7 @@ export default function PrivacyPolicyPage() {
       <header className="lecture-longue__tete">
         <p className="libelle m-0">{APP.NAME} · RGPD</p>
         <h1 className="titre-ecran">Politique de confidentialité</h1>
-        <Reglet />
+        <hr className="filet entete-ecran__filet" />
         <p className="m-0 text-texte-2">
           {APP.NAME} est une application personnelle, réservée à son propriétaire.
         </p>
