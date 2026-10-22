@@ -1,0 +1,219 @@
+/* HaltèrEgo v2 : les pièces d'instrument ajoutées (DA § 5) — réglet, cadran du jour, trace, en-tête d'écran.
+   Tout en unités fluides ; le signal ne vit qu'en trait et en lumière. */
+
+/* ---------- En-tête d'écran : titre, lecture, réglet qui se trace ---------- */
+.entete-ecran { display: grid; gap: 0.875rem; }
+.entete-ecran__ligne { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 0.75rem 1.5rem; }
+.entete-ecran__textes { display: grid; gap: 0.5rem; min-width: 0; }
+.entete-ecran__filet { margin-top: 0.375rem; background: linear-gradient(90deg, var(--contour), transparent 85%); }
+.entete-ecran__lecture { margin: 0; max-width: 60ch; color: var(--texte-2); font-size: 0.9375rem; line-height: 1.45; }
+
+/* ---------- Réglet : la graduation d'un instrument, curseur au signal quand il mesure quelque chose ---------- */
+.reglet {
+  position: relative;
+  height: 0.75rem;
+  transform-origin: left;
+  animation: reglet-trace 0.7s var(--courbe-douce) both;
+  -webkit-mask-image: linear-gradient(90deg, #000 70%, transparent);
+  mask-image: linear-gradient(90deg, #000 70%, transparent);
+}
+.reglet::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    repeating-linear-gradient(90deg, var(--graduation-forte) 0 1px, transparent 1px 5rem) bottom left / 100% 100% no-repeat,
+    repeating-linear-gradient(90deg, var(--graduation) 0 1px, transparent 1px 0.625rem) bottom left / 100% 40% no-repeat,
+    linear-gradient(var(--filet), var(--filet)) bottom left / 100% 1px no-repeat;
+}
+.reglet__parcouru {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 1px;
+  width: calc(var(--part, 0) * 100%);
+  background: var(--trace-signal);
+  box-shadow: 0 0 0.5rem rgb(198 242 78 / 0.35);
+  transform-origin: left;
+  animation: reglet-trace 1.1s 0.25s var(--courbe-douce) both;
+}
+.reglet__curseur {
+  position: absolute;
+  bottom: 0;
+  left: calc(var(--part, 0) * 100%);
+  width: 1.5px;
+  height: 160%;
+  background: var(--signal);
+  box-shadow: var(--lueur);
+  animation: apparait 0.4s 1.2s ease both;
+}
+@keyframes reglet-trace { from { transform: scaleX(0); } }
+
+/* ---------- Cadran du jour : même logique d'arc que l'anneau de repos (signal porté en lumière), macros en anneaux fins ---------- */
+.cadran { position: relative; display: grid; place-items: center; width: 100%; aspect-ratio: 1; container-type: inline-size; }
+.cadran svg { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); overflow: visible; }
+.cadran__piste { fill: none; stroke: var(--filet); stroke-width: 1.5; }
+.cadran__graduation { fill: none; stroke: var(--graduation); stroke-width: 2.5; stroke-dasharray: 0.2 5.0; }
+.cadran__majeures { fill: none; stroke: var(--graduation-forte); stroke-width: 4; stroke-dasharray: 0.35 25.65; }
+.cadran__arc {
+  fill: none;
+  stroke: var(--signal);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-dasharray: 1 1;
+  filter: var(--lueur-fine);
+  animation: cadran-remplit 1.3s 0.15s var(--courbe-douce) both;
+}
+.cadran__pointe { fill: var(--signal-texte); filter: var(--lueur-fine); animation: apparait 0.5s 1.3s ease both; }
+.cadran--atteint .cadran__arc { filter: var(--lueur-fine) drop-shadow(0 0 4px rgb(198 242 78 / 0.5)); }
+@keyframes cadran-remplit { from { stroke-dashoffset: 1; } }
+/* Anneaux des macros lisibles à un mètre : trait plus épais, piste plus marquée (même ordre que la légende). */
+.cadran__macro-piste { fill: none; stroke: var(--contour); stroke-width: 2.25; }
+.cadran__macro-arc {
+  fill: none;
+  stroke: var(--ton-macro);
+  stroke-width: 2.25;
+  stroke-linecap: round;
+  stroke-dasharray: 1 1;
+  animation: cadran-remplit 1.1s var(--courbe-douce) both;
+  animation-delay: calc(var(--i, 0) * 120ms + 0.45s);
+}
+.cadran__macro--1, .jour__macro--1 { --ton-macro: var(--texte); }
+.cadran__macro--2, .jour__macro--2 { --ton-macro: var(--texte-2); }
+.cadran__macro--3, .jour__macro--3 { --ton-macro: var(--texte-3); }
+.cadran__centre { position: relative; display: grid; justify-items: center; gap: 0.25rem; text-align: center; }
+.cadran__chiffre {
+  font-family: var(--font-texte);
+  font-weight: 200;
+  font-size: 22cqi;
+  line-height: 0.95;
+  letter-spacing: -0.06em;
+  font-variant-numeric: tabular-nums;
+}
+.cadran:not(.cadran--macros) .cadran__chiffre { font-size: 26cqi; }
+.cadran__unite { max-width: 54cqi; font-size: max(0.8125rem, 5cqi); line-height: 1.15; color: var(--texte-2); }
+
+/* La surface du jour : cadran, lecture, macros, calcul. Surface étroite (téléphone, PC HD) : cadran à gauche, lecture et
+   bouton à droite, pour que pesée et séance restent au-dessus du pli. Surface large : cadran centré, lecture dessous. */
+.calcul--cadran { container-type: inline-size; gap: 1rem; padding: clamp(1rem, 3vw, 2rem); }
+.calcul--cadran .calcul__tete {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1fr);
+  grid-template-areas: "visuel valeur" "visuel bouton";
+  align-items: center;
+  gap: 0.75rem clamp(1rem, 4cqi, 2rem);
+}
+.calcul--cadran .calcul__visuel { grid-area: visuel; width: 100%; }
+.calcul--cadran .calcul__valeur { grid-area: valeur; align-self: end; font-size: 1rem; font-weight: 400; letter-spacing: 0; color: var(--texte-2); }
+.calcul--cadran .calcul__bouton { grid-area: bouton; align-self: start; justify-self: start; }
+.jour { display: grid; gap: 0.625rem; }
+.jour dl { margin: 0; display: grid; gap: 0.375rem; }
+.jour__item, .jour__macro { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 0.5rem; min-width: 0; }
+.jour dt { display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.8125rem; color: var(--texte-2); white-space: nowrap; }
+.jour dd { margin: 0; color: var(--texte); font-size: 0.9375rem; white-space: nowrap; text-align: right; }
+.jour dd .unite { font-size: 0.75rem; }
+.jour__kcal { padding-bottom: 0.625rem; border-bottom: 1px solid var(--filet); }
+/* La légende d'un anneau : le même trait, à la même luminosité ; « Mangé » porte le trait au signal de l'arc extérieur. */
+.jour__repere { flex: none; width: 0.875rem; height: 2px; border-radius: 1px; background: var(--ton-macro, var(--texte-3)); }
+.jour__item--signal .jour__repere { background: var(--signal); box-shadow: var(--lueur); }
+@container (min-width: 24rem) {
+  .calcul--cadran .calcul__tete { grid-template-columns: minmax(0, 1fr); grid-template-areas: "visuel" "valeur" "bouton"; justify-items: center; gap: clamp(1rem, 2dvh, 2rem); }
+  .calcul--cadran .calcul__visuel { width: min(62cqi, 48dvh); }
+  .calcul--cadran .calcul__valeur { justify-self: stretch; }
+  .calcul--cadran .calcul__bouton { justify-self: center; }
+  .jour { width: min(100%, 40rem); margin-inline: auto; gap: 0.875rem; }
+  .jour dl { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.75rem; }
+  .jour__kcal { grid-template-columns: repeat(2, minmax(0, 1fr)); padding-bottom: 0.875rem; }
+  .jour__item, .jour__macro { grid-template-columns: minmax(0, 1fr); justify-items: center; text-align: center; gap: 0.25rem; }
+  .jour dt { font-size: 0.9375rem; }
+  .jour dd { font-size: 1.25rem; text-align: center; }
+  .jour dd .unite { font-size: 0.8125rem; }
+}
+
+/* ---------- Aujourd'hui : au pouce, cadran puis pesée et séance (au-dessus du pli), le rappel du bilan ensuite ;
+   au bureau, deux colonnes de même hauteur, le détail des macros remplit la droite ---------- */
+.aujourdhui__colonne { display: grid; gap: 1.5rem; align-content: start; min-width: 0; }
+@media (max-width: 63.99em) {
+  .aujourdhui { gap: 1rem; }
+  .aujourdhui__colonne { display: contents; }
+  .aujourdhui > .entete-ecran { order: -2; }
+  .aujourdhui__bilan { order: -1; }
+  .aujourdhui__bilan .bilan-attente { padding: 0.625rem 1rem; gap: 0.75rem; }
+  .aujourdhui__bilan .bilan-attente__detail, .aujourdhui__bilan .bilan-attente > .picto { display: none; }
+  .aujourdhui__bilan .bilan-attente { grid-template-columns: minmax(0, 1fr) auto; }
+}
+@media (min-width: 64em) {
+  .aujourdhui { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); column-gap: clamp(2rem, 4vw, 5rem); align-items: stretch; }
+  .aujourdhui > :first-child { grid-column: 1 / -1; }
+  /* La colonne de droite descend jusqu'au bas du cadran : la dernière carte (la séance) prend la hauteur restante. */
+  .aujourdhui__colonne--cote { display: flex; flex-direction: column; }
+  .aujourdhui__colonne--cote > :last-child { flex: 1; grid-template-rows: auto auto auto 1fr; }
+  .aujourdhui__colonne--cote .seance-jour__lien { align-self: end; }
+}
+
+/* ---------- Trace : une barre d'un trait, proportionnelle (tonnage, kcal d'un repas) ---------- */
+.trace { display: block; height: 2px; border-radius: 1px; background: var(--filet); overflow: hidden; }
+.trace__part { display: block; height: 100%; width: calc(var(--part, 0) * 100%); background: var(--texte-3); transform-origin: left; animation: remplit 0.6s var(--courbe-sortie) both; animation-delay: calc(var(--i, 0) * 40ms + 0.2s); }
+.trace--fort .trace__part { background: var(--texte); }
+
+/* ---------- Jauges v2 : rail gradué en quarts, pourcentage lisible ---------- */
+.jauge__rail {
+  height: 0.3125rem;
+  background:
+    linear-gradient(90deg, transparent calc(25% - 1px), var(--graduation) 0 25%, transparent 0 calc(50% - 1px), var(--graduation) 0 50%, transparent 0 calc(75% - 1px), var(--graduation) 0 75%, transparent 0),
+    var(--filet);
+}
+.jauge__part { font-family: var(--font-chiffre); font-size: 0.75rem; color: var(--texte-3); margin-left: 0.5rem; }
+.jauge--atteinte .jauge__part { color: var(--signal-texte); }
+
+/* ---------- Surfaces v2 : filet lumineux en tête, ombre plus profonde ---------- */
+.surface:not(.courbe)::after {
+  content: "";
+  position: absolute;
+  inset: -1px -1px auto;
+  height: 1px;
+  border-radius: inherit;
+  background: var(--filet-lumineux);
+  pointer-events: none;
+}
+.surface--active:not(.courbe)::after { background: var(--trace-signal); opacity: 0.7; }
+
+/* ---------- Chargement : un balayage d'instrument, pas un clignotement ---------- */
+.chargement { display: grid; gap: 1.5rem; }
+.chargement__bloc { position: relative; overflow: hidden; border-radius: var(--rayon-carte); background: var(--surface); border: 1px solid var(--filet); }
+.chargement__bloc::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, rgb(198 242 78 / 0.06), transparent);
+  animation: balaye-bloc 1.4s linear infinite;
+}
+@keyframes balaye-bloc { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
+@keyframes remplit { from { transform: scaleX(0); } }
+@keyframes apparait { from { opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .reglet, .reglet__parcouru, .reglet__curseur, .cadran__arc, .cadran__macro-arc, .cadran__pointe, .trace__part { animation: none; }
+}
+
+/* ---------- Avant la séance : la liste à gauche, la fiche et le départ à droite au bureau ---------- */
+.avant__tete, .avant__liste, .avant__cote { min-width: 0; }
+.avant__cote { display: grid; gap: 1rem; align-content: start; }
+.avant__fiche { margin: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; padding: clamp(1rem, 2.5vw, 1.5rem); }
+.avant__fiche > div { display: grid; gap: 0.375rem; }
+.avant__fiche dd { margin: 0; font-size: clamp(1.75rem, 1.3rem + 1.6vw, 2.75rem); line-height: 1; }
+.avant__commencer { width: 100%; }
+@media (min-width: 64em) {
+  .avant { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); column-gap: clamp(2rem, 4vw, 5rem); align-items: start; }
+  .avant__tete { grid-column: 1 / -1; }
+  .avant__cote { position: sticky; top: 2rem; }
+}
+
+/* Au pouce, la fiche et « Commencer la séance » passent avant la liste : l'action tient au-dessus du pli. */
+@media (max-width: 63.99em) {
+  .avant__liste { order: 1; }
+}
+
+/* La lecture du réglet : une étiquette mono discrète au bout de la graduation. */
+.reglet-lu { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 0.75rem; }
+.reglet__etiquette { font-family: var(--font-chiffre); font-size: 0.6875rem; letter-spacing: 0.04em; color: var(--texte-3); white-space: nowrap; }

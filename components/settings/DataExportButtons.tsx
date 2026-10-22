@@ -8,7 +8,7 @@ export function DataExportButtons() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="text-base">Exporter mes donnees</CardTitle>
+        <CardTitle>Exporter mes données</CardTitle>
       </CardHeader>
       <CardContent className="space-y-3">
         <p className="text-xs text-muted-foreground">

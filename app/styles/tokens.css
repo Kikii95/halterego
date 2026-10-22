@@ -1,4 +1,4 @@
-/* HaltèrEgo : tokens de la DA « l'instrument » (docs/direction-artistique.md, retouche 1). Sombre neutre = référence.
+/* HaltèrEgo : tokens de la DA « l'instrument » (docs/direction-artistique.md, v2). Sombre neutre = référence.
    Surfaces étagées par la seule luminosité, filets d'un pixel, UN accent (signal) porté en lumière. */
 :root {
   --fond: #0b0b0c;
@@ -23,11 +23,18 @@
   --lueur: 0 0 6px rgb(198 242 78 / 0.6), 0 0 18px rgb(198 242 78 / 0.2);
   --lueur-fine: drop-shadow(0 0 3px rgb(198 242 78 / 0.8)) drop-shadow(0 0 9px rgb(198 242 78 / 0.35));
   --lustre: linear-gradient(180deg, rgb(255 255 255 / 0.025), transparent 3.5rem);
-  --ombre-relief: 0 1px 0 rgb(0 0 0 / 0.5), 0 0.875rem 2rem -1rem #000;
+  --ombre-relief: 0 1px 0 rgb(0 0 0 / 0.6), 0 1.5rem 3rem -1.5rem #000, inset 0 1px 0 rgb(255 255 255 / 0.035);
   --ombre-survol: 0 1px 0 rgb(0 0 0 / 0.5), 0 1.125rem 2.5rem -1.125rem #000, 0 0 0 1px rgb(255 255 255 / 0.02);
   --anneau: 0 0 0 3px rgb(198 242 78 / 0.14), 0 0 0.875rem rgb(198 242 78 / 0.1);
   --fx-lueur-pointeur: rgb(198 242 78 / 0.07);
   --fx-grain: 0.04;
+  /* v2 : trace du signal (filet qui se dessine), graduations du réglet, halo d'ambiance des écrans d'entrée. */
+  --trace-signal: linear-gradient(90deg, rgb(198 242 78 / 0), rgb(198 242 78 / 0.9) 70%, var(--signal));
+  --filet-lumineux: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.09) 30%, rgb(255 255 255 / 0.09) 70%, transparent);
+  --graduation: #3a3a3e;
+  --graduation-forte: #5c5c62;
+  --halo-ambiance: radial-gradient(60% 50% at 30% 40%, rgb(198 242 78 / 0.045), transparent 70%);
+  --ombre-panneau: 0 1px 0 rgb(0 0 0 / 0.6), 0 1.5rem 3rem -1.5rem #000, inset 0 1px 0 rgb(255 255 255 / 0.04);
 
   --rayon-carte: 0.75rem;
   --rayon-bouton: 0.5rem;

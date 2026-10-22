@@ -1,5 +1,6 @@
 import { formatChrono } from "@/components/signature/AnneauRepos";
 import { Picto } from "@/components/signature/Picto";
+import { Reglet } from "@/components/signature/Reglet";
 import type { ExercicePlan } from "@/lib/training";
 
 // La tête de l'écran : l'exercice, son rang, sa consigne ; flèches pour passer d'un exercice à l'autre.
@@ -9,11 +10,15 @@ interface EnteteExerciceProps {
   index: number;
   total: number;
   onAller: (index: number) => void;
+  // Séries notées / séries prévues de la séance : le réglet se trace jusqu'à leur part et l'écrit.
+  faites: number;
+  prevues: number;
 }
 
-export function EnteteExercice({ exercice, index, total, onAller }: EnteteExerciceProps) {
+export function EnteteExercice({ exercice, index, total, onAller, faites, prevues }: EnteteExerciceProps) {
   return (
-    <header className="seance__tete carnet__tete">
+    <header className="carnet__tete entete-ecran">
+      <div className="entete-ecran__ligne">
       <div className="grid gap-1.5">
         <span className="libelle">Exo {index + 1} sur {total}</span>
         <h1 className="titre-ecran">{exercice.nom}</h1>
@@ -29,6 +34,8 @@ export function EnteteExercice({ exercice, index, total, onAller }: EnteteExerci
           <Picto nom="chevron" />
         </button>
       </nav>
+      </div>
+      <Reglet part={prevues ? faites / prevues : 0} etiquette={`séance · ${faites} / ${prevues} séries`} />
     </header>
   );
 }

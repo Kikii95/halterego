@@ -41,7 +41,7 @@ export function ConsentManager({ initial }: { initial: ConsentState }) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="text-base">Consentements</CardTitle>
+        <CardTitle>Consentements</CardTitle>
       </CardHeader>
       <CardContent className="space-y-5">
         {(Object.keys(LABELS) as ConsentPurpose[]).map((purpose) => (

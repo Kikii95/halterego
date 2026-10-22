@@ -44,6 +44,10 @@ body.fond > * { position: relative; z-index: 1; }
   color: var(--texte-3);
 }
 .chiffre { font-family: var(--font-chiffre); font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+/* En chasse fixe, l'espace des milliers (insécable) prend la largeur d'un chiffre : « 1  296 ». On la ramène à une
+   espace fine, partout où des nombres s'écrivent en mono. */
+.chiffre, .calcul__resultat, .calcul__formule, .jauge__valeur, .series__valeur, .courbe__kg, .champ__saisie input { word-spacing: -0.32em; }
+.chiffre .unite { word-spacing: normal; }
 .unite { font-family: var(--font-texte); font-size: 0.36em; font-weight: 400; letter-spacing: 0; color: var(--texte-3); margin-left: 0.2em; }
 /* Les grands chiffres : grotesque fine aux chiffres tabulaires (la chasse fixe creuse les virgules en grand). */
 .grand-chiffre { font-family: var(--font-texte); font-weight: 250; font-variant-numeric: tabular-nums; letter-spacing: -0.045em; }

@@ -8,6 +8,15 @@
   .repas-ecran { grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); column-gap: clamp(2rem, 4vw, 5rem); }
   .repas-ecran__saisie { position: sticky; top: 1.5rem; }
 }
+/* Au pouce, hors dosage : le total du jour et l'accès aux repas d'abord, la recherche et les favoris ensuite. */
+.totaux__aller { display: none; }
+@media (max-width: 63.99em) {
+  .repas-ecran:not(.repas-ecran--dosage) .repas-ecran__jour { display: contents; }
+  .repas-ecran:not(.repas-ecran--dosage) { display: flex; flex-direction: column; gap: 1rem; }
+  .repas-ecran:not(.repas-ecran--dosage) .totaux { order: -1; gap: 0.875rem; }
+  .repas-ecran:not(.repas-ecran--dosage) .totaux__aller { display: inline-flex; }
+  .journee { scroll-margin-top: 1rem; }
+}
 .repas-ecran[aria-busy="true"] .journee { opacity: 0.7; transition: opacity 0.2s; }
 .page-etroite { max-width: min(100%, 48rem); }
 
@@ -135,13 +144,8 @@
 .nav-jour__fleche { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border: 1px solid var(--contour); border-radius: 50%; color: var(--texte-2); transition: color 0.2s, border-color 0.2s; }
 a.nav-jour__fleche:hover { color: var(--texte); border-color: var(--signal-bord); }
 span.nav-jour__fleche { border-color: var(--filet); }
+.nav-jour__fleche--fermee { color: var(--texte-3); opacity: 0.4; }
 
-/* ---------- Aujourd'hui : reste et macros, puis pesée et séance ---------- */
-.aujourdhui__colonne { display: grid; gap: 1.5rem; align-content: start; min-width: 0; }
-@media (min-width: 64em) {
-  .aujourdhui { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); column-gap: clamp(2rem, 4vw, 5rem); align-items: start; }
-  .aujourdhui > :first-child { grid-column: 1 / -1; }
-}
 .pesee { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0.75rem 1rem; padding: clamp(1rem, 2.5vw, 1.25rem); }
 .pesee .libelle { grid-column: 1 / -1; }
 .pesee__valeur { margin: 0; }
@@ -152,3 +156,20 @@ span.nav-jour__fleche { border-color: var(--filet); }
 @media (prefers-reduced-motion: reduce) {
   .recherche__veille { animation: none; background-position: 50% 0; }
 }
+
+/* Part de chaque aliment dans les kcal du repas : un trait d'un pixel sous la ligne, qui se remplit à l'arrivée. */
+.ligne-repas { position: relative; }
+.ligne-repas::after {
+  content: "";
+  position: absolute;
+  left: 1rem;
+  bottom: 0.25rem;
+  width: calc((100% - 2rem) * var(--part, 0));
+  height: 1px;
+  background: var(--texte-3);
+  opacity: 0.7;
+  transform-origin: left;
+  animation: remplit 0.6s var(--courbe-sortie) both;
+}
+.bloc-repas--actif .ligne-repas::after { background: var(--signal); opacity: 0.55; }
+@media (prefers-reduced-motion: reduce) { .ligne-repas::after { animation: none; } }

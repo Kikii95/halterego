@@ -66,19 +66,33 @@
   bottom: calc(var(--hauteur-nav, 4.5rem) + 0.75rem);
   z-index: 5;
   display: flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
   gap: 1rem;
-  padding: 0.75rem 1rem;
-  border: 1px solid var(--signal-bord);
+  min-height: 3.5rem;
+  box-sizing: border-box;
+  padding: 0.5rem 0.5rem 0.5rem 1rem;
+  border: 1px solid var(--contour);
   border-radius: var(--rayon-carte);
-  background: color-mix(in srgb, var(--surface-haute) 88%, transparent);
-  backdrop-filter: blur(12px);
-  box-shadow: var(--ombre-relief);
+  background: var(--surface-haute);
+  box-shadow: 0 0 0 1.125rem var(--fond), var(--ombre-relief);
   color: var(--texte);
   text-decoration: none;
 }
+.profil__resume::before {
+  content: "";
+  position: absolute;
+  inset: -1px 0.75rem auto;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--signal) 20%, var(--signal) 80%, transparent);
+  box-shadow: 0 0 0.5rem rgb(198 242 78 / 0.4);
+}
+/* Le contenu se termine au-dessus du bandeau : une marge basse égale à sa hauteur, rien ne reste caché dessous. */
+@media (max-width: 63.99em) { .profil { padding-bottom: 4.5rem; } }
 .profil__resume-chiffre { font-size: 1.5rem; font-weight: 250; font-variant-numeric: tabular-nums; letter-spacing: -0.03em; animation: allume 0.6s var(--courbe-sortie); }
+/* Le bandeau porte l'action finale au pouce : le chiffre renvoie au calcul, le bouton enregistre. */
+.profil__resume-lien { display: grid; gap: 0.125rem; color: inherit; text-decoration: none; min-width: 0; }
+.profil__resume-action { flex: none; padding-inline: 1.25rem; }
 @media (min-width: 64em) { .profil__resume { display: none; } }
 
 .calcul__valeur .unite { white-space: nowrap; }
@@ -95,3 +109,21 @@ a.calcul__bouton { text-decoration: none; display: inline-flex; align-items: cen
   .apercu__chiffre, .apercu__grammes, .profil__resume-chiffre { animation: none; }
   .choix__option, .choix__point { transition: none; }
 }
+
+/* Répartition des kcal entre les macros : trois tons de gris, graduation aux dixièmes, segments qui s'allongent. */
+.repartition {
+  grid-column: 1 / -1;
+  display: flex;
+  gap: 2px;
+  height: 0.5rem;
+  padding-bottom: 0.375rem;
+  background: repeating-linear-gradient(90deg, var(--graduation) 0 1px, transparent 1px 10%) bottom left / 100% 0.25rem no-repeat;
+}
+.repartition__part { flex: var(--part) 1 0; min-width: 0; height: 0.25rem; border-radius: 1px; background: var(--ton-macro); transform-origin: left; animation: remplit 0.7s var(--courbe-sortie) both; animation-delay: calc(var(--i, 0) * 120ms + 0.2s); }
+.repartition__part--1, .apercu__macro--1 { --ton-macro: var(--texte); }
+.repartition__part--2, .apercu__macro--2 { --ton-macro: var(--texte-2); }
+.repartition__part--3, .apercu__macro--3 { --ton-macro: var(--texte-3); }
+.apercu__macro .libelle { display: inline-flex; align-items: center; gap: 0.4rem; }
+.apercu__macro .libelle::before { content: ""; width: 0.75rem; height: 2px; border-radius: 1px; background: var(--ton-macro); }
+.champ__saisie--date input { padding-right: 0.875rem; }
+@media (prefers-reduced-motion: reduce) { .repartition__part { animation: none; } }

@@ -61,7 +61,7 @@ export function PasskeysCard({ passkeys }: { passkeys: PasskeyItem[] }) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="text-base">Face ID et passkeys</CardTitle>
+        <CardTitle>Face ID et passkeys</CardTitle>
       </CardHeader>
       <CardContent className="space-y-3">
         <p className="text-xs text-muted-foreground">

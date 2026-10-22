@@ -24,7 +24,7 @@ export function LoginForm({ callbackUrl }: { callbackUrl: string }) {
         <Input id="password" name="password" type="password" autoComplete="current-password" required className="min-h-touch" />
       </div>
       {state.error ? <p className="text-sm text-destructive">{state.error}</p> : null}
-      <Button type="submit" className="min-h-touch w-full" disabled={pending}>
+      <Button type="submit" variant="outline" className="min-h-touch w-full" disabled={pending}>
         {pending ? "Connexion…" : "Se connecter"}
       </Button>
     </form>

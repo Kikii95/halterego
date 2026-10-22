@@ -18,14 +18,18 @@ export function NavJour({ precedent, suivant }: { precedent: string | null; suiv
           <Picto nom="chevron" className="rotate-180" />
         </Link>
       ) : (
-        <span className="nav-jour__fleche" aria-hidden />
+        <span className="nav-jour__fleche nav-jour__fleche--fermee" aria-hidden>
+          <Picto nom="chevron" className="rotate-180" />
+        </span>
       )}
       {suivant ? (
         <Link href={`/repas?jour=${suivant}`} className="nav-jour__fleche" aria-label="Jour suivant">
           <Picto nom="chevron" />
         </Link>
       ) : (
-        <span className="nav-jour__fleche" aria-hidden />
+        <span className="nav-jour__fleche nav-jour__fleche--fermee" aria-hidden>
+          <Picto nom="chevron" />
+        </span>
       )}
     </nav>
   );

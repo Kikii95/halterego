@@ -1,0 +1,172 @@
+/* HaltèrEgo v2 : cadre de l'app au bureau, panneaux de réglages, écrans d'entrée, pages de lecture et de signal.
+   Les composants shadcn (Card, Switch) sont réécrits ici aux tokens de la DA : plus aucun kit par défaut à l'écran. */
+
+/* ---------- Cadre : au bureau, la marque monte dans la colonne de navigation ---------- */
+.nav-app .nav-app__marque { display: none; }
+@media (min-width: 64em) {
+  .cadre-app { grid-template-columns: clamp(13rem, 15vw, 17rem) 1fr; grid-template-rows: 1fr; }
+  .entete-app { display: none; }
+  .nav-app {
+    grid-row: 1;
+    top: 0;
+    min-height: 100dvh;
+    align-content: start;
+    padding: 1.5rem 0.875rem;
+    border-right: 1px solid var(--filet);
+    background: linear-gradient(180deg, rgb(255 255 255 / 0.015), transparent 40%);
+  }
+  .nav-app .nav-app__marque {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-height: 2.75rem;
+    margin: 0 0 1.75rem 0.5rem;
+    color: var(--texte);
+    font-size: 1.0625rem;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    text-decoration: none;
+  }
+  .nav-app__marque svg { width: 2rem; height: 2rem; }
+  .nav-app__marque:hover { color: var(--texte); background: transparent; }
+  .nav-app .nav-app__marque::before { display: none; }
+  .cadre-app__contenu { grid-column: 2; padding-top: clamp(2rem, 3vw, 3.5rem); }
+}
+
+/* ---------- Panneau : la Card réécrite (tête à filet, corps aéré, textes lisibles à bout de bras) ---------- */
+[data-slot="card"] {
+  position: relative;
+  gap: 0;
+  padding: 0;
+  border-radius: var(--rayon-carte);
+  border: 1px solid var(--filet);
+  background: var(--lustre), var(--surface);
+  box-shadow: var(--ombre-relief);
+  overflow: visible;
+}
+[data-slot="card"]::after {
+  content: "";
+  position: absolute;
+  inset: -1px -1px auto;
+  height: 1px;
+  background: var(--filet-lumineux);
+  pointer-events: none;
+}
+[data-slot="card-header"] { padding: 1rem clamp(1.125rem, 2.5vw, 1.5rem) 0.875rem; border-bottom: 1px solid var(--filet); }
+[data-slot="card-title"] { font-size: 1.0625rem; font-weight: 600; letter-spacing: -0.015em; }
+[data-slot="card-description"] { color: var(--texte-2); font-size: 0.9375rem; line-height: 1.5; }
+[data-slot="card-content"] { padding: 1.125rem clamp(1.125rem, 2.5vw, 1.5rem) 1.375rem; }
+[data-slot="card"] .text-xs { font-size: 0.875rem; line-height: 1.5; color: var(--texte-2); }
+[data-slot="card"] label { font-size: 0.9375rem; color: var(--texte); }
+.panneau--alerte { border-color: rgb(255 107 94 / 0.35); }
+.panneau--alerte::after { background: linear-gradient(90deg, transparent, rgb(255 107 94 / 0.6), transparent) !important; }
+
+/* ---------- Interrupteur : rail sombre, curseur qui s'allume au signal ---------- */
+[data-slot="switch"] { width: 2.75rem; height: 1.5rem; padding: 0.125rem; border: 1px solid var(--contour); background: var(--creux); }
+[data-slot="switch"][data-state="checked"] { border-color: var(--signal-bord); background: var(--signal-doux); }
+[data-slot="switch-thumb"] { width: 1.125rem; height: 1.125rem; translate: 0 0; background: var(--texte-3); transition: translate 0.25s var(--courbe-sortie), background-color 0.25s, box-shadow 0.4s; }
+[data-slot="switch-thumb"][data-state="checked"] { translate: 1.25rem 0; background: var(--signal); box-shadow: var(--lueur); }
+
+/* ---------- Réglages : panneaux en grille, une colonne au pouce ---------- */
+.reglages { display: grid; gap: clamp(1rem, 2vw, 1.75rem); grid-template-columns: repeat(auto-fit, minmax(min(100%, 30rem), 1fr)); align-items: start; }
+.reglages__lien { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 1rem; padding: 1.125rem clamp(1.125rem, 2.5vw, 1.5rem); color: var(--texte); text-decoration: none; }
+.reglages__lien .picto { width: 1.375rem; height: 1.375rem; color: var(--texte-2); }
+.reglages__lien:hover .picto:first-child { color: var(--signal); filter: var(--lueur-fine); }
+.reglages__titre { display: block; font-weight: 600; }
+.reglages__aide { display: block; color: var(--texte-2); font-size: 0.875rem; }
+.reglage { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 1rem; padding-block: 0.875rem; border-top: 1px solid var(--filet); }
+.reglage:first-child { border-top: 0; padding-top: 0; }
+
+/* ---------- Écrans d'entrée : la marque dans un anneau gradué, le formulaire en panneau ---------- */
+.entree { position: relative; }
+.entree::before { content: ""; position: fixed; inset: 0; z-index: -1; background: var(--halo-ambiance); pointer-events: none; }
+.entree__instrument { position: relative; display: grid; place-items: center; width: clamp(9rem, 17vw, 17rem); aspect-ratio: 1; }
+.entree__instrument .anneau__arc { stroke-width: 1.25; filter: drop-shadow(0 0 2px rgb(198 242 78 / 0.7)) drop-shadow(0 0 6px rgb(198 242 78 / 0.22)); }
+.entree__instrument .anneau { position: absolute; inset: 0; }
+.entree__instrument .anneau__arc { animation: arc-marque 2.4s 0.2s var(--courbe-douce) both; }
+.entree__instrument .entree__embleme { width: 34%; height: auto; }
+@keyframes arc-marque { from { stroke-dashoffset: 1; } }
+.entree__formulaire { width: min(100%, 32rem); }
+.entree__titre { margin: 0; font-size: clamp(1.75rem, 1.2rem + 1.8vw, 2.75rem); font-weight: 600; letter-spacing: -0.03em; line-height: 1.05; }
+.entree__texte { margin: 0; color: var(--texte-2); max-width: 46ch; line-height: 1.55; }
+/* Au pouce : une seule colonne centrée, la marque dans son anneau au-dessus du panneau. */
+@media (max-width: 63.99em) {
+  .entree { align-content: start; justify-items: center; gap: 2rem; padding-top: clamp(2rem, 8dvh, 5rem); }
+  .entree__marque { justify-items: center; text-align: center; }
+  .entree__instrument { width: clamp(7rem, 34vw, 12rem); }
+}
+/* Au bureau : une seule composition serrée au centre, la marque et le panneau reliés par une graduation verticale. */
+@media (min-width: 64em) {
+  .entree { grid-template-columns: auto minmax(0, 32rem); justify-content: center; column-gap: 0; width: min(100%, 120rem); }
+  .entree__marque { justify-items: start; padding-right: clamp(3rem, 5vw, 7rem); }
+  .entree__formulaire { position: relative; padding-left: clamp(3rem, 5vw, 7rem); }
+  .entree__formulaire::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: -25%;
+    bottom: -25%;
+    width: 0.75rem;
+    background:
+      repeating-linear-gradient(180deg, var(--graduation-forte) 0 1px, transparent 1px 5rem) left top / 0.75rem 100% no-repeat,
+      repeating-linear-gradient(180deg, var(--graduation) 0 1px, transparent 1px 0.625rem) left top / 0.375rem 100% no-repeat,
+      linear-gradient(var(--filet), var(--filet)) left top / 1px 100% no-repeat;
+    -webkit-mask-image: linear-gradient(180deg, transparent, #000 20%, #000 80%, transparent);
+    mask-image: linear-gradient(180deg, transparent, #000 20%, #000 80%, transparent);
+    pointer-events: none;
+  }
+}
+
+/* ---------- Lecture longue (politique) : titre à gauche qui reste, sections à droite ---------- */
+.lecture-longue { display: grid; gap: 2rem; width: min(100%, 110rem); margin-inline: auto; padding: clamp(2rem, 5vw, 5rem) clamp(1rem, 4vw, 4rem); box-sizing: border-box; }
+.lecture-longue__tete { display: grid; gap: 1rem; align-content: start; }
+.lecture-longue__sections { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr)); align-items: start; }
+.lecture-longue__section { display: grid; gap: 0.625rem; padding: clamp(1.125rem, 2.5vw, 1.5rem); }
+.lecture-longue__section h2 { margin: 0; font-size: 1.125rem; font-weight: 600; letter-spacing: -0.015em; }
+.lecture-longue__section p { margin: 0; color: var(--texte-2); line-height: 1.6; }
+.lecture-longue__section strong { color: var(--texte); font-weight: 600; }
+@media (min-width: 64em) {
+  .lecture-longue { grid-template-columns: minmax(0, 0.8fr) minmax(0, 2fr); column-gap: clamp(2rem, 5vw, 6rem); }
+  .lecture-longue__tete { position: sticky; top: clamp(2rem, 5vw, 5rem); }
+}
+
+/* ---------- Pages de signal (introuvable, hors ligne, erreur) : un cadran vide au centre de l'écran ---------- */
+.page-signal { justify-items: center; text-align: center; max-width: none; min-height: 80dvh; margin-inline: auto; width: min(100%, 48rem); }
+.page-signal__cadran { position: relative; display: grid; place-items: center; width: clamp(8rem, 22vw, 16rem); aspect-ratio: 1; margin-bottom: 0.5rem; }
+.page-signal__cadran .anneau { position: absolute; inset: 0; }
+.page-signal__cadran .picto { width: 30%; height: 30%; color: var(--texte-2); }
+.page-signal .titre-ecran { font-size: clamp(2rem, 1.4rem + 2vw, 3.25rem); }
+.page-signal p { max-width: 44ch; }
+.cadran-fond { display: none; }
+@media (min-width: 64em) {
+  .page-signal { position: relative; isolation: isolate; min-height: calc(100dvh - 6rem); }
+  .cadran-fond {
+    display: block;
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    z-index: -1;
+    width: min(92vw, 88dvh);
+    height: auto;
+    translate: -50% -50%;
+    transform: rotate(-90deg);
+    overflow: visible;
+    pointer-events: none;
+    animation: apparait 1.2s var(--courbe-douce) both;
+  }
+  .cadran-fond__piste { fill: none; stroke: var(--filet); stroke-width: 0.15; }
+  .cadran-fond__graduation { fill: none; stroke: var(--graduation); stroke-width: 1.2; stroke-dasharray: 0.08 1.92; }
+  .cadran-fond__majeures { fill: none; stroke: var(--graduation-forte); stroke-width: 2; stroke-dasharray: 0.15 29.85; }
+}
+
+/* Étape d'onboarding au pouce : l'anneau d'étape passe à côté du titre, pour que « Commencer » tienne au-dessus du pli. */
+@media (max-width: 63.99em) {
+  .entree--etape { gap: 1.25rem; padding-top: clamp(1.25rem, 4dvh, 2.5rem); justify-items: stretch; }
+  .entree--etape .entree__marque { grid-template-columns: auto minmax(0, 1fr); column-gap: 1rem; row-gap: 0.5rem; justify-items: start; text-align: left; align-items: center; }
+  .entree--etape .entree__instrument { width: 5.5rem; grid-row: span 2; margin: 0.375rem 0.5rem 0.375rem 0; }
+  .entree--etape .entree__texte { grid-column: 1 / -1; font-size: 0.9375rem; }
+  .entree--etape .entree__titre { font-size: 1.625rem; }
+  .entree--etape .entree__formulaire { width: 100%; }
+  .entree--etape [data-slot="card-header"] { padding-block: 0.75rem; }
+  .entree--etape [data-slot="card-content"] { padding-block: 0.875rem 1rem; }
+}

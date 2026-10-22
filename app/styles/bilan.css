@@ -28,12 +28,13 @@
 }
 .courbe__masque { transform-box: fill-box; transform-origin: left center; animation: revele 1.4s 0.25s cubic-bezier(0.6, 0, 0.2, 1) both; }
 .courbe__derniere { fill: var(--signal); filter: var(--lueur-fine); transform-box: fill-box; transform-origin: center; animation: allume-point 0.6s 1.6s var(--courbe-sortie) both; }
+.courbe__aplomb { stroke: var(--signal); stroke-width: 1; stroke-dasharray: 2 4; opacity: 0.55; vector-effect: non-scaling-stroke; animation: apparait 0.6s 1.7s ease both; }
 .courbe__kg { position: absolute; left: 0; translate: 0 -50%; font-family: var(--font-chiffre); font-size: 0.6875rem; color: var(--texte-3); font-variant-numeric: tabular-nums; }
 .courbe__dates { display: flex; justify-content: space-between; padding-left: 2.75rem; }
-.courbe__legende { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 0.375rem 0.5rem; font-size: 0.8125rem; color: var(--texte-3); }
+.courbe__legende { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 0.375rem 0; font-size: 0.8125rem; color: var(--texte-3); }
 .courbe__puce { display: inline-block; inline-size: 0.875rem; block-size: 0.125rem; border-radius: 1px; background: var(--texte); }
 .courbe__puce--pesee { inline-size: 0.375rem; block-size: 0.375rem; border-radius: 50%; background: var(--texte-3); }
-.courbe__puce--tendance { margin-left: 0.5rem; }
+.courbe__cle { display: inline-flex; align-items: center; gap: 0.5rem; white-space: nowrap; margin-right: 0.75rem; }
 .courbe::after {
   content: "";
   position: absolute;
@@ -86,3 +87,29 @@
 .bilan-attente { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 1rem; padding: 0.875rem 1.25rem; color: var(--texte); text-decoration: none; box-shadow: inset 2px 0 0 var(--signal), var(--ombre-relief); }
 .bilan-attente > .picto { color: var(--signal); filter: var(--lueur-fine); }
 .bilan-attente__texte { display: grid; gap: 0.25rem; }
+.bilan-attente .calcul__bouton { display: inline-flex; align-items: center; justify-content: center; line-height: 1; }
+
+/* L'action due en premier : la nouvelle cible et « Appliquer » ouvrent la colonne de droite (bureau) ou l'écran (pouce). */
+.bilan__action { display: grid; gap: 0.75rem; }
+.bilan__valider { padding: clamp(1rem, 2.5vw, 1.25rem); }
+.bilan__valider .valider { padding-top: 0; border-top: 0; }
+.bilan__action--due .calcul { box-shadow: inset 2px 0 0 var(--signal), var(--ombre-relief); }
+@media (max-width: 63.99em) {
+  .bilan__colonne { display: contents; }
+  .bilan__action { order: -1; }
+}
+
+/* Le dimanche du bilan sur la courbe : un trait pointillé discret et son nom ; la suite de la courbe, ce sont les pesées
+   depuis (la courbe va jusqu'à la dernière pesée). */
+.courbe__repere { stroke: var(--contour-champ); stroke-width: 1; stroke-dasharray: 3 4; vector-effect: non-scaling-stroke; }
+.courbe__repere-libelle {
+  position: absolute;
+  top: 0;
+  left: calc(2.75rem + (100% - 2.75rem) * var(--x, 0));
+  translate: -100% 0;
+  padding-right: 0.375rem;
+  font-family: var(--font-chiffre);
+  font-size: 0.6875rem;
+  color: var(--texte-3);
+  white-space: nowrap;
+}

@@ -1,6 +1,11 @@
 # Direction artistique
 
-> Version de travail : **retouche 1, « l'instrument »** (20/10/2026). Elle remplace la passe 1 « tableau d'affichage
+> **v2 (22/10/2026), « l'instrument » élevé à tous les écrans.** Même âme que la retouche 1 (noir neutre, signal
+> lime en lumière, Hanken Grotesk + Geist Mono, anneau de repos, calcul déplié) ; la v2 ne remplace rien, elle tient
+> au même niveau les écrans codés après la première passe (repas, bilan, profil, réglages, onboarding, accueil,
+> connexion, pages de signal) et règle la DA de 390 px à la 4K. Ajouts : § 2.1, § 5 bis, § 6 bis, § 9.
+>
+> Version précédente : **retouche 1, « l'instrument »** (20/10/2026). Elle remplace la passe 1 « tableau d'affichage
 > de la salle » (chrono LED à segments, disques IPF colorés, craie, moletage), rejetée par Killian le jour même :
 > « ça fait jouet, ça fait pas clean, propre, genre obsidian-web ou les artifacts JARVIS ». Les objets de salle ne
 > déguisent plus l'interface ; il en reste un seul détail, le plan de charge de la barre, dessiné en schéma.
@@ -54,7 +59,8 @@ illustrations) ou à un objet de salle (LED, disques colorés, craie, métal), i
 
 ### 2.1 Responsive
 
-Échelle racine `clamp(1rem, 0.42vw + 0.86rem, 1.625rem)` ; contenu `min(100%, 110rem)` centré ; gouttières
+Échelle racine **v2** `clamp(1rem, 0.62vw + 0.6rem, 2.25rem)` (16 px au téléphone, ≈ 21 px en Full HD, ≈ 25 px en 2K,
+≈ 33 px en 4K : l'interface grandit au lieu de laisser un îlot ; v1 : `clamp(1rem, 0.42vw + 0.86rem, 1.625rem)`) ; contenu `min(100%, 110rem)` centré ; gouttières
 `clamp(1rem, 3vw, 3rem)`. Séance : une colonne sur mobile (anneau, prochaine série, séries, actions), deux colonnes
 dès 64 em. Connexion : marque et formulaire côte à côte dès 64 em, bloc `min(100%, 90rem)` centré (pas d'îlot en 4K).
 Zéro valeur absolue de mise en page (`valeurs-absolues.py`).
@@ -98,6 +104,24 @@ Chargées par `next/font/google` (auto-hébergées, disponibles hors ligne).
 | **Jauges des macros** | traits de 0,25 rem, luminosité par macro, signal quand la cible est atteinte | `JaugesMacros.tsx` |
 | **Emblème** | un H tracé comme une barre vue de face (deux disques, une barre), un point de signal au centre | `Embleme.tsx`, `design/embleme/instrument.svg` |
 
+## 5 bis. Composants signature ajoutés en v2
+
+| Composant | Ce qu'il fait | Où | Fichier |
+| --- | --- | --- | --- |
+| **Réglet** | la graduation d'un instrument (traits fins tous les 0,625 rem, majeurs tous les 5 rem) sous chaque titre d'écran ; quand l'écran mesure quelque chose, le trajet parcouru se trace au signal jusqu'à un curseur lumineux | en-tête de tous les écrans ; part mangée (Aujourd'hui, Repas, total du jour) ; part de la séance faite (carnet) | `components/signature/Reglet.tsx` |
+| **Cadran du jour** | même logique d'arc que l'anneau de repos, partout dans l'app : l'arc au signal porté en lumière (trait 2, lueur fine) se remplit de la part de la cible mangée, pointe claire au bout ; trois anneaux fins intérieurs en gris étagés (protéines, glucides, lipides) ; les kcal restantes au centre (taille en `cqi`). Une seule composition : cadran centré à 62 % de la surface (borné à 48 dvh), lecture Mangé · Cible · Lignes puis les trois macros en colonnes dessous | Aujourd'hui (mobile : macros visibles sans défiler) | `Cadran.tsx`, `ResteDuJour.tsx` |
+| **Lecture** | trois lignes mono alignées à droite (mangé, cible, lignes notées), filets d'un pixel | à côté du cadran | `ResteDuJour.tsx` |
+| **Anneau de marque** | le cadran sans chiffre, décoratif : sur l'entrée l'arc se trace une fois jusqu'à 72 % autour de l'emblème ; sur les pages de signal il reste presque vide (4 %) | connexion, première connexion, consentement, 404, hors ligne, erreur | `AnneauMarque.tsx` |
+| **Panneau** | la Card shadcn réécrite : tête à filet, filet lumineux en haut, corps aéré, textes d'aide à 0,875 rem ; variante alerte (filet rouge) pour l'effacement | réglages, confidentialité, connexion, consentement | `app/styles/panneaux.css` (`[data-slot=card]`) |
+| **Interrupteur** | rail sombre, curseur gris qui glisse et s'allume au signal quand il est actif | consentements, rappel de pesée | idem (`[data-slot=switch]`) |
+| **Trace** | une barre d'un trait, proportionnelle (tonnage de chaque séance face à la plus lourde) ; passe au signal au survol | historique des séances | `.trace` dans `instrument.css` |
+| **Fiche de séance** | séries, durée, volume prévu en grands chiffres fins, avant de commencer | avant la séance (colonne de droite au bureau) | `AvantSeance.tsx` |
+| **Barres de séries** | chaque série notée en barre fine (hauteur = répétitions, au signal sur un exercice record), la charge écrite dessous ; tonnage de l'exercice en trace | détail de séance, fin de séance | `BilanFin.tsx` |
+| **Répartition** | les kcal du jour partagées entre protéines, glucides, lipides : une barre en trois gris, graduée aux dixièmes | calcul de départ, profil | `ApercuCibles.tsx` |
+| **Jauge de volume** | séries par muscle et par semaine sur un rail ; la zone cible (10 à 20) en bande claire, le trait blanc quand il y tombe | programme | `ChoixProgramme.tsx` |
+| **Cadran de fond** | le grand cadran gradué vide derrière une page de signal (bureau) | 404, hors ligne, erreur | `AnneauMarque.tsx` (`CadranFond`) |
+| **Jauges graduées** | le rail des macros porte des repères aux quarts, le pourcentage en mono à côté de la valeur | Aujourd'hui, Repas | `JaugesMacros.tsx` |
+
 ## 6. Effets et mouvement
 
 | Effet | Recette | Où |
@@ -114,6 +138,53 @@ Chargées par `next/font/google` (auto-hébergées, disponibles hors ligne).
 
 Tout est coupé sous `prefers-reduced-motion` ; la page est complète au repos.
 
+**Règles v2 (passe 3, lisibilité d'abord).** Au téléphone (390 × 844), l'action principale de chaque écran tient
+au-dessus du pli : le décor cède avant le geste (anneau de repos réduit, « +30 s / Passer le repos » sous l'anneau ;
+pesée et séance sous le cadran du jour). Le réglet n'apparaît que là où il mesure une donnée (Aujourd'hui, Repas,
+Séance) ; ailleurs, un filet simple. Chaque anneau du cadran a sa légende au même trait et à la même luminosité ; le
+trait au signal légende l'arc des kcal. L'action principale d'une saisie (« Valider la série ») est au signal en
+lumière : filet lime, lueur, texte lime, jamais d'aplat. En mono, l'espace des milliers est ramenée à une espace fine
+(`word-spacing` négatif sur les classes chiffrées).
+
+**Règles v2 (passe 4, la hiérarchie d'usage avant l'effet).** Ce qui est dû remonte en premier : le rappel du bilan
+ouvre Aujourd'hui (une ligne au pouce), la nouvelle cible et « Appliquer » ouvrent le Bilan (haut de la colonne de
+droite au bureau, haut de l'écran au pouce). Une seule action principale par écran, et elle est le bouton inverse clair
+(texte noir sur blanc) : « Valider la série » compris ; le lime n'y vient qu'en lumière, au focus et à l'appui. Au pouce,
+une barre collante peut porter l'action finale (profil : chiffre + « Enregistrer »). Le réglet ne reste que là où il se
+lit contre une valeur écrite (Aujourd'hui, total de Repas, progression de séance) ; Avant-séance et l'en-tête de Repas
+reviennent au filet. Repos : l'anneau garde sa taille d'origine, flèches d'exercice sur la ligne du titre, la légende
+donne le total (« sur 3:00 », « exo précédent » quand le repos vient de l'exercice fini). Détail de séance : plus de
+barres par série (presque égales, elles ne disaient rien) ; les séries en chiffres, le tonnage en trace large sur une
+échelle annoncée (0 → tonnage max). Courbe du bilan : l'aire part du premier point (pas d'angle à gauche), un trait
+pointillé nomme le dimanche du bilan, la date de fin dit « dernière pesée ». Macros : une seule lecture (la légende du
+cadran), plus de carte « Macros du jour » en double.
+
+**Finition passe 4.** Tout réglet porte sa lecture en étiquette mono au bout de la graduation (« 1 296 / 2 221 kcal »,
+« séance · 9 / 20 séries », « 58 % de la cible ») ; sans donnée à écrire, un filet. Connexion : la passkey (Face ID)
+est le bouton principal plein, le mot de passe passe en contour. Repas au pouce : le total du jour et « Les repas »
+avant la recherche et les favoris. Anneaux des macros plus épais (2,25) sur une piste marquée. Les « trous » dans les
+mots des captures (« déj eu ner ») ne venaient pas de la police ni du CSS : Chromium sans tête force un hinting
+« full » qui arrondit l'avance de chaque glyphe au pixel ; les captures se font avec `--font-render-hinting=none`
+(rendu d'un vrai navigateur). Le `text-rendering: geometricPrecision` de la passe 2, sans effet, est retiré.
+
+**Règles de texte v2 (passe 2).** Capitales mono espacées réservées aux étiquettes courtes (≤ 32 signes) ; une lecture
+plus longue sous un titre passe en texte courant. `text-rendering: geometricPrecision` sur le corps : sans lui, les petits
+textes gris prennent des trous. Dates au format français partout (champ de naissance maison JJ/MM/AAAA en mono).
+
+## 6 bis. Effets ajoutés en v2
+
+| Effet | Recette | Où |
+| --- | --- | --- |
+| Réglet qui se trace | `transform: scaleX(0 → 1)`, 700 ms `--courbe-douce` ; le parcouru 1,1 s après 250 ms ; curseur en `opacity` à 1,2 s | en-têtes |
+| Cadran qui se remplit | `stroke-dashoffset` 1 → part, 1,3 s `--courbe-douce` ; pointe au signal en `opacity` à 1,3 s | Aujourd'hui |
+| Arc de marque | `stroke-dashoffset` 1 → 0,28, 2,4 s `--courbe-douce`, lueur fine 2 px / 6 px | entrée |
+| Filet lumineux | 1 px en tête de chaque surface et panneau, dégradé blanc α 0,09 ; au signal (α 0,7) sur une surface active | partout |
+| Aire de la tendance | dégradé vertical α 0,10 → 0 sous la tendance, dévoilé par le même masque que le trait ; aplomb pointillé au signal (α 0,55) sous la dernière valeur | bilan |
+| Trace qui se remplit | `scaleX`, 600 ms, décalage 40 ms par ligne | historique |
+| Interrupteur qui s'allume | `translate` 250 ms + lueur du signal 400 ms | réglages, consentement |
+| Balayage de chargement | dégradé α 0,06 au signal qui traverse chaque bloc, 1,4 s linéaire | chargement |
+| Halo d'ambiance | radial α 0,045 au signal derrière la marque, fixe | écrans d'entrée |
+
 ## 7. Icônes
 
 Pictogrammes maison (`Picto.tsx`), trait de 1,6, extrémités et angles arrondis, sans remplissage. Pas de lucide.
@@ -127,6 +198,26 @@ Pictogrammes maison (`Picto.tsx`), trait de 1,6, extrémités et angles arrondis
 - Typographies condensées « sport » en capitales.
 - Le rouge pour autre chose qu'une erreur.
 - Le kit shadcn par défaut (thème d'origine, cartes `rounded-xl` à ombre floue claire, lucide).
+
+## 9. Écrans (v2) : composition et signature de chacun
+
+| Écran | Composition (mobile → bureau) | Signature et effets |
+| --- | --- | --- |
+| Connexion, première connexion | mobile : tout centré, la marque dans l'anneau gradué au-dessus du panneau. Bureau : une seule composition serrée au centre, marque et panneau reliés par une graduation verticale | arc de marque, halo d'ambiance, panneau |
+| Consentement (onboarding 1) | même cadre que l'entrée : bouclier dans l'anneau presque vide, « Étape 1 sur 2 », texte ; panneau des interrupteurs | interrupteurs au signal |
+| Calcul de départ (onboarding 2), Profil | en-tête à réglet ; champs et pastilles à gauche, aperçu des cibles collant à droite | pastilles à point de signal, chiffres qui s'allument au recalcul |
+| Aujourd'hui | en-tête à réglet mesuré (part mangée) ; rappel du bilan ; cadran du jour (kcal + macros) + lecture + calcul ; colonne de droite : pesée, séance | cadran, réglet, jauges graduées |
+| Séance (série, repos) | en-tête d'exercice à réglet mesuré (part de la séance faite) ; éditeur ou anneau de repos ; séries. Bureau : le carnet tient la hauteur de l'écran (anneau jusqu'à 58 dvh, chiffres de l'éditeur à 10 dvh), pied en bas | anneau, plan de charge, point de série |
+| Avant la séance | liste des exercices ; fiche de séance + « Commencer » (collants à droite au bureau) | fiche en grands chiffres fins |
+| Historique | une ligne par séance : date, nom, trace du tonnage, chiffres | traces |
+| Repas | en-tête à réglet mesuré ; recherche, favoris, récents à gauche ; total du jour (réglet + jauges) en tête de la colonne de droite, puis la journée | veille lumineuse de la recherche, repas actif au filet de signal |
+| Bilan | courbe (aire + aplomb) et bilan en clair à gauche ; dépense, cible, entraînement à droite | balayage, aire, dernier point au signal |
+| Réglages, confidentialité | panneaux en grille `auto-fit minmax(min(100%, 30rem), 1fr)` | panneaux, interrupteurs, zone d'effacement au filet d'alerte |
+| Politique | titre collant à gauche, sections en surfaces à droite | réglet, filets lumineux |
+| 404, hors ligne, erreur | centrés, picto dans l'anneau presque vide | anneau de marque |
+
+Les libellés en mono capitales (« moule IA » dans `moules.md`) sont gardés : ils ont un rôle écrit depuis la v1, les
+étiquettes d'un instrument, et ne surmontent que les lectures (jamais un titre de section décoratif).
 
 ## Liens
 

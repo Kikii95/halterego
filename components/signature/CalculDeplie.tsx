@@ -15,15 +15,18 @@ interface CalculDeplieProps {
   lignes: LigneCalcul[];
   source: string;
   ouvert?: boolean;
+  // Un instrument devant le chiffre (cadran du jour) : la surface passe en disposition « cadran ».
+  visuel?: ReactNode;
 }
 
-export function CalculDeplie({ valeur, lignes, source, ouvert = false }: CalculDeplieProps) {
+export function CalculDeplie({ valeur, lignes, source, ouvert = false, visuel }: CalculDeplieProps) {
   const [deplie, setDeplie] = useState(ouvert);
   const id = useId();
   return (
-    <div className="surface calcul" data-lueur>
+    <div className={visuel ? "surface calcul calcul--cadran" : "surface calcul"} data-lueur>
       <div className="calcul__tete">
-        <p className="calcul__valeur">{valeur}</p>
+        {visuel ? <div className="calcul__visuel">{visuel}</div> : null}
+        <div className="calcul__valeur">{valeur}</div>
         <button type="button" className="calcul__bouton" aria-expanded={deplie} aria-controls={id} onClick={() => setDeplie(!deplie)}>
           {deplie ? "Masquer" : "Le calcul"}
         </button>

@@ -59,7 +59,7 @@ export function NotificationsToggle({ configured, vapidPublicKey }: Props) {
       if (next) await enableReminders(vapidPublicKey);
       else await disableReminders();
       setEnabled(next);
-      toast.success(next ? "Rappels de coucher actives" : "Rappels desactives");
+      toast.success(next ? "Rappel de pesée activé" : "Rappel désactivé");
     } catch (error) {
       toast.error(describePushError(error));
     } finally {
@@ -68,13 +68,13 @@ export function NotificationsToggle({ configured, vapidPublicKey }: Props) {
   };
 
   const hint = configured
-    ? "Reçois une notification à l'heure de coucher visée. Nécessite l'autorisation du navigateur."
-    : "Indisponible : notifications non configurees sur ce deploiement.";
+    ? "Une notification le matin pour noter ta pesée. Nécessite l'autorisation du navigateur."
+    : "Indisponible : les notifications ne sont pas configurées sur ce déploiement.";
 
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="text-base">Rappels de coucher</CardTitle>
+        <CardTitle>Rappel de pesée</CardTitle>
       </CardHeader>
       <CardContent className="flex items-start justify-between gap-4">
         <div className="space-y-0.5">
