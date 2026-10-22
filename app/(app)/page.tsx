@@ -3,7 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { BilanEnAttente } from "@/components/bilan/BilanEnAttente";
 import { PeseeDuMatin } from "@/components/journal/PeseeDuMatin";
-import { ResteDuJour } from "@/components/journal/ResteDuJour";
+import { MacrosDuJour, ResteDuJour } from "@/components/journal/ResteDuJour";
 import { SeanceDuJour } from "@/components/seance/SeanceDuJour";
 import { PageHeader } from "@/components/shared/PageHeader";
 import { LIBELLE_OBJECTIF } from "@/lib/nutrition";
@@ -32,6 +32,7 @@ export default async function TodayPage() {
       <PageHeader
         title="Aujourd'hui"
         description={`${date} · ${LIBELLE_OBJECTIF[jour.profil.objectif].nom}`}
+        mesure={resume.total.kcal / jour.cibles.kcal}
         action={
           <Link href="/profil" className="calcul__bouton">
             Profil
@@ -45,6 +46,7 @@ export default async function TodayPage() {
       <div className="aujourdhui__colonne">
         <PeseeDuMatin jour={resume.jour} peseeKg={resume.peseeKg} suggestionKg={jour.profil.poidsKg} />
         <SeanceDuJour etat={seance} />
+        <MacrosDuJour cibles={jour.cibles} mange={resume.total} />
       </div>
     </div>
   );

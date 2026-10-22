@@ -21,6 +21,7 @@ export function JaugesMacros({ apports }: { apports: ApportMacro[] }) {
             <span className="jauge__nom">{NOMS[a.macro]}</span>
             <span className="jauge__valeur">
               {a.grammes} <small>/ {a.cible} g</small>
+              <span className="jauge__part">{part} %</span>
             </span>
             <div className="jauge__rail" role="img" aria-label={`${NOMS[a.macro]} : ${a.grammes} g sur ${a.cible} g`}>
               <div className={`jauge__charge jauge__charge--${a.macro}`} style={{ "--part": `${part}%`, "--i": i } as React.CSSProperties} />

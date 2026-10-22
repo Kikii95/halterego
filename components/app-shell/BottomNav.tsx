@@ -2,7 +2,9 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { Embleme } from "@/components/signature/Embleme";
 import { Picto, type NomPicto } from "@/components/signature/Picto";
+import { APP } from "@/core/constants";
 
 // La navigation (DA § 2).
 const ITEMS: { href: string; label: string; picto: NomPicto }[] = [
@@ -21,6 +23,10 @@ export function BottomNav() {
   const pathname = usePathname();
   return (
     <nav className="nav-app pb-safe" aria-label="Navigation principale">
+      <Link href="/" className="nav-app__marque" aria-label={`${APP.NAME}, aujourd'hui`}>
+        <Embleme />
+        <span>{APP.NAME}</span>
+      </Link>
       {ITEMS.map((item) => (
         <Link key={item.href} href={item.href} aria-current={isActive(pathname, item.href) ? "page" : undefined}>
           <Picto nom={item.picto} />

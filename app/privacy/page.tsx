@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { APP } from "@/core/constants";
+import { Reglet } from "@/components/signature/Reglet";
 
 export const metadata: Metadata = {
   title: "Politique de confidentialité",
@@ -14,22 +15,28 @@ interface SectionProps {
 
 function Section({ title, children }: SectionProps) {
   return (
-    <section className="space-y-2">
-      <h2 className="text-base font-semibold">{title}</h2>
-      <div className="space-y-2 text-sm text-muted-foreground">{children}</div>
+    <section className="surface lecture-longue__section" data-lueur>
+      <h2>{title}</h2>
+      {children}
     </section>
   );
 }
 
 export default function PrivacyPolicyPage() {
   return (
-    <main className="mx-auto max-w-2xl space-y-6 px-4 py-8">
-      <header className="space-y-1">
-        <h1 className="text-xl font-semibold">Politique de confidentialité</h1>
-        <p className="text-sm text-muted-foreground">
+    <main className="lecture-longue">
+      <header className="lecture-longue__tete">
+        <p className="libelle m-0">{APP.NAME} · RGPD</p>
+        <h1 className="titre-ecran">Politique de confidentialité</h1>
+        <Reglet />
+        <p className="m-0 text-texte-2">
           {APP.NAME} est une application personnelle, réservée à son propriétaire.
         </p>
+        <p className="m-0 text-sm">
+          <Link href="/" className="underline decoration-texte-3 underline-offset-4 hover:decoration-signal">Retour à l&apos;application</Link>
+        </p>
       </header>
+      <div className="lecture-longue__sections cascade">
 
       <Section title="Données de santé (RGPD art. 9)">
         <p>
@@ -71,9 +78,7 @@ export default function PrivacyPolicyPage() {
         </p>
       </Section>
 
-      <p className="text-xs text-muted-foreground">
-        <Link href="/" className="underline">Retour à l&apos;application</Link>
-      </p>
+      </div>
     </main>
   );
 }

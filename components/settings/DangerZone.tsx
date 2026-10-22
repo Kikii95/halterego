@@ -17,9 +17,9 @@ export function DangerZone() {
   };
 
   return (
-    <Card className="border-destructive/40">
+    <Card className="panneau--alerte">
       <CardHeader>
-        <CardTitle className="text-base text-destructive">Zone dangereuse</CardTitle>
+        <CardTitle className="text-alerte">Zone dangereuse</CardTitle>
       </CardHeader>
       <CardContent className="space-y-4">
         <p className="text-xs text-muted-foreground">

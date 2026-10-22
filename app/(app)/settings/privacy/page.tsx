@@ -14,16 +14,20 @@ export default async function PrivacySettingsPage() {
   const consent = await getConsentState(accountId);
 
   return (
-    <div className="space-y-6">
+    <div className="grid gap-6 cascade">
       <PageHeader
         title="Confidentialité et données"
-        description="Ton poids, tes mensurations et tes repas sont des données de santé (RGPD art. 9)."
+        description="Poids, mensurations, repas : données de santé (RGPD art. 9)"
       />
-      <ConsentManager initial={consent} />
-      <DataExportButtons />
-      <DangerZone />
-      <p className="text-center text-xs text-muted-foreground">
-        <Link href="/privacy" className="underline">Politique de confidentialité</Link>
+      <div className="reglages">
+        <ConsentManager initial={consent} />
+        <div className="grid gap-[clamp(1rem,2vw,1.75rem)]">
+          <DataExportButtons />
+          <DangerZone />
+        </div>
+      </div>
+      <p className="m-0 text-sm text-texte-2">
+        <Link href="/privacy" className="underline decoration-texte-3 underline-offset-4 hover:decoration-signal">Politique de confidentialité</Link>
       </p>
     </div>
   );

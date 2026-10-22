@@ -1,4 +1,5 @@
 import { JaugesMacros } from "@/components/signature/JaugesMacros";
+import { Reglet } from "@/components/signature/Reglet";
 import { arrondi, type Nutriments } from "@/lib/foods";
 import { nombre, type Cibles } from "@/lib/nutrition";
 
@@ -20,6 +21,7 @@ export function TotauxJour({ total, cibles }: { total: Nutriments; cibles: Cible
           </span>
         ) : null}
       </div>
+      {cibles ? <Reglet part={t.kcal / cibles.kcal} /> : null}
       {cibles ? (
         <JaugesMacros
           apports={[

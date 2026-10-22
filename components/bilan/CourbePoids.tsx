@@ -7,6 +7,7 @@ import { HAUTEUR, LARGEUR, geometrieCourbe } from "./geometrie-courbe";
 
 // Un seul repère par page : le masque qui dévoile la tendance de gauche à droite.
 const MASQUE = "courbe-revele";
+const AIRE = "courbe-aire";
 
 export function CourbePoids({ points }: { points: readonly PointTendance[] }) {
   const g = geometrieCourbe(points);
@@ -38,9 +39,17 @@ export function CourbePoids({ points }: { points: readonly PointTendance[] }) {
           {g.pesees.map((p) => (
             <circle key={p.jour} cx={p.x} cy={p.y} r="3" className="courbe__pesee" />
           ))}
+          <defs>
+            <linearGradient id={AIRE} x1="0" x2="0" y1="0" y2="1">
+              <stop offset="0" stopColor="rgb(237 237 237 / 0.10)" />
+              <stop offset="1" stopColor="rgb(237 237 237 / 0)" />
+            </linearGradient>
+          </defs>
           <clipPath id={MASQUE}>
             <rect x="0" y="0" width={LARGEUR} height={HAUTEUR} className="courbe__masque" />
           </clipPath>
+          <path d={`${g.trace} L${g.derniere.x} ${HAUTEUR} L0 ${HAUTEUR} Z`} clipPath={`url(#${MASQUE})`} fill={`url(#${AIRE})`} />
+          <line x1={g.derniere.x} x2={g.derniere.x} y1={g.derniere.y} y2={HAUTEUR} className="courbe__aplomb" />
           <path d={g.trace} clipPath={`url(#${MASQUE})`} className="courbe__tendance" />
           <circle cx={g.derniere.x} cy={g.derniere.y} r="5" className="courbe__derniere" />
         </svg>

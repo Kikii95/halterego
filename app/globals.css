@@ -8,6 +8,8 @@
 @import "./styles/seance.css";
 @import "./styles/repas.css";
 @import "./styles/bilan.css";
+@import "./styles/instrument.css";
+@import "./styles/panneaux.css";
 
 /* Direction artistique : docs/direction-artistique.md (« l'instrument »). Un seul thème, sombre neutre ; les variables
    shadcn ci-dessous sont réécrites aux tokens de la DA. Le signal est la seule couleur, le rouge ne dit que l'erreur. */
@@ -82,7 +84,7 @@
 }
 
 html {
-  font-size: clamp(1rem, 0.42vw + 0.86rem, 1.625rem);
+  font-size: clamp(1rem, 0.62vw + 0.6rem, 2.25rem);
 }
 
 @layer base {

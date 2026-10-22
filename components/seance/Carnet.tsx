@@ -40,10 +40,11 @@ export function Carnet({ init, titre, programmeNom, dureeMin }: CarnetProps) {
   const aFaire = serieAFaire(etat);
   if (!ex || !aFaire) return null;
   const editee = etat.series.find((s) => s.id === etat.edition);
+  const prevues = etat.exercices.reduce((n, e) => n + e.series, 0);
   const derniere = [...etat.series].sort((a, b) => a.faiteA.localeCompare(b.faiteA)).at(-1);
   return (
     <div className="carnet">
-      <EnteteExercice exercice={ex} index={etat.courant} total={etat.exercices.length} onAller={c.aller} />
+      <EnteteExercice exercice={ex} index={etat.courant} total={etat.exercices.length} onAller={c.aller} part={prevues ? etat.series.length / prevues : 0} />
       {etat.repos && !editee ? (
         <VueRepos
           restant={restant}

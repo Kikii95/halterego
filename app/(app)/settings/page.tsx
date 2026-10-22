@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Picto } from "@/components/signature/Picto";
 import { PageHeader } from "@/components/shared/PageHeader";
-import { Card, CardContent } from "@/components/ui/card";
+import { Card } from "@/components/ui/card";
 import { NotificationsToggle } from "@/components/settings/NotificationsToggle";
 import { PasskeysCard } from "@/components/settings/PasskeysCard";
 import { EmailCard } from "@/components/settings/EmailCard";
@@ -28,23 +28,23 @@ export default async function SettingsPage() {
   const vapidPublicKey = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY ?? null;
 
   return (
-    <div className="space-y-6">
-      <PageHeader title="Réglages" description="Connexion, rappels, confidentialité et données." />
-      <PasskeysCard passkeys={passkeys} />
-      {email ? <EmailCard email={email} /> : null}
-      <NotificationsToggle configured={isPushConfigured()} vapidPublicKey={vapidPublicKey} />
-      <Link href="/settings/privacy" className="block">
-        <Card className="transition-colors hover:bg-accent/40">
-          <CardContent className="flex items-center gap-3 px-4 py-4">
-            <Picto nom="bouclier" className="size-5" aria-hidden />
-            <div className="flex-1">
-              <p className="text-sm font-medium">Confidentialité et données</p>
-              <p className="text-xs text-muted-foreground">Consentements, export, suppression (RGPD)</p>
-            </div>
-            <Picto nom="chevron" className="size-4 text-texte-3" aria-hidden />
-          </CardContent>
+    <div className="grid gap-6 cascade">
+      <PageHeader title="Réglages" description="Connexion · rappel · confidentialité et données" />
+      <div className="reglages">
+        <PasskeysCard passkeys={passkeys} />
+        {email ? <EmailCard email={email} /> : null}
+        <NotificationsToggle configured={isPushConfigured()} vapidPublicKey={vapidPublicKey} />
+        <Card>
+          <Link href="/settings/privacy" className="reglages__lien">
+            <Picto nom="bouclier" aria-hidden />
+            <span>
+              <span className="reglages__titre">Confidentialité et données</span>
+              <span className="reglages__aide">Consentements, export, effacement (RGPD)</span>
+            </span>
+            <Picto nom="chevron" aria-hidden />
+          </Link>
         </Card>
-      </Link>
+      </div>
     </div>
   );
 }

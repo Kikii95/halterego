@@ -29,7 +29,7 @@ export function EmailCard({ email }: { email: string }) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="text-base">Adresse du compte</CardTitle>
+        <CardTitle>Adresse du compte</CardTitle>
       </CardHeader>
       <CardContent>
         <form
