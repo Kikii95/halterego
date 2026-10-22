@@ -204,3 +204,8 @@
   .avant__tete { grid-column: 1 / -1; }
   .avant__cote { position: sticky; top: 2rem; }
 }
+
+/* Au pouce, la fiche et « Commencer la séance » passent avant la liste : l'action tient au-dessus du pli. */
+@media (max-width: 63.99em) {
+  .avant__liste { order: 1; }
+}
