@@ -1,0 +1,1490 @@
+{
+ "theme": {
+  "void": "#0b0b0c",
+  "panel": "rgba(19, 19, 20, .86)",
+  "panelSolid": "#131314",
+  "raised": "#1b1b1d",
+  "line": "#232325",
+  "ink": "#ededed",
+  "ink2": "#a1a1a6",
+  "ink3": "#86868b",
+  "accent": "#c6f24e",
+  "accentInk": "#d4f77a",
+  "alert": "#ff6b5e",
+  "ok": "#c6f24e",
+  "auto": "#e4e4e6",
+  "display": "\"Hanken Grotesk\", system-ui, sans-serif",
+  "body": "\"Hanken Grotesk\", system-ui, sans-serif",
+  "mono": "\"Geist Mono\", ui-monospace, monospace",
+  "polices": "https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@250;300;400;500;600&family=Geist+Mono:wght@400;500;600&display=swap",
+  "lueur": false
+ },
+ "partage": {
+  "actif": false,
+  "interdits": [
+   "halterego.vercel",
+   "Kikii95"
+  ]
+ },
+ "carte": {
+  "nom": "Atlas HaltèrEgo",
+  "titre": "Ton instrument en {n} pièces.",
+  "titrePartage": "Un carnet de salle et de calories en {n} pièces.",
+  "lede": "Se lit de gauche à droite : ce qui entre, les portes, le cœur, **les moteurs qui calculent**, la mémoire, puis ce que tu vois. Clique une pièce pour lire sa fiche, ou lance un parcours.",
+  "recherche": "Chercher : série, bilan, CIQUAL, /api/seance…",
+  "lecture": [
+   {
+    "h": "Ce que tu regardes",
+    "x": "Chaque point est une pièce réelle du dépôt halterego : un écran, une route, un service, un moteur, une table. Les traits sont des appels, des lectures ou des écritures vus dans le code."
+   },
+   {
+    "h": "Les familles",
+    "familles": true
+   },
+   {
+    "h": "Source de vérité ?",
+    "x": "Non : le code le reste. La carte est écrite depuis `docs/atlas/`, rendue par le moteur atlas. Le **manuel** raconte ce qu'elle montre."
+   }
+  ]
+ },
+ "manuel": {
+  "nom": "Manuel HaltèrEgo",
+  "titre": [
+   "Chaque chiffre, ",
+   "et son calcul",
+   "."
+  ],
+  "lede": "Le compagnon de la carte : **ici on lit**, **sur la carte on voit**. Chaque nom en couleur est une pièce de la carte.",
+  "pied": "Généré par `~/.claude/bin/atlas/build.py` depuis `docs/atlas/` (dépôt halterego).",
+  "piedPartage": "Version à partager."
+ },
+ "couches": [
+  {
+   "id": "entree",
+   "titre": "Ce qui entre",
+   "sous": "aliments, file hors ligne, création du compte"
+  },
+  {
+   "id": "portes",
+   "titre": "Les portes",
+   "sous": "portier, connexion, actions, routes"
+  },
+  {
+   "id": "coeur",
+   "titre": "Le cœur",
+   "sous": "les services"
+  },
+  {
+   "id": "moteurs",
+   "titre": "Les moteurs",
+   "sous": "les calculs purs, sourcés"
+  },
+  {
+   "id": "memoire",
+   "titre": "La mémoire",
+   "sous": "Postgres sur Neon"
+  },
+  {
+   "id": "ecran",
+   "titre": "Ce que tu vois",
+   "sous": "les écrans"
+  }
+ ],
+ "pieces": [
+  {
+   "id": "ciqual",
+   "nom": "La table CIQUAL",
+   "couche": "entree",
+   "court": "3 322 aliments de l'Anses",
+   "quoi": "La table officielle de composition des aliments : chaque aliment générique (riz, poulet, pomme) avec ses kcal et macros pour 100 g. Embarquée dans l'app, elle répond sans réseau.",
+   "ou": "lib/foods/ciqual.ts + lib/foods/donnees/ciqual-2025.json (import : scripts/import-ciqual.py)",
+   "quand": "À chaque recherche d'aliment",
+   "chapitre": "aliments",
+   "liens": [],
+   "donnees": "kcal, protéines, glucides, lipides pour 100 g ; Licence Ouverte"
+  },
+  {
+   "id": "off",
+   "nom": "Open Food Facts",
+   "couche": "entree",
+   "court": "les produits de marque",
+   "quoi": "La base collaborative des produits emballés. Interrogée côté serveur seulement, avec un cache de 7 jours en base, pour les produits que CIQUAL ne connaît pas.",
+   "ou": "lib/server/off-client.ts (appel) + lib/foods/off.ts (conversion)",
+   "quand": "Quand la recherche locale ne suffit pas",
+   "chapitre": "aliments",
+   "liens": [
+    {
+     "vers": "t-off",
+     "mot": "enregistre produits et recherches en cache"
+    }
+   ],
+   "donnees": "produits ODbL, mis en cache 7 jours"
+  },
+  {
+   "id": "file-hors-ligne",
+   "nom": "La file hors ligne",
+   "couche": "entree",
+   "court": "les séries notées sans réseau",
+   "quoi": "Au sous-sol sans réseau, chaque série validée part d'abord dans une file IndexedDB sur ton téléphone ; elle est rejouée vers le serveur dès que le réseau revient, dans l'ordre.",
+   "ou": "lib/offline/queue.ts, sync.ts, seance.ts",
+   "quand": "À chaque série validée hors ligne",
+   "chapitre": "hors-ligne",
+   "liens": [
+    {
+     "vers": "route:/api/seance/serie",
+     "mot": "envoie les séries en attente"
+    },
+    {
+     "vers": "route:/api/seance/terminer",
+     "mot": "envoie la fin de séance"
+    }
+   ],
+   "donnees": "saisies en attente seulement, purgées à l'effacement"
+  },
+  {
+   "id": "service-worker",
+   "nom": "Le service worker",
+   "couche": "entree",
+   "court": "l'app sans réseau",
+   "quoi": "Garde en cache les fichiers statiques de l'app, sert la page /offline quand une navigation échoue, et rejoue la file hors ligne par Background Sync.",
+   "ou": "public/sw.js (enregistré par components/pwa)",
+   "quand": "Au chargement, puis à chaque retour du réseau",
+   "chapitre": "hors-ligne",
+   "liens": [
+    {
+     "vers": "file-hors-ligne",
+     "mot": "lit la file et la rejoue"
+    }
+   ],
+   "donnees": "fichiers statiques seulement"
+  },
+  {
+   "id": "owner-setup",
+   "nom": "Le lien de première connexion",
+   "couche": "entree",
+   "court": "le seul moyen de créer le compte",
+   "quoi": "Il n'y a pas d'inscription publique : un script crée le compte propriétaire et un lien à usage unique où tu choisis ton mot de passe.",
+   "ou": "scripts/owner-setup.mjs (prod), scripts/account-invite.ts (local), lib/server/setup-token.ts",
+   "quand": "Une fois, au premier déploiement",
+   "chapitre": "compte",
+   "liens": [
+    {
+     "vers": "t-compte",
+     "mot": "écrit le compte et le jeton haché"
+    }
+   ]
+  },
+  {
+   "id": "proxy",
+   "nom": "Le portier",
+   "couche": "portes",
+   "court": "pas de session, pas d'entrée",
+   "quoi": "Vérifie qu'un cookie de session existe avant toute page privée ; une API appelée sans session reçoit un 401 au lieu d'une redirection.",
+   "ou": "proxy.ts",
+   "quand": "À chaque requête",
+   "chapitre": "portes",
+   "liens": [
+    {
+     "vers": "auth",
+     "mot": "renvoie vers la connexion"
+    }
+   ]
+  },
+  {
+   "id": "boot",
+   "nom": "Le démarrage verrouillé",
+   "couche": "portes",
+   "court": "refuse de démarrer à moitié",
+   "quoi": "En production, l'app refuse de démarrer sans l'adresse de la base et le secret de session : jamais de version qui tourne sans protection.",
+   "ou": "instrumentation.ts → lib/env/required.ts",
+   "quand": "Au démarrage du serveur",
+   "chapitre": "garde-fous",
+   "liens": []
+  },
+  {
+   "id": "auth",
+   "nom": "La connexion",
+   "couche": "portes",
+   "court": "mot de passe ou passkey",
+   "quoi": "next-auth v5 en sessions JWT, avec deux portes : le mot de passe (bcrypt, verrouillage après échecs) et la passkey (Face ID, défi signé).",
+   "ou": "lib/auth.ts, lib/server/passkey-authorize.ts, lib/server/passkey-challenge.ts",
+   "quand": "À chaque connexion",
+   "chapitre": "compte",
+   "liens": [
+    {
+     "vers": "svc-compte",
+     "mot": "vérifie l'identité"
+    }
+   ]
+  },
+  {
+   "id": "garde-app",
+   "nom": "La garde des écrans",
+   "couche": "portes",
+   "court": "consentement et profil d'abord",
+   "quoi": "Avant chaque écran de l'app : session valide, consentements obligatoires donnés, profil rempli. Sinon, retour à l'accueil d'onboarding.",
+   "ou": "app/(app)/layout.tsx",
+   "quand": "À chaque écran de l'app",
+   "chapitre": "portes",
+   "liens": [
+    {
+     "vers": "svc-rgpd",
+     "mot": "lit les consentements"
+    },
+    {
+     "vers": "svc-cibles",
+     "mot": "lit le profil"
+    }
+   ]
+  },
+  {
+   "id": "actions",
+   "nom": "Les actions serveur",
+   "couche": "portes",
+   "court": "26 gestes en 9 fichiers",
+   "quoi": "Chaque bouton qui modifie quelque chose passe par une action serveur courte qui délègue au service ; jamais d'accès direct à la base depuis app/.",
+   "ou": "app/**/actions.ts (9 fichiers 'use server')",
+   "quand": "À chaque geste d'écriture",
+   "chapitre": "portes",
+   "liens": [
+    {
+     "vers": "svc-journal",
+     "mot": "enregistre repas et pesées"
+    },
+    {
+     "vers": "svc-bilan",
+     "mot": "enregistre le bilan validé"
+    },
+    {
+     "vers": "svc-compte",
+     "mot": "écrit compte et passkeys"
+    },
+    {
+     "vers": "svc-rgpd",
+     "mot": "enregistre consentements et effacements"
+    },
+    {
+     "vers": "svc-seance",
+     "mot": "enregistre le programme choisi"
+    }
+   ]
+  },
+  {
+   "id": "routes-api",
+   "nom": "Les routes API",
+   "couche": "portes",
+   "court": "6 routes, 3 pour la salle",
+   "quoi": "Les trois routes de séance reçoivent les séries (en direct ou rejouées par la file hors ligne) ; les autres servent la connexion, l'export RGPD et la santé du service.",
+   "ou": "app/api/**/route.ts + lib/server/ecriture-api.ts",
+   "quand": "À chaque série, export ou connexion",
+   "chapitre": "portes",
+   "liens": [
+    {
+     "vers": "svc-seance",
+     "mot": "envoie les séries au service"
+    }
+   ]
+  },
+  {
+   "id": "svc-seance",
+   "nom": "Le service des séances",
+   "couche": "coeur",
+   "court": "le carnet de salle",
+   "quoi": "État de la séance en cours, programme actif, historique, détail d'une séance ; enregistre ou retire une série et clôt la séance.",
+   "ou": "lib/server/services/seance.service.ts + seance-ecriture.service.ts",
+   "quand": "À chaque écran ou série de séance",
+   "chapitre": "coeur",
+   "liens": [
+    {
+     "vers": "t-seances",
+     "mot": "écrit séances et séries"
+    },
+    {
+     "vers": "m-carnet",
+     "mot": "lit l'état du carnet"
+    },
+    {
+     "vers": "m-programmes",
+     "mot": "lit le programme"
+    }
+   ]
+  },
+  {
+   "id": "svc-journal",
+   "nom": "Le service du journal",
+   "couche": "coeur",
+   "court": "repas, favoris, pesée",
+   "quoi": "Vue d'une journée de repas et résumé du jour ; ajoute, modifie, retire une ligne, copie hier, bascule un favori, enregistre la pesée.",
+   "ou": "lib/server/services/journal.service.ts + journal-ecriture.service.ts",
+   "quand": "À chaque repas ou pesée",
+   "chapitre": "coeur",
+   "liens": [
+    {
+     "vers": "t-journal",
+     "mot": "écrit lignes, favoris et pesées"
+    },
+    {
+     "vers": "svc-aliments",
+     "mot": "résout l'aliment"
+    },
+    {
+     "vers": "svc-cibles",
+     "mot": "lit les cibles du jour"
+    }
+   ]
+  },
+  {
+   "id": "svc-aliments",
+   "nom": "Le service des aliments",
+   "couche": "coeur",
+   "court": "une recherche, trois sources",
+   "quoi": "Cherche dans tes aliments perso, dans CIQUAL puis dans Open Food Facts, et fige les valeurs de l'aliment au moment de la saisie.",
+   "ou": "lib/server/services/aliments.service.ts",
+   "quand": "À chaque recherche d'aliment",
+   "chapitre": "aliments",
+   "liens": [
+    {
+     "vers": "ciqual",
+     "mot": "lit la table"
+    },
+    {
+     "vers": "off",
+     "mot": "lit les produits de marque"
+    },
+    {
+     "vers": "t-journal",
+     "mot": "écrit tes aliments perso"
+    }
+   ]
+  },
+  {
+   "id": "svc-cibles",
+   "nom": "Les cibles et le profil",
+   "couche": "coeur",
+   "court": "combien manger aujourd'hui",
+   "quoi": "Calcule les cibles du jour à partir du profil et de la dernière dépense mesurée appliquée ; enregistre le profil.",
+   "ou": "lib/server/services/cibles.service.ts + profil.service.ts",
+   "quand": "À l'ouverture d'Aujourd'hui et du profil",
+   "chapitre": "coeur",
+   "liens": [
+    {
+     "vers": "m-nutrition",
+     "mot": "lit le calcul des cibles"
+    },
+    {
+     "vers": "t-profil",
+     "mot": "écrit le profil"
+    },
+    {
+     "vers": "t-bilan",
+     "mot": "lit la dernière dépense appliquée"
+    }
+   ]
+  },
+  {
+   "id": "svc-bilan",
+   "nom": "Le service du bilan",
+   "couche": "coeur",
+   "court": "le dimanche",
+   "quoi": "Monte le bilan de la semaine (tendance du poids, dépense mesurée, plateaux, semaine allégée), le présente puis l'applique quand tu le valides.",
+   "ou": "lib/server/services/bilan.service.ts + entrainement-suivi.service.ts",
+   "quand": "Le dimanche, ou quand un bilan attend",
+   "chapitre": "coeur",
+   "liens": [
+    {
+     "vers": "m-tendance",
+     "mot": "lit la tendance"
+    },
+    {
+     "vers": "m-depense",
+     "mot": "lit la dépense mesurée"
+    },
+    {
+     "vers": "m-bilan",
+     "mot": "lit les nouvelles cibles"
+    },
+    {
+     "vers": "m-plateau",
+     "mot": "lit les plateaux"
+    },
+    {
+     "vers": "t-bilan",
+     "mot": "écrit le bilan appliqué"
+    },
+    {
+     "vers": "t-journal",
+     "mot": "lit apports et pesées"
+    }
+   ]
+  },
+  {
+   "id": "svc-compte",
+   "nom": "Le compte et les passkeys",
+   "couche": "coeur",
+   "court": "un seul compte",
+   "quoi": "Vérifie le mot de passe, verrouille après trop d'échecs, termine la première connexion, change l'adresse, enregistre et retire les passkeys.",
+   "ou": "lib/server/services/auth.service.ts, passkey.service.ts, throttle.service.ts",
+   "quand": "À la connexion et dans les réglages",
+   "chapitre": "compte",
+   "liens": [
+    {
+     "vers": "t-compte",
+     "mot": "écrit compte, passkeys et verrous"
+    }
+   ]
+  },
+  {
+   "id": "svc-rgpd",
+   "nom": "Consentements, export, effacement",
+   "couche": "coeur",
+   "court": "le RGPD qui ne ment pas",
+   "quoi": "Garde tes consentements par finalité, construit l'export JSON ou CSV, efface toutes tes données ou le compte entier.",
+   "ou": "lib/server/services/consent.service.ts, export.service.ts, erasure.service.ts → erasure.repo.ts",
+   "quand": "Onboarding, réglages, export",
+   "chapitre": "rgpd",
+   "liens": [
+    {
+     "vers": "t-compte",
+     "mot": "écrit les consentements"
+    },
+    {
+     "vers": "t-seances",
+     "mot": "lit et efface"
+    },
+    {
+     "vers": "t-journal",
+     "mot": "lit et efface"
+    },
+    {
+     "vers": "t-bilan",
+     "mot": "lit et efface"
+    },
+    {
+     "vers": "t-profil",
+     "mot": "lit et efface"
+    }
+   ]
+  },
+  {
+   "id": "svc-push",
+   "nom": "Le rappel de pesée",
+   "couche": "coeur",
+   "court": "câblé, mais muet",
+   "quoi": "Enregistre ou retire l'abonnement aux notifications du navigateur. L'envoi existe (sender.ts) mais rien ne l'appelle : aucun rappel ne part.",
+   "ou": "lib/server/services/push.service.ts, lib/server/push/sender.ts, vapid.ts",
+   "quand": "Quand tu actives les rappels",
+   "chapitre": "rgpd",
+   "liens": [
+    {
+     "vers": "t-compte",
+     "mot": "écrit l'abonnement"
+    }
+   ]
+  },
+  {
+   "id": "m-nutrition",
+   "nom": "Le calcul des cibles",
+   "couche": "moteurs",
+   "court": "métabolisme, activité, macros",
+   "quoi": "Métabolisme de base (Mifflin–St Jeor par défaut), facteur d'activité, déficit ou surplus, protéines par kilo : chaque ligne citée et affichée.",
+   "ou": "lib/nutrition/metabolisme.ts, cibles.ts, macros.ts",
+   "quand": "À chaque calcul de cibles",
+   "chapitre": "moteurs",
+   "liens": []
+  },
+  {
+   "id": "m-tendance",
+   "nom": "La tendance du poids",
+   "couche": "moteurs",
+   "court": "une moyenne qui lisse les pesées",
+   "quoi": "Moyenne exponentielle (α 0,1) des pesées : la vraie direction du poids, sans le bruit de l'eau et du sel.",
+   "ou": "lib/nutrition/tendance.ts",
+   "quand": "Au bilan et sur la courbe",
+   "chapitre": "moteurs",
+   "liens": []
+  },
+  {
+   "id": "m-depense",
+   "nom": "La dépense mesurée",
+   "couche": "moteurs",
+   "court": "ce que tu brûles vraiment",
+   "quoi": "Régression du poids contre les apports sur plusieurs semaines (7 700 kcal par kg) : ta dépense réelle, pas une estimation de table.",
+   "ou": "lib/nutrition/depense.ts",
+   "quand": "Au bilan du dimanche",
+   "chapitre": "moteurs",
+   "liens": []
+  },
+  {
+   "id": "m-bilan",
+   "nom": "Le bilan de la semaine",
+   "couche": "moteurs",
+   "court": "nouvelles cibles, plafonnées",
+   "quoi": "Décide des cibles de la semaine suivante ; l'écart de dépense appliqué est plafonné à ±200 kcal (règle maison).",
+   "ou": "lib/nutrition/bilan.ts",
+   "quand": "Le dimanche",
+   "chapitre": "moteurs",
+   "liens": []
+  },
+  {
+   "id": "m-programmes",
+   "nom": "Les programmes",
+   "couche": "moteurs",
+   "court": "3 programmes, 44 exercices",
+   "quoi": "Trois programmes à 10–20 séries par muscle et par semaine, repos conseillés, volume indirect compté pour moitié.",
+   "ou": "lib/training/programmes.ts, catalogue.ts, volume.ts, plan.ts",
+   "quand": "Au choix du programme et à chaque séance",
+   "chapitre": "moteurs",
+   "liens": []
+  },
+  {
+   "id": "m-progression",
+   "nom": "La progression",
+   "couche": "moteurs",
+   "court": "double progression et e1RM",
+   "quoi": "Quand toutes les séries atteignent le haut de la fourchette, la charge monte ; le 1RM estimé (Epley) ignore les séries de plus de 12 reps.",
+   "ou": "lib/training/progression.ts, e1rm.ts",
+   "quand": "À la séance suivante",
+   "chapitre": "moteurs",
+   "liens": []
+  },
+  {
+   "id": "m-plateau",
+   "nom": "Plateaux et semaine allégée",
+   "couche": "moteurs",
+   "court": "quand ça stagne",
+   "quoi": "Repère un exercice qui ne progresse plus et propose une semaine allégée. Règle maison, assumée comme telle dans le code.",
+   "ou": "lib/training/plateau.ts",
+   "quand": "Au bilan du dimanche",
+   "chapitre": "moteurs",
+   "liens": []
+  },
+  {
+   "id": "m-carnet",
+   "nom": "Le carnet de séance",
+   "couche": "moteurs",
+   "court": "la machine à états de la salle",
+   "quoi": "Prochaine série, séries faites, repos en cours : l'état de la séance calculé sans base, rejouable depuis la file hors ligne.",
+   "ou": "lib/training/carnet.ts",
+   "quand": "À chaque série",
+   "chapitre": "moteurs",
+   "liens": [
+    {
+     "vers": "m-progression",
+     "mot": "lit la charge cible"
+    }
+   ]
+  },
+  {
+   "id": "m-disques",
+   "nom": "Le plan de charge",
+   "couche": "moteurs",
+   "court": "quels disques enfiler",
+   "quoi": "Calcule les disques à mettre de chaque côté de la barre pour une charge donnée.",
+   "ou": "lib/training/disques.ts (dessiné par components/signature/PlanDeCharge.tsx)",
+   "quand": "À chaque série",
+   "chapitre": "moteurs",
+   "liens": []
+  },
+  {
+   "id": "base",
+   "nom": "La base Postgres",
+   "couche": "memoire",
+   "court": "16 tables sur Neon (UE)",
+   "quoi": "Postgres sur Neon en région UE, piloté par Drizzle ; services → dépôts → schéma, jamais de raccourci depuis les écrans.",
+   "ou": "db/schema/index.ts, lib/server/repositories/*.repo.ts (11)",
+   "quand": "Toujours",
+   "chapitre": "memoire",
+   "liens": []
+  },
+  {
+   "id": "migrations",
+   "nom": "Les migrations",
+   "couche": "memoire",
+   "court": "additives, appliquées au déploiement",
+   "quoi": "Cinq migrations, uniquement des créations. Le build de production refuse une migration destructive, les applique, puis crée le compte propriétaire.",
+   "ou": "db/migrations/ + scripts/migrate-deploy.mjs + scripts/migrations-additives.mjs",
+   "quand": "À chaque push sur main",
+   "chapitre": "memoire",
+   "liens": [
+    {
+     "vers": "base",
+     "mot": "écrit le schéma"
+    },
+    {
+     "vers": "owner-setup",
+     "mot": "lance la création du propriétaire"
+    }
+   ]
+  },
+  {
+   "id": "t-compte",
+   "nom": "Compte, passkeys, consentements",
+   "couche": "memoire",
+   "court": "qui tu es",
+   "quoi": "Le compte, ses passkeys, les consentements datés, les abonnements aux notifications et les verrous anti-force brute.",
+   "ou": "db/schema/account.ts, db/schema/passkey.ts",
+   "quand": "Connexion, onboarding, réglages",
+   "chapitre": "memoire",
+   "liens": []
+  },
+  {
+   "id": "t-profil",
+   "nom": "Le profil",
+   "couche": "memoire",
+   "court": "point de départ du calcul",
+   "quoi": "Âge, taille, sexe, activité, objectif : ce dont le moteur nutrition a besoin. Donnée de santé.",
+   "ou": "db/schema/profil.ts",
+   "quand": "Onboarding, profil",
+   "chapitre": "memoire",
+   "liens": []
+  },
+  {
+   "id": "t-seances",
+   "nom": "Séances et séries",
+   "couche": "memoire",
+   "court": "le carnet en base",
+   "quoi": "Le programme suivi, chaque séance et chaque série notée (charge × reps). Donnée de santé.",
+   "ou": "db/schema/seance.ts",
+   "quand": "À chaque série",
+   "chapitre": "memoire",
+   "liens": []
+  },
+  {
+   "id": "t-journal",
+   "nom": "Journal alimentaire",
+   "couche": "memoire",
+   "court": "repas, favoris, pesées",
+   "quoi": "Chaque ligne de repas avec ses valeurs figées, tes aliments perso, tes favoris et une pesée par jour.",
+   "ou": "db/schema/journal.ts",
+   "quand": "À chaque repas ou pesée",
+   "chapitre": "memoire",
+   "liens": []
+  },
+  {
+   "id": "t-off",
+   "nom": "Le cache Open Food Facts",
+   "couche": "memoire",
+   "court": "partagé, 7 jours",
+   "quoi": "Produits et recherches Open Food Facts gardés 7 jours pour ne pas réinterroger l'API.",
+   "ou": "db/schema/journal.ts (aliment_off, recherche_off)",
+   "quand": "À chaque recherche de marque",
+   "chapitre": "memoire",
+   "liens": []
+  },
+  {
+   "id": "t-bilan",
+   "nom": "Les bilans",
+   "couche": "memoire",
+   "court": "les dimanches appliqués",
+   "quoi": "Chaque bilan validé : dépense mesurée, cibles appliquées, décisions de la semaine.",
+   "ou": "db/schema/bilan.ts",
+   "quand": "Le dimanche",
+   "chapitre": "memoire",
+   "liens": []
+  },
+  {
+   "id": "aujourdhui",
+   "nom": "Aujourd'hui",
+   "couche": "ecran",
+   "court": "l'écran d'accueil",
+   "quoi": "Kcal restantes, jauges des macros, pesée du matin, séance du jour, et le bilan qui attend s'il y en a un.",
+   "ou": "app/(app)/page.tsx",
+   "quand": "À chaque ouverture",
+   "chapitre": "ecrans",
+   "liens": [
+    {
+     "vers": "svc-cibles",
+     "mot": "lit les cibles du jour"
+    },
+    {
+     "vers": "svc-journal",
+     "mot": "lit le résumé du jour"
+    },
+    {
+     "vers": "svc-seance",
+     "mot": "lit la séance du jour"
+    },
+    {
+     "vers": "svc-bilan",
+     "mot": "lit le bilan en attente"
+    }
+   ],
+   "faire": "un coup d'œil, la pesée en un champ"
+  },
+  {
+   "id": "ecran-seance",
+   "nom": "La séance",
+   "couche": "ecran",
+   "court": "l'anneau de repos",
+   "quoi": "L'écran roi, entre deux séries : anneau de repos qui se consume, prochaine série, plan de charge, validation en une touche, même sans réseau.",
+   "ou": "app/(app)/seance/page.tsx (+ programme, historique, [id])",
+   "quand": "À la salle",
+   "chapitre": "ecrans",
+   "liens": [
+    {
+     "vers": "svc-seance",
+     "mot": "lit l'état de la séance"
+    },
+    {
+     "vers": "file-hors-ligne",
+     "mot": "enregistre la série en attente"
+    },
+    {
+     "vers": "m-disques",
+     "mot": "lit le plan de charge"
+    }
+   ],
+   "faire": "valider une série, lancer le repos"
+  },
+  {
+   "id": "ecran-repas",
+   "nom": "Les repas",
+   "couche": "ecran",
+   "court": "d'une main, en 20 secondes",
+   "quoi": "La journée de repas : recherche, favoris, copier hier, quantités ; création d'un aliment perso.",
+   "ou": "app/(app)/repas/page.tsx (+ aliment)",
+   "quand": "À chaque repas",
+   "chapitre": "ecrans",
+   "liens": [
+    {
+     "vers": "actions",
+     "mot": "envoie chaque ligne"
+    },
+    {
+     "vers": "svc-journal",
+     "mot": "lit la journée"
+    }
+   ],
+   "faire": "ajouter une ligne, copier hier"
+  },
+  {
+   "id": "ecran-bilan",
+   "nom": "Le bilan du dimanche",
+   "couche": "ecran",
+   "court": "5 minutes, assis",
+   "quoi": "Courbe de tendance, dépense mesurée, nouvelles cibles avec leur calcul déplié, plateaux ; un bouton pour appliquer.",
+   "ou": "app/(app)/bilan/page.tsx",
+   "quand": "Le dimanche",
+   "chapitre": "ecrans",
+   "liens": [
+    {
+     "vers": "svc-bilan",
+     "mot": "lit le bilan"
+    },
+    {
+     "vers": "actions",
+     "mot": "envoie la validation"
+    }
+   ],
+   "faire": "lire, comprendre, valider"
+  },
+  {
+   "id": "ecran-profil",
+   "nom": "Profil et réglages",
+   "couche": "ecran",
+   "court": "profil, passkeys, vie privée",
+   "quoi": "Le profil et ses cibles ; l'adresse, les passkeys, les rappels ; consentements, export et effacement.",
+   "ou": "app/(app)/profil/page.tsx, app/(app)/settings/page.tsx, settings/privacy/page.tsx",
+   "quand": "Rarement",
+   "chapitre": "ecrans",
+   "liens": [
+    {
+     "vers": "actions",
+     "mot": "envoie profil, passkeys, effacement"
+    },
+    {
+     "vers": "route:/api/export/[format]",
+     "mot": "lit l'export"
+    }
+   ]
+  },
+  {
+   "id": "onboarding",
+   "nom": "L'onboarding",
+   "couche": "ecran",
+   "court": "consentements puis profil",
+   "quoi": "Premier passage : consentements par finalité, puis le profil qui donne les premières cibles en direct.",
+   "ou": "app/onboarding/ (consent, profil)",
+   "quand": "Une fois",
+   "chapitre": "ecrans",
+   "liens": [
+    {
+     "vers": "actions",
+     "mot": "envoie consentements et profil"
+    }
+   ]
+  },
+  {
+   "id": "connexion",
+   "nom": "La connexion",
+   "couche": "ecran",
+   "court": "mot de passe ou Face ID",
+   "quoi": "Connexion par mot de passe ou passkey, et l'écran du lien de première connexion.",
+   "ou": "app/(auth)/login/page.tsx, app/(auth)/premiere-connexion/[token]/page.tsx",
+   "quand": "Quand la session expire",
+   "chapitre": "ecrans",
+   "liens": [
+    {
+     "vers": "auth",
+     "mot": "envoie les identifiants"
+    }
+   ]
+  },
+  {
+   "id": "calcul",
+   "nom": "Le calcul déplié",
+   "couche": "ecran",
+   "court": "chaque chiffre montre sa formule",
+   "quoi": "Le composant signature de la DA : le chiffre clé, puis ses lignes de calcul gravées une à une, et la source publiée.",
+   "ou": "components/signature/CalculDeplie.tsx",
+   "quand": "Sur chaque chiffre clé",
+   "chapitre": "ecrans",
+   "liens": [
+    {
+     "vers": "m-nutrition",
+     "mot": "lit les lignes du calcul"
+    }
+   ]
+  },
+  {
+   "id": "vitrine",
+   "nom": "La vitrine",
+   "couche": "ecran",
+   "court": "maquettes, absentes en prod",
+   "quoi": "Cinq maquettes codées avec des données factices, pour régler la DA ; 404 en production.",
+   "ou": "app/vitrine/ (5 pages, donnees.ts)",
+   "quand": "En local et en préversion",
+   "chapitre": "ecrans",
+   "liens": []
+  }
+ ],
+ "flux": [
+  {
+   "id": "f-serie",
+   "titre": "Je valide une série au sous-sol",
+   "court": "De l'anneau de repos à la base, sans réseau.",
+   "etapes": [
+    {
+     "piece": "ecran-seance",
+     "texte": "Tu valides la série d'une touche ; l'anneau de repos démarre."
+    },
+    {
+     "piece": "m-carnet",
+     "texte": "Le carnet calcule la prochaine série sans attendre le serveur."
+    },
+    {
+     "piece": "file-hors-ligne",
+     "texte": "Pas de réseau : la série attend dans la file IndexedDB."
+    },
+    {
+     "piece": "service-worker",
+     "texte": "Le réseau revient : Background Sync rejoue la file dans l'ordre."
+    },
+    {
+     "piece": "route:/api/seance/serie",
+     "texte": "La route vérifie session et consentement, répond un code que la file comprend."
+    },
+    {
+     "piece": "svc-seance",
+     "texte": "Le service enregistre la série."
+    },
+    {
+     "piece": "t-seances",
+     "texte": "La série rejoint la séance en base."
+    },
+    {
+     "piece": "m-progression",
+     "texte": "À la séance suivante, la double progression décide de la charge."
+    }
+   ]
+  },
+  {
+   "id": "f-repas",
+   "titre": "Je note un repas",
+   "court": "Une recherche, trois sources, des valeurs figées.",
+   "etapes": [
+    {
+     "piece": "ecran-repas",
+     "texte": "Tu cherches « riz » ou tu copies hier."
+    },
+    {
+     "piece": "svc-aliments",
+     "texte": "Le service cherche dans tes aliments, puis CIQUAL."
+    },
+    {
+     "piece": "ciqual",
+     "texte": "La table de l'Anses répond, sans réseau extérieur."
+    },
+    {
+     "piece": "off",
+     "texte": "Pour un produit de marque, Open Food Facts, via le cache de 7 jours."
+    },
+    {
+     "piece": "action:ajouterLigneAction",
+     "texte": "L'action reçoit la ligne."
+    },
+    {
+     "piece": "svc-journal",
+     "texte": "Le journal fige les valeurs de l'aliment au moment de la saisie."
+    },
+    {
+     "piece": "t-journal",
+     "texte": "La ligne est écrite."
+    },
+    {
+     "piece": "aujourdhui",
+     "texte": "Les jauges et les kcal restantes bougent."
+    }
+   ]
+  },
+  {
+   "id": "f-dimanche",
+   "titre": "Le bilan du dimanche",
+   "court": "Mesurer, expliquer, appliquer.",
+   "etapes": [
+    {
+     "piece": "aujourdhui",
+     "texte": "Un bilan attend : Aujourd'hui te le signale."
+    },
+    {
+     "piece": "svc-bilan",
+     "texte": "Le service rassemble apports, pesées et séances."
+    },
+    {
+     "piece": "m-tendance",
+     "texte": "La tendance lisse les pesées."
+    },
+    {
+     "piece": "m-depense",
+     "texte": "La régression donne ta dépense mesurée."
+    },
+    {
+     "piece": "m-plateau",
+     "texte": "Les exercices qui stagnent sont repérés."
+    },
+    {
+     "piece": "m-bilan",
+     "texte": "Nouvelles cibles, écart plafonné à ±200 kcal."
+    },
+    {
+     "piece": "ecran-bilan",
+     "texte": "Tu lis chaque chiffre avec son calcul déplié."
+    },
+    {
+     "piece": "action:validerBilanAction",
+     "texte": "Tu valides."
+    },
+    {
+     "piece": "t-bilan",
+     "texte": "Le bilan appliqué est écrit ; les cibles de la semaine en découlent."
+    }
+   ]
+  },
+  {
+   "id": "f-premier",
+   "titre": "Premier démarrage",
+   "court": "Du lien unique aux premières cibles.",
+   "etapes": [
+    {
+     "piece": "owner-setup",
+     "texte": "Le déploiement crée le compte et un lien à usage unique."
+    },
+    {
+     "piece": "connexion",
+     "texte": "Tu choisis ton mot de passe sur la page de première connexion."
+    },
+    {
+     "piece": "svc-compte",
+     "texte": "Le jeton est consommé, la session ouverte."
+    },
+    {
+     "piece": "garde-app",
+     "texte": "Pas de consentement : direction l'onboarding."
+    },
+    {
+     "piece": "onboarding",
+     "texte": "Consentements par finalité, puis le profil."
+    },
+    {
+     "piece": "m-nutrition",
+     "texte": "Les cibles se calculent en direct pendant la saisie."
+    },
+    {
+     "piece": "aujourdhui",
+     "texte": "L'accueil s'ouvre avec tes premières cibles."
+    }
+   ]
+  },
+  {
+   "id": "f-deploy",
+   "titre": "Un push sur main",
+   "court": "Migrer avant de construire.",
+   "etapes": [
+    {
+     "piece": "migrations",
+     "texte": "vercel-build refuse une migration destructive, applique les autres."
+    },
+    {
+     "piece": "base",
+     "texte": "Le schéma de Neon est à jour avant le nouveau code."
+    },
+    {
+     "piece": "owner-setup",
+     "texte": "Le compte propriétaire est créé s'il manque."
+    },
+    {
+     "piece": "boot",
+     "texte": "Le serveur refuse de démarrer sans base ni secret."
+    },
+    {
+     "piece": "proxy",
+     "texte": "Le portier reprend la garde des pages."
+    }
+   ]
+  },
+  {
+   "id": "f-rgpd",
+   "titre": "J'exporte ou j'efface tout",
+   "court": "Tes données, dans un fichier ou nulle part.",
+   "etapes": [
+    {
+     "piece": "ecran-profil",
+     "texte": "Dans Vie privée, tu demandes l'export ou l'effacement."
+    },
+    {
+     "piece": "route:/api/export/[format]",
+     "texte": "L'export JSON ou CSV, session obligatoire."
+    },
+    {
+     "piece": "svc-rgpd",
+     "texte": "Le service lit chaque dépôt ou efface table par table, en transaction."
+    },
+    {
+     "piece": "action:wipeDataAction",
+     "texte": "L'effacement garde compte, passkeys et consentements."
+    },
+    {
+     "piece": "file-hors-ligne",
+     "texte": "La file hors ligne de l'appareil est purgée aussi."
+    }
+   ]
+  }
+ ],
+ "chapitres": [
+  {
+   "id": "page",
+   "titre": "L'app en une page",
+   "sous": "Un instrument de mesure, pas un coach.",
+   "blocs": [
+    {
+     "t": "p",
+     "x": "HaltèrEgo tient ton carnet de salle et ton journal alimentaire, fait les calculs et **les montre**. Moteur 100 % déterministe : chaque chiffre sort d'une formule publiée, citée dans le code et dépliée à l'écran, aucune IA. PWA pour un seul compte, sur Vercel avec une base Neon en UE. Poids, repas, séances : **données de santé (RGPD art. 9)**."
+    },
+    {
+     "t": "chiffres",
+     "items": [
+      [
+       "18",
+       "écrans (+ 5 maquettes)"
+      ],
+      [
+       "6",
+       "routes API"
+      ],
+      [
+       "26",
+       "actions serveur"
+      ],
+      [
+       "16",
+       "services"
+      ],
+      [
+       "11",
+       "dépôts"
+      ],
+      [
+       "16",
+       "tables"
+      ],
+      [
+       "5",
+       "migrations"
+      ],
+      [
+       "125",
+       "tests"
+      ]
+     ]
+    },
+    {
+     "t": "cartes",
+     "items": [
+      [
+       "Ce que tu touches",
+       "[[ecran-seance]], [[ecran-repas]], [[aujourdhui]] et [[ecran-bilan]].",
+       "ÉCRANS"
+      ],
+      [
+       "Ce qui calcule",
+       "Les moteurs purs : [[m-nutrition]], [[m-depense]], [[m-progression]], [[m-carnet]].",
+       "MOTEURS"
+      ],
+      [
+       "Ce qui retient",
+       "[[t-seances]], [[t-journal]], [[t-bilan]], [[t-profil]].",
+       "MÉMOIRE"
+      ],
+      [
+       "Ce qui tient sans réseau",
+       "[[file-hors-ligne]] et [[service-worker]] : la salle au sous-sol.",
+       "HORS LIGNE"
+      ]
+     ]
+    },
+    {
+     "t": "legende"
+    }
+   ]
+  },
+  {
+   "id": "ecrans",
+   "titre": "Ce que tu touches",
+   "sous": "Quatre moments, quatre écrans.",
+   "blocs": [
+    {
+     "t": "table",
+     "cols": [
+      "Moment",
+      "Écran",
+      "Geste"
+     ],
+     "rows": [
+      [
+       "Entre deux séries",
+       "[[ecran-seance]]",
+       "une touche, l'anneau de repos"
+      ],
+      [
+       "Au repas",
+       "[[ecran-repas]]",
+       "favoris, copier hier"
+      ],
+      [
+       "Au réveil",
+       "[[aujourdhui]]",
+       "un champ de pesée"
+      ],
+      [
+       "Le dimanche",
+       "[[ecran-bilan]]",
+       "lire et valider"
+      ]
+     ]
+    },
+    {
+     "t": "p",
+     "x": "Chaque chiffre clé passe par [[calcul]] : formule, valeurs substituées, source. Le reste : [[ecran-profil]], [[onboarding]], [[connexion]]. Les maquettes de [[vitrine]] n'existent pas en production."
+    }
+   ]
+  },
+  {
+   "id": "portes",
+   "titre": "Les portes",
+   "sous": "Route ou action courte, puis service.",
+   "blocs": [
+    {
+     "t": "p",
+     "x": "[[proxy]] refuse toute page privée sans session ; [[garde-app]] exige consentements et profil ; [[auth]] ouvre la session. Ensuite, tout geste passe par une [[actions|action serveur]] ou une [[routes-api|route]] de quelques lignes qui délègue au service. Le lint interdit à `app/**` d'importer la base."
+    },
+    {
+     "t": "h3",
+     "x": "Les routes"
+    },
+    {
+     "t": "sous",
+     "type": "route",
+     "forme": "table"
+    },
+    {
+     "t": "h3",
+     "x": "Les actions"
+    },
+    {
+     "t": "sous",
+     "type": "action",
+     "forme": "table"
+    }
+   ]
+  },
+  {
+   "id": "coeur",
+   "titre": "Le cœur",
+   "sous": "Les services : la logique métier, sans écran ni SQL.",
+   "blocs": [
+    {
+     "t": "p",
+     "x": "Seize services, regroupés ici en huit pièces. Chacun appelle ses dépôts (`*.repo.ts`) et les moteurs purs ; aucun n'est appelé directement par un composant client."
+    },
+    {
+     "t": "cartes",
+     "items": [
+      [
+       "[[svc-seance]]",
+       "État de séance, programme, historique, séries.",
+       "SALLE"
+      ],
+      [
+       "[[svc-journal]] et [[svc-aliments]]",
+       "Repas, favoris, pesée ; recherche à trois sources.",
+       "REPAS"
+      ],
+      [
+       "[[svc-cibles]] et [[svc-bilan]]",
+       "Cibles du jour, bilan du dimanche.",
+       "CALCUL"
+      ],
+      [
+       "[[svc-compte]], [[svc-rgpd]], [[svc-push]]",
+       "Compte, passkeys, consentements, export, effacement, rappels.",
+       "COMPTE"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "moteurs",
+   "titre": "Les moteurs",
+   "sous": "Des fonctions pures, testées par vecteurs, sources citées.",
+   "blocs": [
+    {
+     "t": "p",
+     "x": "`lib/nutrition` et `lib/training` ne touchent jamais la base : on leur donne des chiffres, ils rendent des chiffres. C'est là que vit la promesse « chaque chiffre a sa formule »."
+    },
+    {
+     "t": "table",
+     "cols": [
+      "Moteur",
+      "Méthode",
+      "Source"
+     ],
+     "rows": [
+      [
+       "[[m-nutrition]]",
+       "Mifflin–St Jeor, facteur d'activité, protéines/kg",
+       "Mifflin 1990, FAO/WHO 2001, Morton 2018"
+      ],
+      [
+       "[[m-tendance]]",
+       "moyenne exponentielle α 0,1",
+       "Walker, The Hacker's Diet"
+      ],
+      [
+       "[[m-depense]]",
+       "régression poids/apports, 7 700 kcal/kg",
+       "principe MacroFactor"
+      ],
+      [
+       "[[m-bilan]]",
+       "écart plafonné ±200 kcal",
+       "règle maison"
+      ],
+      [
+       "[[m-progression]]",
+       "double progression, e1RM Epley ≤ 12 reps",
+       "Plotkin 2022, Epley 1985"
+      ],
+      [
+       "[[m-programmes]]",
+       "10–20 séries/muscle/semaine",
+       "Schoenfeld 2017, Pelland 2024"
+      ],
+      [
+       "[[m-plateau]]",
+       "stagnation → semaine allégée",
+       "règle maison, assumée"
+      ]
+     ]
+    },
+    {
+     "t": "garde",
+     "x": "Dépense mesurée par régression, pas par la pente de la moyenne : son retard sous-estime de 23 % à 14 jours."
+    }
+   ]
+  },
+  {
+   "id": "hors-ligne",
+   "titre": "Au sous-sol, sans réseau",
+   "sous": "La salle ne capte pas : l'app non plus n'en a pas besoin.",
+   "blocs": [
+    {
+     "t": "p",
+     "x": "[[ecran-seance]] écrit chaque série dans [[file-hors-ligne]] ; [[service-worker]] la rejoue vers les trois routes de séance dès que le réseau revient. Le service worker ne met en cache que des fichiers statiques."
+    },
+    {
+     "t": "flux",
+     "id": "f-serie"
+    }
+   ]
+  },
+  {
+   "id": "aliments",
+   "titre": "D'où viennent les aliments",
+   "sous": "CIQUAL d'abord, Open Food Facts ensuite.",
+   "blocs": [
+    {
+     "t": "p",
+     "x": "[[ciqual]] est embarquée (3 322 aliments génériques). Pour un produit de marque, [[off]] est interrogé côté serveur et mis en cache 7 jours dans [[t-off]]. Les valeurs sont **figées** dans la ligne de repas : changer la base ne réécrit pas ton passé."
+    }
+   ]
+  },
+  {
+   "id": "memoire",
+   "titre": "La mémoire",
+   "sous": "16 tables, 5 migrations additives.",
+   "blocs": [
+    {
+     "t": "p",
+     "x": "[[base]] : Postgres sur Neon (UE), Drizzle, onze dépôts. [[migrations]] n'ajoute jamais que des créations, appliquées par le build de production."
+    },
+    {
+     "t": "sous",
+     "type": "table",
+     "forme": "table"
+    },
+    {
+     "t": "sous",
+     "type": "migration",
+     "forme": "table"
+    }
+   ]
+  },
+  {
+   "id": "compte",
+   "titre": "Un seul compte",
+   "sous": "Pas d'inscription, une passkey.",
+   "blocs": [
+    {
+     "t": "p",
+     "x": "[[owner-setup]] crée le compte propriétaire et un lien de première connexion. Ensuite, [[auth]] : mot de passe avec verrouillage après échecs, ou passkey (Face ID) par défi signé. [[svc-compte]] gère adresse et passkeys."
+    }
+   ]
+  },
+  {
+   "id": "rgpd",
+   "titre": "Le RGPD",
+   "sous": "Consentir, exporter, effacer.",
+   "blocs": [
+    {
+     "t": "p",
+     "x": "[[svc-rgpd]] tient les consentements par finalité, l'export et l'effacement. [[svc-push]] gère les rappels (dormants)."
+    },
+    {
+     "t": "garde",
+     "x": "Toute nouvelle table de données va à l'export ET à l'effacement, sinon le RGPD ment."
+    },
+    {
+     "t": "flux",
+     "id": "f-rgpd"
+    }
+   ]
+  },
+  {
+   "id": "parcours",
+   "titre": "Les parcours",
+   "sous": "De bout en bout.",
+   "blocs": [
+    {
+     "t": "flux",
+     "id": "f-repas"
+    },
+    {
+     "t": "flux",
+     "id": "f-dimanche"
+    },
+    {
+     "t": "flux",
+     "id": "f-premier"
+    },
+    {
+     "t": "flux",
+     "id": "f-deploy"
+    }
+   ]
+  },
+  {
+   "id": "garde-fous",
+   "titre": "Les garde-fous",
+   "sous": "Ce qui empêche de casser.",
+   "blocs": [
+    {
+     "t": "liste",
+     "items": [
+      "`pnpm verify` : build, lint à zéro avertissement, typecheck, tests, scan des secrets.",
+      "Lint : `app/**` n'importe ni `@/db`, ni `drizzle-orm`, ni `postgres`.",
+      "[[boot]] refuse de démarrer en production sans base ni secret.",
+      "[[migrations]] : refus d'une migration destructive au build de production.",
+      "Aucune donnée de santé dans le cache du service worker.",
+      "Secrets dans le tableau de bord de l'hébergeur, jamais en ligne de commande."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "cloche",
+   "titre": "Ce qui cloche encore",
+   "sous": "Ce que l'inventaire du 22/10 a relevé.",
+   "prive": true,
+   "blocs": [
+    {
+     "t": "incoherences"
+    }
+   ]
+  },
+  {
+   "id": "entretien",
+   "titre": "Entretien",
+   "sous": "Les commandes.",
+   "blocs": [
+    {
+     "t": "table",
+     "cols": [
+      "Commande",
+      "Effet"
+     ],
+     "rows": [
+      [
+       "`pnpm dev`",
+       "l'app en local (Postgres partagé)"
+      ],
+      [
+       "`pnpm verify`",
+       "la porte avant tout déploiement"
+      ],
+      [
+       "`pnpm db:generate`",
+       "une nouvelle migration (additive)"
+      ],
+      [
+       "`pnpm account:invite`",
+       "un compte sur la base locale"
+      ],
+      [
+       "push sur `main`",
+       "déploiement : migrations puis build"
+      ],
+      [
+       "`python3 ~/.claude/bin/atlas/build.py .`",
+       "reconstruit cette carte et ce manuel"
+      ]
+     ]
+    },
+    {
+     "t": "note",
+     "x": "Le modèle de l'atlas vit dans `docs/atlas/` ; le code reste la source de vérité."
+    }
+   ]
+  }
+ ]
+}

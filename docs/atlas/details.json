@@ -1,0 +1,762 @@
+{
+ "bands": [
+  {
+   "n": "Ce qui entre",
+   "x": "CIQUAL, Open Food Facts, la file hors ligne, le compte"
+  },
+  {
+   "n": "Les portes",
+   "x": "portier, connexion, actions, routes"
+  },
+  {
+   "n": "Le cœur",
+   "x": "les services"
+  },
+  {
+   "n": "Les moteurs",
+   "x": "les calculs purs et sourcés"
+  },
+  {
+   "n": "La mémoire",
+   "x": "Postgres sur Neon, migrations"
+  },
+  {
+   "n": "Ce que tu vois",
+   "x": "les écrans"
+  }
+ ],
+ "families": [
+  {
+   "id": "entree",
+   "n": "Ce qui entre",
+   "c": "#b4b4b9",
+   "types": [
+    "source",
+    "appareil"
+   ],
+   "band": 0,
+   "y": 0,
+   "size": 6,
+   "x": "Les aliments venus de CIQUAL et d'Open Food Facts, la file hors ligne du téléphone, la création du compte."
+  },
+  {
+   "id": "portes",
+   "n": "Les portes",
+   "c": "#e4e4e6",
+   "types": [
+    "garde",
+    "porte",
+    "route",
+    "action"
+   ],
+   "band": 1,
+   "y": 0,
+   "size": 5,
+   "x": "Le portier, la connexion, la garde des écrans, 26 actions et 6 routes."
+  },
+  {
+   "id": "coeur",
+   "n": "Le cœur",
+   "c": "#d0d0d4",
+   "types": [
+    "service"
+   ],
+   "band": 2,
+   "y": 0,
+   "size": 6,
+   "x": "Les services : la logique, entre les portes et les dépôts."
+  },
+  {
+   "id": "moteurs",
+   "n": "Les moteurs",
+   "c": "#c6f24e",
+   "types": [
+    "moteur"
+   ],
+   "band": 3,
+   "y": 0,
+   "size": 6,
+   "x": "Les calculs purs, testés, sources citées : la promesse de l'app."
+  },
+  {
+   "id": "memoire",
+   "n": "La mémoire",
+   "c": "#8e8e94",
+   "types": [
+    "base",
+    "donnees",
+    "table",
+    "migration"
+   ],
+   "band": 4,
+   "y": 0,
+   "size": 5,
+   "x": "16 tables Postgres en UE, 5 migrations additives."
+  },
+  {
+   "id": "ecrans",
+   "n": "Ce que tu vois",
+   "c": "#f5f5f5",
+   "types": [
+    "ecran"
+   ],
+   "band": 5,
+   "y": 0,
+   "size": 6,
+   "x": "Les écrans, un chiffre principal chacun."
+  }
+ ],
+ "typeLabels": {
+  "source": "source",
+  "appareil": "sur ton téléphone",
+  "garde": "garde",
+  "porte": "groupe de portes",
+  "route": "route API",
+  "action": "action serveur",
+  "service": "service",
+  "moteur": "moteur pur",
+  "base": "stockage",
+  "donnees": "groupe de tables",
+  "table": "table",
+  "migration": "migration",
+  "ecran": "écran"
+ },
+ "essentialTypes": [
+  "source",
+  "appareil",
+  "garde",
+  "porte",
+  "service",
+  "moteur",
+  "base",
+  "donnees",
+  "ecran"
+ ],
+ "kinds": {
+  "lit": "lit cette pièce",
+  "écrit": "écrit dans cette pièce",
+  "alimente": "fait circuler vers",
+  "contient": "en fait partie",
+  "lance": "exécute"
+ },
+ "types": {
+  "ciqual": "source",
+  "off": "source",
+  "owner-setup": "source",
+  "file-hors-ligne": "appareil",
+  "service-worker": "appareil",
+  "proxy": "garde",
+  "boot": "garde",
+  "auth": "garde",
+  "garde-app": "garde",
+  "actions": "porte",
+  "routes-api": "porte",
+  "svc-seance": "service",
+  "svc-journal": "service",
+  "svc-aliments": "service",
+  "svc-cibles": "service",
+  "svc-bilan": "service",
+  "svc-compte": "service",
+  "svc-rgpd": "service",
+  "svc-push": "service",
+  "m-nutrition": "moteur",
+  "m-tendance": "moteur",
+  "m-depense": "moteur",
+  "m-bilan": "moteur",
+  "m-programmes": "moteur",
+  "m-progression": "moteur",
+  "m-plateau": "moteur",
+  "m-carnet": "moteur",
+  "m-disques": "moteur",
+  "base": "base",
+  "migrations": "base",
+  "t-compte": "donnees",
+  "t-profil": "donnees",
+  "t-seances": "donnees",
+  "t-journal": "donnees",
+  "t-off": "donnees",
+  "t-bilan": "donnees",
+  "aujourdhui": "ecran",
+  "ecran-seance": "ecran",
+  "ecran-repas": "ecran",
+  "ecran-bilan": "ecran",
+  "ecran-profil": "ecran",
+  "onboarding": "ecran",
+  "connexion": "ecran",
+  "calcul": "ecran",
+  "vitrine": "ecran"
+ },
+ "sous": [
+  {
+   "parent": "routes-api",
+   "type": "route",
+   "chap": "portes",
+   "colonne": "méthode",
+   "items": [
+    [
+     "/api/seance/serie",
+     "Enregistre une série (directe ou rejouée hors ligne).",
+     "POST"
+    ],
+    [
+     "/api/seance/serie/supprimer",
+     "Retire une série.",
+     "POST"
+    ],
+    [
+     "/api/seance/terminer",
+     "Clôt la séance.",
+     "POST"
+    ],
+    [
+     "/api/export/[format]",
+     "Export RGPD en JSON ou CSV, session obligatoire.",
+     "GET"
+    ],
+    [
+     "/api/auth/[...nextauth]",
+     "Les points d'entrée de next-auth.",
+     "GET POST"
+    ],
+    [
+     "/api/health",
+     "Répond que le service tourne.",
+     "GET"
+    ]
+   ]
+  },
+  {
+   "parent": "actions",
+   "type": "action",
+   "chap": "portes",
+   "colonne": "fichier",
+   "items": [
+    [
+     "rechercherAction",
+     "Cherche un aliment (perso, CIQUAL).",
+     "repas"
+    ],
+    [
+     "rechercherOffAction",
+     "Cherche un produit de marque.",
+     "repas"
+    ],
+    [
+     "creerAlimentAction",
+     "Crée un aliment perso.",
+     "repas"
+    ],
+    [
+     "ajouterLigneAction",
+     "Ajoute une ligne de repas.",
+     "repas"
+    ],
+    [
+     "modifierQuantiteAction",
+     "Change une quantité.",
+     "repas"
+    ],
+    [
+     "supprimerLigneAction",
+     "Retire une ligne.",
+     "repas"
+    ],
+    [
+     "copierHierAction",
+     "Recopie les repas d'hier.",
+     "repas"
+    ],
+    [
+     "basculerFavoriAction",
+     "Ajoute ou retire un favori.",
+     "repas"
+    ],
+    [
+     "enregistrerPeseeAction",
+     "Enregistre la pesée du jour.",
+     "repas"
+    ],
+    [
+     "choisirProgrammeAction",
+     "Choisit le programme suivi.",
+     "seance"
+    ],
+    [
+     "validerBilanAction",
+     "Applique le bilan du dimanche.",
+     "bilan"
+    ],
+    [
+     "changeEmailAction",
+     "Change l'adresse du compte.",
+     "settings"
+    ],
+    [
+     "beginPasskeyRegistrationAction",
+     "Ouvre l'ajout d'une passkey.",
+     "settings"
+    ],
+    [
+     "finishPasskeyRegistrationAction",
+     "Termine l'ajout d'une passkey.",
+     "settings"
+    ],
+    [
+     "deletePasskeyAction",
+     "Retire une passkey.",
+     "settings"
+    ],
+    [
+     "subscribePushAction",
+     "Active les rappels.",
+     "settings"
+    ],
+    [
+     "unsubscribePushAction",
+     "Coupe les rappels.",
+     "settings"
+    ],
+    [
+     "setConsentAction",
+     "Change un consentement.",
+     "privacy"
+    ],
+    [
+     "wipeDataAction",
+     "Efface toutes tes données.",
+     "privacy"
+    ],
+    [
+     "deleteAccountAction",
+     "Supprime le compte.",
+     "privacy"
+    ],
+    [
+     "saveConsentAction",
+     "Consentements de l'onboarding.",
+     "onboarding"
+    ],
+    [
+     "saveProfilAction",
+     "Enregistre le profil.",
+     "onboarding"
+    ],
+    [
+     "beginPasskeyLoginAction",
+     "Prépare une connexion par passkey.",
+     "login"
+    ],
+    [
+     "loginWithPasskeyAction",
+     "Connexion par passkey.",
+     "login"
+    ],
+    [
+     "loginAction",
+     "Connexion par mot de passe.",
+     "login"
+    ],
+    [
+     "firstLoginAction",
+     "Choisit le mot de passe au premier passage.",
+     "premiere-connexion"
+    ]
+   ]
+  },
+  {
+   "parent": "t-compte",
+   "type": "table",
+   "chap": "memoire",
+   "items": [
+    [
+     "user_account",
+     "Le compte et l'empreinte du jeton de première connexion."
+    ],
+    [
+     "passkey",
+     "Les clés d'accès WebAuthn."
+    ],
+    [
+     "consent_record",
+     "Les consentements datés et versionnés."
+    ],
+    [
+     "push_subscription",
+     "Les abonnements aux notifications."
+    ],
+    [
+     "login_throttle",
+     "Les compteurs anti-force brute."
+    ]
+   ]
+  },
+  {
+   "parent": "t-profil",
+   "type": "table",
+   "chap": "memoire",
+   "items": [
+    [
+     "profil",
+     "Le point de départ du moteur nutrition."
+    ]
+   ]
+  },
+  {
+   "parent": "t-seances",
+   "type": "table",
+   "chap": "memoire",
+   "items": [
+    [
+     "programme_actif",
+     "Le programme suivi."
+    ],
+    [
+     "seance",
+     "Une séance."
+    ],
+    [
+     "serie",
+     "Une série notée."
+    ]
+   ]
+  },
+  {
+   "parent": "t-journal",
+   "type": "table",
+   "chap": "memoire",
+   "items": [
+    [
+     "ligne_repas",
+     "Une ligne de repas, valeurs figées."
+    ],
+    [
+     "aliment_perso",
+     "Tes aliments."
+    ],
+    [
+     "favori",
+     "Tes favoris."
+    ],
+    [
+     "pesee",
+     "Une pesée par jour."
+    ]
+   ]
+  },
+  {
+   "parent": "t-off",
+   "type": "table",
+   "chap": "memoire",
+   "items": [
+    [
+     "aliment_off",
+     "Produits Open Food Facts en cache."
+    ],
+    [
+     "recherche_off",
+     "Recherches Open Food Facts en cache."
+    ]
+   ]
+  },
+  {
+   "parent": "t-bilan",
+   "type": "table",
+   "chap": "memoire",
+   "items": [
+    [
+     "bilan",
+     "Un bilan du dimanche appliqué."
+    ]
+   ]
+  },
+  {
+   "parent": "migrations",
+   "type": "migration",
+   "chap": "memoire",
+   "colonne": "crée",
+   "items": [
+    [
+     "0000_slow_skin",
+     "Le compte et les passkeys.",
+     "5 tables"
+    ],
+    [
+     "0001_spotty_lyja",
+     "Le profil.",
+     "profil"
+    ],
+    [
+     "0002_silky_shinobi_shaw",
+     "Les séances.",
+     "3 tables"
+    ],
+    [
+     "0003_stale_morgan_stark",
+     "Le journal alimentaire.",
+     "6 tables"
+    ],
+    [
+     "0004_wild_darkstar",
+     "Les bilans.",
+     "bilan"
+    ]
+   ]
+  }
+ ],
+ "liens": [
+  [
+   "route:/api/seance/serie",
+   "svc-seance",
+   "écrit",
+   "enregistre la série"
+  ],
+  [
+   "route:/api/seance/serie/supprimer",
+   "svc-seance",
+   "écrit",
+   "retire la série"
+  ],
+  [
+   "route:/api/seance/terminer",
+   "svc-seance",
+   "écrit",
+   "clôt la séance"
+  ],
+  [
+   "route:/api/export/[format]",
+   "svc-rgpd",
+   "lit",
+   "construit l'export"
+  ],
+  [
+   "route:/api/auth/[...nextauth]",
+   "auth",
+   "alimente",
+   "passe la main à next-auth"
+  ],
+  [
+   "action:ajouterLigneAction",
+   "svc-journal",
+   "écrit",
+   "enregistre la ligne"
+  ],
+  [
+   "action:enregistrerPeseeAction",
+   "svc-journal",
+   "écrit",
+   "enregistre la pesée"
+  ],
+  [
+   "action:validerBilanAction",
+   "svc-bilan",
+   "écrit",
+   "applique le bilan"
+  ],
+  [
+   "action:wipeDataAction",
+   "svc-rgpd",
+   "écrit",
+   "efface"
+  ],
+  [
+   "action:deleteAccountAction",
+   "svc-rgpd",
+   "écrit",
+   "supprime le compte"
+  ],
+  [
+   "action:saveProfilAction",
+   "svc-cibles",
+   "écrit",
+   "enregistre le profil"
+  ],
+  [
+   "action:saveConsentAction",
+   "svc-rgpd",
+   "écrit",
+   "enregistre les consentements"
+  ],
+  [
+   "action:firstLoginAction",
+   "svc-compte",
+   "écrit",
+   "termine la première connexion"
+  ],
+  [
+   "action:choisirProgrammeAction",
+   "svc-seance",
+   "écrit",
+   "enregistre le programme"
+  ],
+  [
+   "action:subscribePushAction",
+   "svc-push",
+   "écrit",
+   "enregistre l'abonnement"
+  ],
+  [
+   "action:rechercherOffAction",
+   "svc-aliments",
+   "lit",
+   "cherche une marque"
+  ],
+  [
+   "base",
+   "t-compte",
+   "contient",
+   "account.ts, passkey.ts"
+  ],
+  [
+   "base",
+   "t-profil",
+   "contient",
+   "profil.ts"
+  ],
+  [
+   "base",
+   "t-seances",
+   "contient",
+   "seance.ts"
+  ],
+  [
+   "base",
+   "t-journal",
+   "contient",
+   "journal.ts"
+  ],
+  [
+   "base",
+   "t-off",
+   "contient",
+   "journal.ts"
+  ],
+  [
+   "base",
+   "t-bilan",
+   "contient",
+   "bilan.ts"
+  ],
+  [
+   "m-bilan",
+   "m-depense",
+   "lit",
+   "la dépense mesurée"
+  ],
+  [
+   "m-depense",
+   "m-tendance",
+   "lit",
+   "la tendance"
+  ],
+  [
+   "ecran-bilan",
+   "calcul",
+   "alimente",
+   "déplie chaque cible"
+  ],
+  [
+   "aujourdhui",
+   "calcul",
+   "alimente",
+   "déplie les kcal restantes"
+  ],
+  [
+   "proxy",
+   "vitrine",
+   "alimente",
+   "laisse passer sans session"
+  ],
+  [
+   "migrations",
+   "boot",
+   "alimente",
+   "précède le démarrage du nouveau code"
+  ]
+ ],
+ "incoherences": [
+  {
+   "titre": "L'export RGPD oublie des tables",
+   "grave": true,
+   "pieces": [
+    "svc-rgpd",
+    "t-compte"
+   ],
+   "texte": "La règle du projet dit que toute table de données va à l'export ET à l'effacement. L'effacement couvre 11 tables (erasure.repo.ts:20-35), mais l'export (export.service.ts:58-67) ne lit ni les passkeys, ni les abonnements push, ni les recherches Open Food Facts que l'effacement juge personnelles (erasure.repo.ts:32), et ne sort des consentements que finalité, version et date (export.service.ts:72). Le CSV (export.service.ts:93-114) omet en plus favoris, aliments perso, programme et compte. login_throttle n'est ni exporté ni effacé. Les tests ne vérifient que les tables couvertes."
+  },
+  {
+   "titre": "Les rappels parlent encore de coucher",
+   "grave": true,
+   "pieces": [
+    "ecran-profil",
+    "svc-push"
+   ],
+   "texte": "Reste de sleep-tracker : components/settings/NotificationsToggle.tsx:62, 71 et 77 annoncent des « rappels de coucher » à l'heure de coucher visée, alors que le consentement (components/onboarding/ConsentForm.tsx:25) porte sur le rappel de pesée du matin. Le texte affiché ne correspond pas à ce à quoi tu consens. Même reste dans db/schema/account.ts:68."
+  },
+  {
+   "titre": "La migration depuis le poste existe toujours",
+   "grave": true,
+   "pieces": [
+    "migrations"
+   ],
+   "texte": "ADR-0003 (lignes 12 et 19) et la carte projet (.claude/CLAUDE.md:48) disent : migrations appliquées par le build, jamais depuis le poste, sans pg_dump. Pourtant package.json:27 expose db:migrate:prod → scripts/db-migrate-prod.sh, qui migre la prod depuis le poste après un pg_dump, sans le contrôle additif."
+  },
+  {
+   "titre": "Le contrôle additif ne tourne qu'en production",
+   "grave": false,
+   "pieces": [
+    "migrations"
+   ],
+   "texte": "La carte dit qu'une migration destructive fait échouer « les tests ET le build ». Le build ne la refuse que si VERCEL_ENV vaut production (scripts/migrate-deploy.mjs:36) : le pnpm build de verify ne contrôle rien (les tests, eux, le font). Et le filtre (scripts/migrations-additives.mjs:6-13) ne voit ni SET NOT NULL ni DROP DEFAULT."
+  },
+  {
+   "titre": "Le rappel de pesée ne part jamais",
+   "grave": false,
+   "pieces": [
+    "svc-push"
+   ],
+   "texte": "sendPush (lib/server/push/sender.ts) n'a aucun appelant, aucun cron n'existe. docs/DEPLOYMENT.md:39 promet l'envoi « avec la phase 4 », livrée sans lui. L'icône de notification pointe vers /icon-192.png (public/sw.js:63-64) au lieu de /icons/icon-192.png (app/manifest.ts:21)."
+  },
+  {
+   "titre": "Données de santé sur l'appareil",
+   "grave": false,
+   "pieces": [
+    "file-hors-ligne",
+    "service-worker"
+   ],
+   "texte": "Règle : « aucune donnée de santé en cache client » (.claude/CLAUDE.md:52). Le service worker la respecte, mais la file hors ligne garde les séries (charge × reps) dans IndexedDB (lib/offline/queue.ts:1-3), purgées à l'effacement. La règle devrait dire « pas dans le cache HTTP ; file IndexedDB tolérée tant qu'elle attend ». queue.ts:2 parle aussi de pesées en file, alors que seules les 3 routes de séance y passent (lib/offline/constants.ts:10)."
+  },
+  {
+   "titre": "Une deuxième couleur d'accent",
+   "grave": false,
+   "pieces": [
+    "aujourdhui"
+   ],
+   "texte": "La DA interdit plus d'une couleur d'accent ; app/global-error.tsx:12-30 garde l'ancienne palette marine et violette de sleep-tracker (#8b8bff ligne 29). components/ui/card.tsx:15 garde le rounded-xl du kit shadcn interdit."
+  },
+  {
+   "titre": "Code et dépendances morts",
+   "grave": false,
+   "pieces": [
+    "vitrine"
+   ],
+   "texte": "Jamais importés : core/settings.ts (doublon de isPushConfigured), lib/format.ts (formatNightDate…), lib/date-utils.ts, lib/use-reduced-motion.ts, components/pwa/AppBadge.tsx (« quêtes du jour »), 8 composants ui. date-fns et lucide-react ne sont importés nulle part ; next.config.ts:7 optimise recharts, qui n'est pas installé."
+  },
+  {
+   "titre": "La vitrine est publique en préversion",
+   "grave": false,
+   "pieces": [
+    "vitrine",
+    "proxy"
+   ],
+   "texte": "Chaque page vitrine fait notFound() en production (app/vitrine/page.tsx:10), mais proxy.ts:13 la rend publique : sur une préversion, elle est lisible sans connexion (données factices seulement). La DA (docs/direction-artistique.md:95) cite app/vitrine/SeanceRepos.tsx comme source d'un composant signature : c'est une maquette."
+  },
+  {
+   "titre": "La carte projet confond fichiers et tables",
+   "grave": false,
+   "pieces": [
+    "base"
+   ],
+   "texte": ".claude/CLAUDE.md:28 liste 6 fichiers de schéma comme s'il s'agissait des tables ; il y en a 16. Sa liste d'env (ligne 35) omet OWNER_SETUP_HASH, lu par scripts/migrate-deploy.mjs:19."
+  }
+ ]
+}
