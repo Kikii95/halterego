@@ -1,11 +1,12 @@
-import { AnneauRepos } from "@/components/signature/AnneauRepos";
+import { AnneauRepos, formatChrono } from "@/components/signature/AnneauRepos";
 import { PlanDeCharge } from "@/components/signature/PlanDeCharge";
 import { Button } from "@/components/ui/button";
 import { ENTRAINEMENT } from "@/core/constants";
 import { nombre } from "@/lib/nutrition";
 import { disquesParCote, type ExercicePlan } from "@/lib/training";
 
-// Le repos entre deux séries (HANDOFF « Séance — repos ») : l'anneau qui se consume et quoi charger ensuite.
+// Le repos entre deux séries (HANDOFF « Séance — repos ») : l'anneau qui se consume et quoi charger ensuite. La légende
+// donne le total (repos prévu de l'exercice qu'on vient de finir, plus les « +30 s ») : l'arc se lit contre lui.
 
 interface VueReposProps {
   restant: number;
@@ -22,7 +23,7 @@ export function VueRepos({ restant, total, suivant, change, onAllonger, onPasser
   return (
     <>
       <section className="seance__repos" aria-label="Repos">
-        <AnneauRepos restant={restant} total={total} legende={suivant ? `Repos · série ${suivant.numero}` : "Repos"} className="seance__anneau" />
+        <AnneauRepos restant={restant} total={total} legende={`sur ${formatChrono(total)}${change ? " · exo précédent" : suivant ? ` · série ${suivant.numero}` : ""}`} className="seance__anneau" />
       </section>
       {suivant ? (
         <section className="surface seance__suite" data-lueur aria-label="Prochaine série">

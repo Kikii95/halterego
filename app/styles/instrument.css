@@ -135,16 +135,15 @@
 @media (max-width: 63.99em) {
   .aujourdhui { gap: 1rem; }
   .aujourdhui__colonne { display: contents; }
-  .aujourdhui__bilan { order: 1; }
-  .aujourdhui__macros { display: none; }
+  .aujourdhui > .entete-ecran { order: -2; }
+  .aujourdhui__bilan { order: -1; }
+  .aujourdhui__bilan .bilan-attente { padding: 0.625rem 1rem; gap: 0.75rem; }
+  .aujourdhui__bilan .bilan-attente__detail, .aujourdhui__bilan .bilan-attente > .picto { display: none; }
+  .aujourdhui__bilan .bilan-attente { grid-template-columns: minmax(0, 1fr) auto; }
 }
 @media (min-width: 64em) {
-  .aujourdhui { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); column-gap: clamp(2rem, 4vw, 5rem); align-items: stretch; }
+  .aujourdhui { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); column-gap: clamp(2rem, 4vw, 5rem); align-items: start; }
   .aujourdhui > :first-child { grid-column: 1 / -1; }
-  .aujourdhui__colonne--jour { align-content: stretch; }
-  .aujourdhui__colonne--jour > .calcul { align-content: center; }
-  .aujourdhui__colonne--cote { display: flex; flex-direction: column; }
-  .aujourdhui__macros { flex: 1; align-content: center; }
 }
 
 /* ---------- Trace : une barre d'un trait, proportionnelle (tonnage, kcal d'un repas) ---------- */

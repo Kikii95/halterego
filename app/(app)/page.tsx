@@ -3,7 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { BilanEnAttente } from "@/components/bilan/BilanEnAttente";
 import { PeseeDuMatin } from "@/components/journal/PeseeDuMatin";
-import { MacrosDuJour, ResteDuJour } from "@/components/journal/ResteDuJour";
+import { ResteDuJour } from "@/components/journal/ResteDuJour";
 import { SeanceDuJour } from "@/components/seance/SeanceDuJour";
 import { PageHeader } from "@/components/shared/PageHeader";
 import { LIBELLE_OBJECTIF } from "@/lib/nutrition";
@@ -16,8 +16,7 @@ import { getEtatSeance } from "@/lib/server/services/seance.service";
 export const metadata: Metadata = { title: "Aujourd'hui" };
 
 // Aujourd'hui : ce qu'il reste à manger, les macros et le calcul dans le cadran ; la pesée du matin, la séance du jour.
-// Au pouce, pesée et séance remontent sous le cadran (au-dessus du pli), le rappel du bilan suit ; au bureau, la colonne
-// de droite porte aussi le détail des macros.
+// Une action due (le bilan à valider) passe en premier, sur une ligne au pouce ; puis le cadran, la pesée, la séance.
 export default async function TodayPage() {
   const accountId = await requireAccountId();
   const [jour, timezone, seance, resume, attente] = await Promise.all([
@@ -52,7 +51,6 @@ export default async function TodayPage() {
         ) : null}
         <PeseeDuMatin jour={resume.jour} peseeKg={resume.peseeKg} suggestionKg={jour.profil.poidsKg} />
         <SeanceDuJour etat={seance} />
-        <MacrosDuJour cibles={jour.cibles} mange={resume.total} />
       </div>
     </div>
   );

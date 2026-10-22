@@ -66,12 +66,12 @@
   bottom: calc(var(--hauteur-nav, 4.5rem) + 0.75rem);
   z-index: 5;
   display: flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
   gap: 1rem;
   min-height: 3.5rem;
   box-sizing: border-box;
-  padding: 0.75rem 1rem;
+  padding: 0.5rem 0.5rem 0.5rem 1rem;
   border: 1px solid var(--contour);
   border-radius: var(--rayon-carte);
   background: var(--surface-haute);
@@ -90,6 +90,9 @@
 /* Le contenu se termine au-dessus du bandeau : une marge basse égale à sa hauteur, rien ne reste caché dessous. */
 @media (max-width: 63.99em) { .profil { padding-bottom: 4.5rem; } }
 .profil__resume-chiffre { font-size: 1.5rem; font-weight: 250; font-variant-numeric: tabular-nums; letter-spacing: -0.03em; animation: allume 0.6s var(--courbe-sortie); }
+/* Le bandeau porte l'action finale au pouce : le chiffre renvoie au calcul, le bouton enregistre. */
+.profil__resume-lien { display: grid; gap: 0.125rem; color: inherit; text-decoration: none; min-width: 0; }
+.profil__resume-action { flex: none; padding-inline: 1.25rem; }
 @media (min-width: 64em) { .profil__resume { display: none; } }
 
 .calcul__valeur .unite { white-space: nowrap; }

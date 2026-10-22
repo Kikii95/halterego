@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { Reglet } from "@/components/signature/Reglet";
 import { Button } from "@/components/ui/button";
 import { nombre } from "@/lib/nutrition";
 import type { ExercicePlan } from "@/lib/training";
@@ -44,7 +43,7 @@ export function AvantSeance({ titre, programmeNom, dureeMin, exercices, onCommen
           <Link href="/seance/programme" className="calcul__bouton avant__lien">Programme</Link>
         </nav>
         </div>
-        <Reglet part={0} />
+        <hr className="filet entete-ecran__filet" />
       </header>
       <ol className="surface avant__liste" data-lueur>
         {exercices.map((e) => (

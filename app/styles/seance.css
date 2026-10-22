@@ -46,6 +46,8 @@
   .carnet .pas__bouton { height: clamp(3.5rem, 5dvh, 5.5rem); }
   .carnet .editeur__actions > * { min-height: clamp(3.5rem, 5dvh, 5rem); }
 }
+.carnet__tete .entete-ecran__ligne { flex-wrap: nowrap; align-items: flex-start; }
+.carnet__tete .entete-ecran__ligne > :first-child { min-width: 0; }
 .carnet__consigne { font-size: 0.875rem; color: var(--texte-2); }
 .carnet__fleches { display: flex; gap: 0.5rem; }
 .carnet__fleche {
@@ -78,16 +80,10 @@
 .editeur__reglages { display: grid; gap: 1rem; }
 .editeur__actions { display: flex; gap: 0.5rem; }
 .editeur__actions > * { min-height: 3.5rem; }
-.editeur__valider {
-  flex: 1;
-  font-size: 1.0625rem;
-  border: 1px solid var(--signal-bord);
-  background: linear-gradient(180deg, rgb(198 242 78 / 0.1), rgb(198 242 78 / 0.03)), var(--surface-haute);
-  color: var(--signal-texte);
-  box-shadow: inset 0 1px 0 rgb(198 242 78 / 0.35), 0 0 1.75rem -0.5rem rgb(198 242 78 / 0.5);
-  text-shadow: 0 0 0.75rem rgb(198 242 78 / 0.35);
-}
-.editeur__valider:hover { background: linear-gradient(180deg, rgb(198 242 78 / 0.16), rgb(198 242 78 / 0.05)), var(--surface-haute); }
+/* L'action principale de la saisie : le bouton inverse clair des autres écrans ; le lime n'apparaît qu'en lumière, au
+   focus et à l'appui (la série part). */
+.editeur__valider { flex: 1; font-size: 1.0625rem; }
+.editeur__valider:focus-visible, .editeur__valider:active { box-shadow: 0 0 0 1px var(--signal), 0 0 1.5rem -0.25rem rgb(198 242 78 / 0.55); }
 .editeur__valider:active { transform: scale(0.985); }
 .editeur .calcul { padding: 0.875rem 1rem; background: var(--creux); box-shadow: none; }
 .editeur .calcul__valeur { font-size: 1.125rem; font-weight: 400; letter-spacing: -0.01em; }
@@ -168,28 +164,26 @@
 .bilan__records { color: var(--signal-texte); text-shadow: 0 0 1rem rgb(198 242 78 / 0.4); }
 .bilan__lignes { list-style: none; margin: 0; padding: 0; overflow: hidden; }
 .bilan__ligne { display: grid; gap: 0.875rem; padding: 1rem 1.125rem; border-top: 1px solid var(--filet); align-items: end; }
-.bilan__ligne:first-child { border-top: 0; }
+.bilan__ligne:first-child, .bilan__echelle + .bilan__ligne { border-top: 0; }
 .bilan__ligne--record { box-shadow: inset 2px 0 0 var(--signal); background: linear-gradient(90deg, var(--signal-doux), transparent 40%); }
 .bilan__ligne--record .libelle { color: var(--signal-texte); }
 .bilan__tete { display: grid; gap: 0.25rem; align-self: center; }
 .bilan__nom { color: var(--texte); }
-/* Les séries en barres : la hauteur dit le travail de la série (charge × répétitions) face à la plus lourde de
-   l'exercice ; le pied commun (25 %) garde visible une série légère. */
-.bilan__barres { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; align-items: end; gap: 0.5rem 1rem; }
+/* Les séries en chiffres (charge × reps) ; le tonnage de l'exercice en trace large, sur l'échelle annoncée en tête. */
+.bilan__barres { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.375rem 1rem; }
 .bilan__barres li { display: grid; justify-items: start; gap: 0.375rem; }
-.bilan__barre { display: block; width: 0.25rem; height: calc(var(--part, 0) * 2.25rem + 0.75rem); border-radius: 1px; background: var(--texte-2); transform-origin: bottom; animation: monte 0.5s var(--courbe-sortie) both; animation-delay: calc(var(--i, 0) * 30ms + 0.2s); }
-.bilan__ligne--record .bilan__barre { background: var(--signal); box-shadow: var(--lueur); }
-.bilan__barres .chiffre { font-size: 0.875rem; color: var(--texte-2); }
+.bilan__barres .chiffre { font-size: 0.9375rem; color: var(--texte-2); }
+.bilan__echelle { display: none; }
 .bilan__tonnage { display: grid; gap: 0.5rem; }
 .bilan__tonnage .chiffre { color: var(--texte); }
 .bilan__tonnage .unite { font-size: 0.8125rem; }
-@keyframes monte { from { transform: scaleY(0); } }
 @media (min-width: 48em) {
-  .bilan__ligne { grid-template-columns: minmax(12rem, 1fr) minmax(0, 1.6fr) minmax(9rem, 0.8fr); column-gap: clamp(1.5rem, 3vw, 4rem); padding-block: 1.125rem; }
+  .bilan__ligne { grid-template-columns: minmax(12rem, 0.9fr) minmax(14rem, 1fr) minmax(0, 1.4fr); column-gap: clamp(1.5rem, 3vw, 4rem); padding-block: 1rem; align-items: center; }
+  .bilan__echelle { display: grid; grid-template-columns: minmax(12rem, 0.9fr) minmax(14rem, 1fr) minmax(0, 1.4fr); column-gap: clamp(1.5rem, 3vw, 4rem); padding: 0.75rem 1.125rem; border-bottom: 1px solid var(--filet); }
+  .bilan__echelle > :first-child { grid-column: 2; }
   .bilan__tonnage { justify-items: end; text-align: right; }
   .bilan__tonnage .trace { width: 100%; }
 }
-@media (prefers-reduced-motion: reduce) { .bilan__barre { animation: none; } }
 .bilan__suite { display: flex; flex-wrap: wrap; gap: 0.5rem; }
 
 /* ---------- Historique ---------- */

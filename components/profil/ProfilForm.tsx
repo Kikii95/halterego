@@ -46,12 +46,17 @@ export function ProfilForm({ initial, timezone, suite, libelleBouton }: ProfilFo
         <ChampsMesures saisie={saisie} maj={maj} />
         <ChoixObjectif saisie={saisie} maj={maj} />
         {cibles ? (
-          <a href="#apercu" className="profil__resume">
-            <span key={cibles.kcal} className="profil__resume-chiffre">
-              {nombre(cibles.kcal)} <span className="unite">kcal</span>
-            </span>
-            <span className="libelle">Le calcul</span>
-          </a>
+          <div className="profil__resume">
+            <a href="#apercu" className="profil__resume-lien">
+              <span key={cibles.kcal} className="profil__resume-chiffre">
+                {nombre(cibles.kcal)} <span className="unite">kcal</span>
+              </span>
+              <span className="libelle">le calcul</span>
+            </a>
+            <Button className="min-h-touch profil__resume-action" onClick={enregistrer} disabled={!profil || enCours}>
+              {enCours ? "…" : "Enregistrer"}
+            </Button>
+          </div>
         ) : null}
       </div>
       <aside id="apercu" className="profil__apercu">

@@ -144,7 +144,20 @@ pesée et séance sous le cadran du jour). Le réglet n'apparaît que là où il
 Séance) ; ailleurs, un filet simple. Chaque anneau du cadran a sa légende au même trait et à la même luminosité ; le
 trait au signal légende l'arc des kcal. L'action principale d'une saisie (« Valider la série ») est au signal en
 lumière : filet lime, lueur, texte lime, jamais d'aplat. En mono, l'espace des milliers est ramenée à une espace fine
-(`word-spacing` négatif sur les classes chiffrées). Barres de séries : hauteur = charge × répétitions.
+(`word-spacing` négatif sur les classes chiffrées).
+
+**Règles v2 (passe 4, la hiérarchie d'usage avant l'effet).** Ce qui est dû remonte en premier : le rappel du bilan
+ouvre Aujourd'hui (une ligne au pouce), la nouvelle cible et « Appliquer » ouvrent le Bilan (haut de la colonne de
+droite au bureau, haut de l'écran au pouce). Une seule action principale par écran, et elle est le bouton inverse clair
+(texte noir sur blanc) : « Valider la série » compris ; le lime n'y vient qu'en lumière, au focus et à l'appui. Au pouce,
+une barre collante peut porter l'action finale (profil : chiffre + « Enregistrer »). Le réglet ne reste que là où il se
+lit contre une valeur écrite (Aujourd'hui, total de Repas, progression de séance) ; Avant-séance et l'en-tête de Repas
+reviennent au filet. Repos : l'anneau garde sa taille d'origine, flèches d'exercice sur la ligne du titre, la légende
+donne le total (« sur 3:00 », « exo précédent » quand le repos vient de l'exercice fini). Détail de séance : plus de
+barres par série (presque égales, elles ne disaient rien) ; les séries en chiffres, le tonnage en trace large sur une
+échelle annoncée (0 → tonnage max). Courbe du bilan : l'aire part du premier point (pas d'angle à gauche), un trait
+pointillé nomme le dimanche du bilan, la date de fin dit « dernière pesée ». Macros : une seule lecture (la légende du
+cadran), plus de carte « Macros du jour » en double.
 
 **Règles de texte v2 (passe 2).** Capitales mono espacées réservées aux étiquettes courtes (≤ 32 signes) ; une lecture
 plus longue sous un titre passe en texte courant. `text-rendering: geometricPrecision` sur le corps : sans lui, les petits

@@ -26,7 +26,7 @@ export default async function RepasPage({ searchParams }: { searchParams: Promis
   const [journee, initial] = await Promise.all([getJournee(accountId, jour), alimentDemande(accountId, aliment)]);
   return (
     <div className="grid gap-6 cascade">
-      <PageHeader title="Repas" description={libelleJour(journee.jour, journee.aujourdHui)} mesure={journee.cibles ? journee.total.kcal / journee.cibles.kcal : null} action={<NavJour precedent={journee.precedent} suivant={journee.suivant} />} />
+      <PageHeader title="Repas" description={libelleJour(journee.jour, journee.aujourdHui)} action={<NavJour precedent={journee.precedent} suivant={journee.suivant} />} />
       <JournalRepas key={journee.jour} journee={journee} alimentInitial={initial} />
     </div>
   );

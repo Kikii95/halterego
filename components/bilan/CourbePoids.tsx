@@ -9,8 +9,8 @@ import { HAUTEUR, LARGEUR, geometrieCourbe } from "./geometrie-courbe";
 const MASQUE = "courbe-revele";
 const AIRE = "courbe-aire";
 
-export function CourbePoids({ points }: { points: readonly PointTendance[] }) {
-  const g = geometrieCourbe(points);
+export function CourbePoids({ points, dimanche }: { points: readonly PointTendance[]; dimanche?: string }) {
+  const g = geometrieCourbe(points, dimanche);
   const variationKg = variationTendance(points, TIME.DAYS_PER_WEEK);
   const fin = points.at(-1);
   if (!g || !fin) {
@@ -48,11 +48,17 @@ export function CourbePoids({ points }: { points: readonly PointTendance[] }) {
           <clipPath id={MASQUE}>
             <rect x="0" y="0" width={LARGEUR} height={HAUTEUR} className="courbe__masque" />
           </clipPath>
-          <path d={`${g.trace} L${g.derniere.x} ${HAUTEUR} L0 ${HAUTEUR} Z`} clipPath={`url(#${MASQUE})`} fill={`url(#${AIRE})`} />
+          <path d={`${g.trace} L${g.derniere.x} ${HAUTEUR} L${g.premiere.x} ${HAUTEUR} Z`} clipPath={`url(#${MASQUE})`} fill={`url(#${AIRE})`} />
+          {g.repere != null ? <line x1={g.repere} x2={g.repere} y1="0" y2={HAUTEUR} className="courbe__repere" /> : null}
           <line x1={g.derniere.x} x2={g.derniere.x} y1={g.derniere.y} y2={HAUTEUR} className="courbe__aplomb" />
           <path d={g.trace} clipPath={`url(#${MASQUE})`} className="courbe__tendance" />
           <circle cx={g.derniere.x} cy={g.derniere.y} r="5" className="courbe__derniere" />
         </svg>
+        {g.repere != null && dimanche ? (
+          <span className="courbe__repere-libelle" style={{ "--x": g.repere / LARGEUR } as React.CSSProperties}>
+            bilan du {jourCourt(dimanche)}
+          </span>
+        ) : null}
         {g.graduations.map((l) => (
           <span key={l.kg} className="courbe__kg" style={{ top: pct(l.y, HAUTEUR) }}>
             {nombre(l.kg, 1)}
@@ -61,7 +67,7 @@ export function CourbePoids({ points }: { points: readonly PointTendance[] }) {
       </div>
       <div className="courbe__dates libelle">
         <span>{jourCourt(points[0]?.jour ?? fin.jour)}</span>
-        <span>{jourCourt(fin.jour)}</span>
+        <span>{jourCourt(fin.jour)} · dernière pesée</span>
       </div>
       <p className="courbe__legende">
         <span className="courbe__cle"><span className="courbe__puce courbe__puce--pesee" />pesée du matin</span>

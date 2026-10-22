@@ -12,17 +12,18 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-const PART_DEPART = 0.08;
+// Étape 1 sur 2 : l'arc en montre la moitié.
+const PART_ETAPE = 0.5;
 
 export default async function ConsentPage() {
   const accountId = await requireAccountId();
   const state = await getConsentState(accountId);
 
   return (
-    <main className="entree">
+    <main className="entree entree--etape">
       <div className="entree__marque">
         <div className="entree__instrument">
-          <AnneauMarque part={PART_DEPART}>
+          <AnneauMarque part={PART_ETAPE}>
             <Picto nom="bouclier" className="entree__embleme picto" />
           </AnneauMarque>
         </div>

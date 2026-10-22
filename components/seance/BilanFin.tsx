@@ -27,11 +27,10 @@ export function BilanFin({ bilan, titre, enAttente }: { bilan: Bilan; titre: str
 
 const tonnage = (l: LigneBilan) => l.series.reduce((t, s) => t + s.chargeKg * s.reps, 0);
 
-// Une ligne d'exercice : chaque série en barre (hauteur = charge × répétitions, face à la plus lourde de l'exercice), le
-// tonnage de l'exercice en trace.
+// Une ligne d'exercice : ses séries en chiffres (charge × répétitions), puis son tonnage en trace large, sur une échelle
+// commune annoncée (0 → tonnage du plus gros exercice). Les barres par série, presque égales, ne disaient rien.
 function LigneDetail({ ligne: l, tonnageMax, rang }: { ligne: LigneBilan; tonnageMax: number; rang: number }) {
   const t = tonnage(l);
-  const serieMax = Math.max(1, ...l.series.map((s) => s.chargeKg * s.reps));
   return (
     <li className={`bilan__ligne${l.record ? " bilan__ligne--record" : ""}`}>
       <div className="bilan__tete">
@@ -40,8 +39,7 @@ function LigneDetail({ ligne: l, tonnageMax, rang }: { ligne: LigneBilan; tonnag
       </div>
       <ol className="bilan__barres" aria-label="Séries">
         {l.series.map((s, k) => (
-          <li key={`${k}-${s.chargeKg}-${s.reps}`} style={{ "--part": (s.chargeKg * s.reps) / serieMax, "--i": rang * 3 + k } as React.CSSProperties}>
-            <span className="bilan__barre" aria-hidden />
+          <li key={`${k}-${s.chargeKg}-${s.reps}`}>
             <span className="chiffre">{nombre(s.chargeKg, 2)}×{s.reps}</span>
           </li>
         ))}
@@ -66,6 +64,10 @@ export function BilanDetail({ bilan }: { bilan: Bilan }) {
         <div><dt className="libelle">Records</dt><dd className={`grand-chiffre${bilan.records > 0 ? " bilan__records" : ""}`}>{bilan.records}</dd></div>
       </dl>
       <ul className="surface bilan__lignes">
+        <li className="bilan__echelle libelle" aria-hidden>
+          <span>Séries · charge × reps</span>
+          <span>Tonnage · échelle 0 → {nombre(tonnageMax)} kg</span>
+        </li>
         {bilan.lignes.map((l, i) => (
           <LigneDetail key={l.exerciceId} ligne={l} tonnageMax={tonnageMax} rang={i} />
         ))}

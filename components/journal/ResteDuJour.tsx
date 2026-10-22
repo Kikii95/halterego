@@ -1,7 +1,6 @@
 import { sourcesCibles } from "@/components/profil/ApercuCibles";
 import { Cadran } from "@/components/signature/Cadran";
 import { CalculDeplie } from "@/components/signature/CalculDeplie";
-import { JaugesMacros } from "@/components/signature/JaugesMacros";
 import { arrondi, resteDuJour, type Nutriments } from "@/lib/foods";
 import { nombre, type Cibles } from "@/lib/nutrition";
 
@@ -50,22 +49,5 @@ export function ResteDuJour({ cibles, mange, nbLignes }: { cibles: Cibles; mange
       lignes={lignes}
       source={`${sourcesCibles(cibles.depenseMesuree)} Journal : Ciqual 2025 (Anses), Open Food Facts.`}
     />
-  );
-}
-
-// Le détail des macros (bureau seulement : au pouce, le cadran les porte déjà).
-export function MacrosDuJour({ cibles, mange }: { cibles: Cibles; mange: Nutriments }) {
-  const m = arrondi(mange);
-  return (
-    <section className="surface aujourdhui__macros grid gap-4 p-5" data-lueur>
-      <span className="libelle">Macros du jour</span>
-      <JaugesMacros
-        apports={[
-          { macro: "proteines", grammes: m.proteines, cible: cibles.proteinesG },
-          { macro: "glucides", grammes: m.glucides, cible: cibles.glucidesG },
-          { macro: "lipides", grammes: m.lipides, cible: cibles.lipidesG },
-        ]}
-      />
-    </section>
   );
 }
