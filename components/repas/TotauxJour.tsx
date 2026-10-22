@@ -3,9 +3,11 @@ import { Reglet } from "@/components/signature/Reglet";
 import { arrondi, type Nutriments } from "@/lib/foods";
 import { nombre, type Cibles } from "@/lib/nutrition";
 
+const POURCENT = 100;
+
 // Le pied de la journée (HANDOFF) : mangé sur la cible, puis les jauges des macros.
 
-export function TotauxJour({ total, cibles }: { total: Nutriments; cibles: Cibles | null }) {
+export function TotauxJour({ total, cibles, action }: { total: Nutriments; cibles: Cibles | null; action?: React.ReactNode }) {
   const t = arrondi(total);
   const reste = cibles ? cibles.kcal - t.kcal : null;
   return (
@@ -20,8 +22,9 @@ export function TotauxJour({ total, cibles }: { total: Nutriments; cibles: Cible
             {reste < 0 ? `${nombre(-reste)} kcal au-dessus` : `reste ${nombre(reste)} kcal`}
           </span>
         ) : null}
+        {action}
       </div>
-      {cibles ? <Reglet part={t.kcal / cibles.kcal} /> : null}
+      {cibles ? <Reglet part={t.kcal / cibles.kcal} etiquette={`${Math.round((t.kcal / cibles.kcal) * POURCENT)} % de la cible`} /> : null}
       {cibles ? (
         <JaugesMacros
           apports={[

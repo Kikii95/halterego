@@ -36,7 +36,7 @@ export function PasskeyLoginButton({ callbackUrl }: { callbackUrl: string }) {
 
   return (
     <div className="space-y-2">
-      <Button type="button" variant="outline" className="min-h-touch w-full" onClick={login} disabled={pending}>
+      <Button type="button" className="min-h-touch w-full" onClick={login} disabled={pending}>
         <Picto nom="visage" className="size-5" aria-hidden />
         {pending ? "Vérification…" : "Se connecter avec Face ID"}
       </Button>

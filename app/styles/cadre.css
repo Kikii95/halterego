@@ -5,8 +5,6 @@ body.fond {
   color: var(--texte);
   font-family: var(--font-texte);
   -webkit-font-smoothing: antialiased;
-  /* Positionnement des glyphes au sous-pixel : sans lui, les petits textes gris prennent des trous (« traînen t »). */
-  text-rendering: geometricPrecision;
 }
 /* Grain et vignette : la profondeur d'un écran noir mat, sans teinte. */
 body.fond::before {

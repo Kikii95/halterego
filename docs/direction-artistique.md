@@ -159,6 +159,14 @@ barres par série (presque égales, elles ne disaient rien) ; les séries en chi
 pointillé nomme le dimanche du bilan, la date de fin dit « dernière pesée ». Macros : une seule lecture (la légende du
 cadran), plus de carte « Macros du jour » en double.
 
+**Finition passe 4.** Tout réglet porte sa lecture en étiquette mono au bout de la graduation (« 1 296 / 2 221 kcal »,
+« séance · 9 / 20 séries », « 58 % de la cible ») ; sans donnée à écrire, un filet. Connexion : la passkey (Face ID)
+est le bouton principal plein, le mot de passe passe en contour. Repas au pouce : le total du jour et « Les repas »
+avant la recherche et les favoris. Anneaux des macros plus épais (2,25) sur une piste marquée. Les « trous » dans les
+mots des captures (« déj eu ner ») ne venaient pas de la police ni du CSS : Chromium sans tête force un hinting
+« full » qui arrondit l'avance de chaque glyphe au pixel ; les captures se font avec `--font-render-hinting=none`
+(rendu d'un vrai navigateur). Le `text-rendering: geometricPrecision` de la passe 2, sans effet, est retiré.
+
 **Règles de texte v2 (passe 2).** Capitales mono espacées réservées aux étiquettes courtes (≤ 32 signes) ; une lecture
 plus longue sous un titre passe en texte courant. `text-rendering: geometricPrecision` sur le corps : sans lui, les petits
 textes gris prennent des trous. Dates au format français partout (champ de naissance maison JJ/MM/AAAA en mono).

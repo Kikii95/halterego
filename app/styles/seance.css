@@ -259,3 +259,11 @@
 }
 .volume--cible .volume__rail::after { background: var(--texte); }
 @media (prefers-reduced-motion: reduce) { .volume__rail::after { animation: none; } }
+
+/* Au pouce, la séance du jour tient sur deux lignes : nom et détail à gauche, « Reprendre » à droite, au-dessus du pli. */
+@media (max-width: 63.99em) {
+  .aujourdhui .seance-jour { grid-template-columns: minmax(0, 1fr) auto; column-gap: 1rem; row-gap: 0.25rem; align-items: center; }
+  .aujourdhui .seance-jour > .libelle { grid-column: 1 / -1; }
+  .aujourdhui .seance-jour__lien--principal { grid-column: 2; grid-row: 2 / span 2; }
+  .aujourdhui .seance-jour__nom { font-size: 1.25rem; }
+}

@@ -44,9 +44,9 @@ export function ConsentForm({ defaultState }: { defaultState: ConsentState }) {
       {ROWS.map((row) => (
         <div key={row.key} className="flex items-start justify-between gap-4">
           <div className="space-y-1">
-            <Label htmlFor={`consent-${row.key}`} className="flex items-center gap-2">
+            <Label htmlFor={`consent-${row.key}`} className="grid justify-items-start gap-1">
               {row.title}
-              {row.required ? <span className="text-xs text-primary">(requis)</span> : null}
+              {row.required ? <span className="libelle">requis</span> : null}
             </Label>
             <p className="text-xs text-muted-foreground">{row.desc}</p>
           </div>

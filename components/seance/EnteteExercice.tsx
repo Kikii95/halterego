@@ -10,11 +10,12 @@ interface EnteteExerciceProps {
   index: number;
   total: number;
   onAller: (index: number) => void;
-  // Part de la séance déjà faite (séries notées / séries prévues) : le réglet se trace jusqu'à elle.
-  part: number;
+  // Séries notées / séries prévues de la séance : le réglet se trace jusqu'à leur part et l'écrit.
+  faites: number;
+  prevues: number;
 }
 
-export function EnteteExercice({ exercice, index, total, onAller, part }: EnteteExerciceProps) {
+export function EnteteExercice({ exercice, index, total, onAller, faites, prevues }: EnteteExerciceProps) {
   return (
     <header className="carnet__tete entete-ecran">
       <div className="entete-ecran__ligne">
@@ -34,7 +35,7 @@ export function EnteteExercice({ exercice, index, total, onAller, part }: Entete
         </button>
       </nav>
       </div>
-      <Reglet part={part} />
+      <Reglet part={prevues ? faites / prevues : 0} etiquette={`séance · ${faites} / ${prevues} séries`} />
     </header>
   );
 }

@@ -34,7 +34,7 @@ export function JournalRepas({ journee, alimentInitial = null }: { journee: Jour
   const groupes = parRepas(journee.lignes);
   const estFavori = (cle: string) => journee.favoris.some((f) => `${f.source}:${f.ref}` === cle);
   return (
-    <div className="repas-ecran" aria-busy={j.enCours}>
+    <div className={j.selection ? "repas-ecran repas-ecran--dosage" : "repas-ecran"} aria-busy={j.enCours}>
       <div className="repas-ecran__saisie">
         {j.selection ? (
           <AjoutAliment
@@ -51,9 +51,9 @@ export function JournalRepas({ journee, alimentInitial = null }: { journee: Jour
         )}
       </div>
       <div className="repas-ecran__jour">
-        <TotauxJour total={journee.total} cibles={journee.cibles} />
+        <TotauxJour total={journee.total} cibles={journee.cibles} action={<a href="#journee" className="calcul__bouton totaux__aller">Les repas</a>} />
         <CopierLaJournee journee={journee} onCopier={() => j.copierHier(null)} />
-        <div className="surface journee" data-lueur>
+        <div id="journee" className="surface journee" data-lueur>
           {REPAS.map((r: Repas) => (
             <BlocRepas
               key={r}

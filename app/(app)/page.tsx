@@ -6,7 +6,7 @@ import { PeseeDuMatin } from "@/components/journal/PeseeDuMatin";
 import { ResteDuJour } from "@/components/journal/ResteDuJour";
 import { SeanceDuJour } from "@/components/seance/SeanceDuJour";
 import { PageHeader } from "@/components/shared/PageHeader";
-import { LIBELLE_OBJECTIF } from "@/lib/nutrition";
+import { LIBELLE_OBJECTIF, nombre } from "@/lib/nutrition";
 import { getAccountTimezone, requireAccountId } from "@/lib/server/current-user";
 import { bilanEnAttente } from "@/lib/server/services/bilan.service";
 import { getResumeDuJour } from "@/lib/server/services/journal.service";
@@ -33,7 +33,7 @@ export default async function TodayPage() {
       <PageHeader
         title="Aujourd'hui"
         description={`${date} · ${LIBELLE_OBJECTIF[jour.profil.objectif].nom}`}
-        mesure={resume.total.kcal / jour.cibles.kcal}
+        mesure={{ part: resume.total.kcal / jour.cibles.kcal, etiquette: `${nombre(Math.round(resume.total.kcal))} / ${nombre(jour.cibles.kcal)} kcal` }}
         action={
           <Link href="/profil" className="calcul__bouton">
             Profil

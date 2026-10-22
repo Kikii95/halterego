@@ -87,6 +87,7 @@
 .bilan-attente { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 1rem; padding: 0.875rem 1.25rem; color: var(--texte); text-decoration: none; box-shadow: inset 2px 0 0 var(--signal), var(--ombre-relief); }
 .bilan-attente > .picto { color: var(--signal); filter: var(--lueur-fine); }
 .bilan-attente__texte { display: grid; gap: 0.25rem; }
+.bilan-attente .calcul__bouton { display: inline-flex; align-items: center; justify-content: center; line-height: 1; }
 
 /* L'action due en premier : la nouvelle cible et « Appliquer » ouvrent la colonne de droite (bureau) ou l'écran (pouce). */
 .bilan__action { display: grid; gap: 0.75rem; }

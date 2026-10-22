@@ -5,8 +5,9 @@ interface PageHeaderProps {
   title: string;
   description?: string;
   action?: ReactNode;
-  // Part mesurée par l'écran (0 à 1) : le réglet se trace jusqu'à elle. Absente : un filet simple (pas de décor sans donnée).
-  mesure?: number | null;
+  // Part mesurée par l'écran (0 à 1) et sa lecture : le réglet se trace jusqu'à elle et l'écrit. Absente : un filet simple
+  // (pas de décor sans donnée).
+  mesure?: { part: number; etiquette: string } | null;
 }
 
 // Au-delà, la lecture n'est plus une étiquette : elle passe en texte courant (capitales espacées = étiquettes courtes).
@@ -25,7 +26,7 @@ export function PageHeader({ title, description, action, mesure }: PageHeaderPro
         </div>
         {action}
       </div>
-      {mesure == null ? <hr className="filet entete-ecran__filet" /> : <Reglet part={mesure} />}
+      {mesure == null ? <hr className="filet entete-ecran__filet" /> : <Reglet part={mesure.part} etiquette={mesure.etiquette} />}
     </header>
   );
 }
