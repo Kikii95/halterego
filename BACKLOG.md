@@ -18,9 +18,9 @@
 - [x] P6 : écarts pressentis confirmés : cible à la main et bonus des jours de séance, stock d'aliments, programmes
       personnels avec variantes et supersets, séances à proposer avec PDF, dossier d'études
 - [x] P6 : connecteur MCP distant, lot de preuve : `/api/mcp` protégée par jeton, outil `ping` (ADR-0004)
-- [ ] P6 : preuve sur le téléphone (Killian) : `pnpm mcp:token`, empreinte dans Vercel, connecteur dans claude.ai,
-      `ping` depuis l'appli Claude 10 minutes plus tard, ligne de journal relevée (`docs/DEPLOYMENT.md`)
-- [ ] P6 : parité utile, lots L01 à L18 (`docs/parite/lots.md`, ADR-0005), seulement après la preuve du téléphone
+- [x] P6 : preuve sur le téléphone, faite le 10/12 : `ping` répond depuis l'appli Claude de l'iPhone (ADR-0004, § Preuve)
+- [ ] P6 : journal du connecteur : ajouter le verdict du jeton (`absent` ou `refuse`) ; lire la région des fonctions Vercel
+- [ ] P6 : parité utile, lots L01 à L18 (`docs/parite/lots.md`, ADR-0005)
 - [ ] P6 : relire la correspondance des exercices de l'import (Killian) : `lcurl`, `rowa`, `poul` incertains
 - [ ] P6 : à trancher par Killian : rallonge du repos de 30 s (actuel) ou 15 s (carnet) ; vue d'ouverture séance ou nutrition
 - [ ] P6 : consentement `claude_connector` et section de la politique avant le premier outil de données (ADR-0004 § 6)

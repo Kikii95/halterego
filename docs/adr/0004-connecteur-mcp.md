@@ -278,3 +278,16 @@ prouve rien du téléphone. Le reste des outils (§ 4) ne démarre qu'après ce 
 | Débit | compteur d'échecs en base | réveille Neon à chaque sonde, inutile contre un jeton de 256 bits |
 | Origine | filtrage par plages Anthropic | plages déjà changées une fois : panne silencieuse assurée |
 | Démarrage à froid | cron de chauffe | un cron par jour en Hobby ; un cron fréquent épuise le quota gratuit de Neon |
+
+## Preuve (10/12/2026)
+
+- 22:13:45 : ajout du connecteur sur claude.ai (web), `initialize` 200 en 33 ms, `server/discover` 200, `tools/list` 200,
+  origine Anthropic. Claude appelle `server/discover`, que cette décision ne citait pas ; le handler y répond seul.
+- 22:25:24 : `tools/call ping` 200 en 7 ms depuis l'appli Claude de l'iPhone, origine Anthropic, plus de onze minutes
+  après la requête précédente. Le texte `pong` s'est affiché dans l'appli. **Prouvé.**
+- Le formulaire de claude.ai demande une méthode « Clé », le jeton seul, envoyé en tant que `Bearer` (et non un en-tête
+  `Authorization` à remplir en entier).
+- La protection de déploiement ne couvre pas le domaine de production (les refus viennent de l'appli).
+- À ajouter au prochain lot : le verdict du jeton (`absent` ou `refuse`) dans la ligne de journal ; les cinq 401 des
+  premiers essais ne disaient pas si la clé manquait ou était fausse. Région des fonctions : toujours non vérifiée.
+

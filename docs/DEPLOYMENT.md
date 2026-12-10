@@ -43,8 +43,12 @@ Poser `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` dans 
 - **Création** : `pnpm mcp:token` dans ton terminal. Le jeton est rangé dans `~/.config/halterego/mcp-jeton`
   (mode 600) ; seule l'empreinte est affichée. La poser dans le dashboard Vercel sous `MCP_TOKEN_SHA256`
   (Production, Sensitive), puis redéployer. Sans cette variable, `/api/mcp` répond 503 et l'application démarre quand même.
-- **Dans claude.ai** : connecteur personnalisé, URL `https://halterego.vercel.app/api/mcp`, en-tête `Authorization`
-  de valeur `Bearer ` suivi du contenu du fichier. Le domaine de production ne doit pas être protégé par Deployment Protection.
+- **Dans claude.ai** (Customize > Connectors > connecteur personnalisé) : URL `https://halterego.vercel.app/api/mcp`,
+  méthode de connexion « Clé », clé = le contenu du fichier seul, envoyée en tant que `Bearer`. Le jeton se copie sans
+  s'afficher : `tr -d '\n' < ~/.config/halterego/mcp-jeton | clip.exe`. Une fois ajouté, le connecteur est présent
+  partout, appli du téléphone comprise.
+- **Vérifier** : journaux Vercel du projet, recherche `mcp` : une ligne par requête (`methode`, `outil`, `statut`,
+  `origineAnthropic`). Un 401 d'origine Anthropic = clé mal saisie.
 - **Rotation** : `pnpm mcp:token --remplacer`, remplacer `MCP_TOKEN_SHA256`, redéployer, retirer puis réajouter le connecteur
   dans claude.ai (l'authentification ne se modifie pas après l'ajout).
 - **Révocation** : supprimer `MCP_TOKEN_SHA256` et redéployer (503 partout). « Disconnect » dans claude.ai ne révoque rien côté serveur.
