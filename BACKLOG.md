@@ -14,11 +14,19 @@
 
 ## À faire
 
-- [ ] P6 : tableau de parité carnet / HaltèrEgo (chaque fonction du carnet : déjà là, autrement, absente)
-- [ ] P6 : écarts pressentis à confirmer : cible à la main et bonus des jours de séance, stock d'aliments, programmes
+- [x] P6 : tableau de parité carnet / HaltèrEgo : 65 fonctions classées (`docs/parite/parite.md`)
+- [x] P6 : écarts pressentis confirmés : cible à la main et bonus des jours de séance, stock d'aliments, programmes
       personnels avec variantes et supersets, séances à proposer avec PDF, dossier d'études
-- [ ] P6 : connecteur MCP distant (prouver d'abord qu'il répond depuis l'appli Claude du téléphone)
-- [ ] P6 : import unique de l'export du carnet (`Copier l'export`), puis bascule
+- [x] P6 : connecteur MCP distant, lot de preuve : `/api/mcp` protégée par jeton, outil `ping` (ADR-0004)
+- [ ] P6 : preuve sur le téléphone (Killian) : `pnpm mcp:token`, empreinte dans Vercel, connecteur dans claude.ai,
+      `ping` depuis l'appli Claude 10 minutes plus tard, ligne de journal relevée (`docs/DEPLOYMENT.md`)
+- [ ] P6 : parité utile, lots L01 à L18 (`docs/parite/lots.md`, ADR-0005), seulement après la preuve du téléphone
+- [ ] P6 : relire la correspondance des exercices de l'import (Killian) : `lcurl`, `rowa`, `poul` incertains
+- [ ] P6 : à trancher par Killian : rallonge du repos de 30 s (actuel) ou 15 s (carnet) ; vue d'ouverture séance ou nutrition
+- [ ] P6 : consentement `claude_connector` et section de la politique avant le premier outil de données (ADR-0004 § 6)
+- [ ] P6 : outils de lecture et d'écriture du connecteur sur l'existant (ADR-0004 § 4), après la preuve
+- [ ] P6 : import unique de l'export du carnet (aperçu, puis import réel), puis bascule
+- [ ] P6 : après la bascule, lots L19 à L24 (PDF des fiches, dossier d'études, suivi, éditeur de programme)
 
 - [x] P1 : `/da` avant tout écran (le thème actuel est provisoire)
 - [x] P2 : profil + moteur nutrition ; ajouter les nouvelles tables à l'export et à l'effacement

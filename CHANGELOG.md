@@ -1,5 +1,15 @@
 # Changelog
 
+## Non publié — 10/12/2026 (soir)
+
+P6, relève du carnet : parité relevée, deux décisions d'architecture, première pierre du connecteur.
+
+- Connecteur MCP distant pour Claude : route `/api/mcp` protégée par un jeton dont seule l'empreinte vit sur Vercel,
+  un outil `ping` sans donnée, journal d'accès sans donnée de santé (ADR-0004). Fermée tant que l'empreinte n'est pas posée.
+- `pnpm mcp:token` crée le jeton sur le poste et n'affiche que son empreinte.
+- Tableau de parité avec le carnet (65 fonctions) et découpage en lots (`docs/parite/`).
+- ADR-0005 (proposé) : programmes personnels, repas libre, cible réglée à la main, stock, import rejouable.
+
 ## Non publié — 10/12/2026
 
 Hors appli : la page Artifact « Carnet Muscu » passe à la DA « l'instrument ». Source dans `design/carnet-muscu/`.

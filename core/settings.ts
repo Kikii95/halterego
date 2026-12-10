@@ -12,6 +12,11 @@ export const settings = {
   vapidPublicKey: process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY ?? "",
   vapidPrivateKey: process.env.VAPID_PRIVATE_KEY ?? "",
   vapidSubject: process.env.VAPID_SUBJECT ?? "mailto:admin@example.com",
+  // Connecteur MCP (ADR-0004) : empreinte sha256 du jeton. Vide ou mal formee = connecteur desactive (503).
+  // Lue a la demande : la variable n'est pas obligatoire au demarrage.
+  get mcpTokenSha256(): string {
+    return (process.env.MCP_TOKEN_SHA256 ?? "").trim().toLowerCase();
+  },
 } as const;
 
 export function isPushConfigured(): boolean {
