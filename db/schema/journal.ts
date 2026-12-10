@@ -5,7 +5,7 @@ import { userAccount } from "./account";
 import { repasEnum, sourceAlimentEnum } from "./enums";
 
 // Convention du repas libre : une ligne vaut 100 g d'elle-même (quantité dans core/constants.ts, source : valeur d'énum).
-const SOURCE_LIBRE = "libre";
+const SOURCE_LIBRE = REPAS_LIBRE.SOURCE;
 const QUANTITE_LIBRE_G = REPAS_LIBRE.QUANTITE_CONVENTION_G;
 
 const tz = { withTimezone: true } as const;

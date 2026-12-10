@@ -1,12 +1,11 @@
+import { STOCK } from "@/core/constants";
 import type { LigneRepasStock, ProduitStock } from "./types";
 
 // Produit du stock → ligne de repas libre (ADR-0005 § 5 ; carnet, calculs-nutrition.js:85-90 et :158-163).
 // Sans unité, les valeurs sont pour 100 g et la quantité est en grammes ; avec une unité, elles sont par unité.
 // Glucides et lipides restent absents (null) : le stock ne les connaît pas, on ne les invente pas.
 
-const BASE_G = 100;
-const UNITE_MASSE = "g";
-const DECIMALES_PROTEINES = 1;
+const { BASE_G, UNITE_MASSE, DECIMALES_PROTEINES } = STOCK;
 
 function arrondi(n: number, decimales: number): number {
   const facteur = 10 ** decimales;

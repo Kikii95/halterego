@@ -36,6 +36,8 @@ export const ENTRAINEMENT = {
   SEMAINE_ALLEGEE_PLATEAUX_MIN: 2,
   // Limite de sécurité : une semaine allégée proposée d'office après 10 semaines d'entraînement sans.
   SEMAINE_ALLEGEE_MAX_SEMAINES: 10,
+  // Un exercice en secondes avance par paliers de 5 s.
+  PAS_DUREE_S: 5,
 } as const;
 
 // Bornes de saisie d'une séance (validation des écritures hors ligne).

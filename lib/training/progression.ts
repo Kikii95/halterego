@@ -1,3 +1,4 @@
+import { ENTRAINEMENT } from "@/core/constants";
 import { nombre } from "@/lib/nutrition";
 import type { Creneau, Etape, Proposition, SerieNotee, Unite } from "./types";
 
@@ -9,7 +10,7 @@ export const SOURCE_PROGRESSION = "Double progression · Plotkin D et al., PeerJ
 
 // Un exercice en secondes avance par paliers de 5 s (choix maison : une seconde de plus par séance serait
 // sans effet), et ne monte jamais de charge : au haut de la fourchette on maintient.
-const PAS_DUREE_S = 5;
+const PAS_DUREE_S = ENTRAINEMENT.PAS_DUREE_S;
 
 const kg = (n: number) => `${nombre(n, 2)} kg`;
 const reps = (series: readonly SerieNotee[]) => series.map((s) => s.reps).join(" · ");

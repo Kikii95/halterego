@@ -36,6 +36,9 @@ export const OPEN_FOOD_FACTS = {
 // Repas libre (ADR-0005 § 4) : une ligne libre vaut 100 g d'elle-même, kcal et protéines = valeurs du repas.
 export const REPAS_LIBRE = {
   QUANTITE_CONVENTION_G: 100,
+  // Valeur de l'énum source_aliment, et référence d'aliment d'une ligne libre (deux rôles, même mot).
+  SOURCE: "libre",
+  REF: "libre",
 } as const;
 
 // Stock d'aliments (ADR-0005 § 5) : catégories et défaut du carnet (calculs-nutrition.js:93-94).
@@ -43,4 +46,8 @@ export const STOCK = {
   CATEGORIES: ["Protéines", "Féculents", "Fruits & légumes", "Produits laitiers", "Épicerie", "Snacks & boissons"],
   CATEGORIE_DEFAUT: "Épicerie",
   NOM_MAX: 120,
+  // Les valeurs d'un produit du stock sont données pour 100 g, ou par unité quand il en a une.
+  BASE_G: 100,
+  UNITE_MASSE: "g",
+  DECIMALES_PROTEINES: 1,
 } as const;
