@@ -39,6 +39,9 @@ export const REPAS_LIBRE = {
   // Valeur de l'énum source_aliment, et référence d'aliment d'une ligne libre (deux rôles, même mot).
   SOURCE: "libre",
   REF: "libre",
+  // Bornes de saisie d'un repas : un repas, pas une journée (la journée la plus lourde de CIBLE_MANUELLE reste hors de portée).
+  KCAL_MAX: 5000,
+  PROTEINES_MAX_G: 500,
 } as const;
 
 // Stock d'aliments (ADR-0005 § 5) : catégories et défaut du carnet (calculs-nutrition.js:93-94).
@@ -50,4 +53,9 @@ export const STOCK = {
   BASE_G: 100,
   UNITE_MASSE: "g",
   DECIMALES_PROTEINES: 1,
+  // Bornes de saisie : valeurs par unité possibles (une pizza entière), donc au-delà des 900 kcal pour 100 g.
+  KCAL_MAX: 5000,
+  PROTEINES_MAX_G: 500,
+  QUANTITE_TEXTE_MAX: 60,
+  UNITE_MAX: 30,
 } as const;

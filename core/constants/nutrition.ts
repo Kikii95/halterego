@@ -47,6 +47,8 @@ export const PROFIL = {
   TAILLE_MAX_CM: 230,
   MASSE_GRASSE_MIN_PCT: 3,
   MASSE_GRASSE_MAX_PCT: 60,
+  TOUR_BRAS_MIN_CM: 15,
+  TOUR_BRAS_MAX_CM: 80,
 } as const;
 
 // Cible réglée à la main (ADR-0005 § 3), dans les plafonds de sécurité de lib/nutrition/cibles.ts :

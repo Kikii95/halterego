@@ -1,5 +1,5 @@
-import { JOURNAL } from "@/core/constants";
-import { jourCalendaire, type Cibles } from "@/lib/nutrition";
+import { JOURNAL, REPAS_LIBRE } from "@/core/constants";
+import { jourCalendaire, type CibleDuJour } from "@/lib/nutrition";
 import {
   REPAS,
   apportsLigne,
@@ -18,8 +18,8 @@ import { bilanRepository } from "../repositories/bilan.repo";
 import { journalRepository } from "../repositories/journal.repo";
 import { fuseauDuCompte } from "./fuseau";
 import { profilRepository } from "../repositories/profil.repo";
-import { alimentDeFavori, alimentDeLigne, cleAliment, ligneJournal } from "./aliment-conversions";
-import { ciblesActives } from "./cibles.service";
+import { alimentDeFavori, alimentDeLigne, cleAliment, ligneJournal, macrosPartielles } from "./aliment-conversions";
+import { cibleDuJourDuCompte } from "./cibles.service";
 
 // Lecture du journal : la journée demandée, ce qu'il en reste, et tout ce qui rend la saisie rapide
 // (récents avec leur dernière quantité, favoris, repas d'hier à recopier).
@@ -40,7 +40,9 @@ export interface Journee {
   suivant: string | null;
   lignes: LigneJournal[];
   total: Nutriments;
-  cibles: Cibles | null;
+  // Vrai quand une ligne (repas libre) ne donne pas ses glucides ou ses lipides : ces deux totaux sont alors des minimums.
+  macrosPartielles: boolean;
+  cibles: CibleDuJour | null;
   recents: AlimentRecent[];
   favoris: Aliment[];
   hier: Record<Repas, ApercuHier>;
@@ -58,6 +60,7 @@ function recentsDe(lignes: readonly Parameters<typeof alimentDeLigne>[0][]): Ali
   const vus = new Set<string>();
   const recents: AlimentRecent[] = [];
   for (const l of lignes) {
+    if (l.source === REPAS_LIBRE.SOURCE) continue;
     const cle = cleAliment(l);
     if (vus.has(cle)) continue;
     vus.add(cle);
@@ -95,7 +98,8 @@ export async function getJournee(accountId: string, jourDemande?: string, mainte
     suivant: jour < aujourdHui ? decalerJour(jour, 1) : null,
     lignes: duJour,
     total: totalJour(duJour),
-    cibles: profil ? ciblesActives(profil, jour, bilan) : null,
+    macrosPartielles: macrosPartielles(lignes),
+    cibles: profil ? await cibleDuJourDuCompte(accountId, jour, { profil, bilan, timezone, aujourdHui }) : null,
     recents: recentsDe(dernieres),
     favoris: favoris.map(alimentDeFavori),
     hier: apercuHier(lignesHier.map(ligneJournal)),
@@ -106,6 +110,7 @@ export async function getJournee(accountId: string, jourDemande?: string, mainte
 export interface ResumeDuJour {
   jour: string;
   total: Nutriments;
+  macrosPartielles: boolean;
   nbLignes: number;
   peseeKg: number | null;
 }
@@ -115,5 +120,5 @@ export async function getResumeDuJour(accountId: string, maintenant: Date = new 
   const jour = jourCalendaire(await fuseauDuCompte(accountId), maintenant);
   const [lignes, pesee] = await Promise.all([journalRepository.lignesDuJour(accountId, jour), journalRepository.peseeDuJour(accountId, jour)]);
   const duJour = lignes.map(ligneJournal);
-  return { jour, total: totalJour(duJour), nbLignes: duJour.length, peseeKg: pesee?.poidsKg ?? null };
+  return { jour, total: totalJour(duJour), macrosPartielles: macrosPartielles(lignes), nbLignes: duJour.length, peseeKg: pesee?.poidsKg ?? null };
 }

@@ -1,11 +1,13 @@
 import { randomUUID } from "node:crypto";
 import type { z } from "zod";
-import { JOURNAL } from "@/core/constants";
+import { JOURNAL, REPAS_LIBRE } from "@/core/constants";
 import { AppError } from "@/core/errors";
 import { decalerJour } from "@/lib/foods";
 import { jourCalendaire } from "@/lib/nutrition";
 import {
   ajoutLigneSchema,
+  ajoutRepasLibreSchema,
+  modifierRepasLibreSchema,
   copierHierSchema,
   favoriSchema,
   ligneIdSchema,
@@ -46,6 +48,21 @@ export async function ajouterLigne(accountId: string, saisie: unknown, maintenan
   await journalRepository.ajouterLignes([
     { id, accountId, jour, repas, source, ref, nom: a.nom, quantiteG, kcal: a.kcal, proteines: a.proteines, glucides: a.glucides, lipides: a.lipides },
   ]);
+}
+
+// Repas libre : un nom, des kcal et des protéines (100 g d'eux-mêmes). Glucides et lipides restent inconnus.
+export async function ajouterRepasLibre(accountId: string, saisie: unknown, maintenant: Date = new Date()): Promise<void> {
+  const repas = lire(ajoutRepasLibreSchema, saisie);
+  await verifierJour(accountId, repas.jour, maintenant);
+  await journalRepository.ajouterRepasLibre({ ...repas, accountId });
+}
+
+// Nom, kcal, protéines et créneau : jamais la quantité. Refuse une ligne qui n'est pas un repas libre.
+export async function modifierRepasLibre(accountId: string, saisie: unknown): Promise<void> {
+  const { id, ...champs } = lire(modifierRepasLibreSchema, saisie);
+  const ligne = await ligneDuCompte(id, accountId);
+  if (ligne.source !== REPAS_LIBRE.SOURCE) throw new AppError("validation_error", "Seul un repas libre se modifie ainsi");
+  if (!(await journalRepository.modifierLibre(id, accountId, champs))) throw new AppError("not_found", "Ligne introuvable");
 }
 
 export async function modifierQuantite(accountId: string, saisie: unknown): Promise<void> {
