@@ -1,5 +1,5 @@
 import { and, asc, between, desc, eq, sql } from "drizzle-orm";
-import { JOURNAL, NUTRITION } from "@/core/constants";
+import { JOURNAL, NUTRITION, REPAS_LIBRE } from "@/core/constants";
 import { favori, ligneRepas, pesee, type FavoriRecord, type LigneRepasRecord, type NewLigneRepas, type PeseeRecord } from "@/db/schema";
 import { defaultDb, type DB } from "./base";
 
@@ -26,6 +26,32 @@ export async function findLigne(id: string, database: DB = defaultDb): Promise<L
 
 export async function modifierQuantite(id: string, accountId: string, quantiteG: number, database: DB = defaultDb): Promise<void> {
   await database.update(ligneRepas).set({ quantiteG }).where(and(eq(ligneRepas.id, id), eq(ligneRepas.accountId, accountId)));
+}
+
+// Repas libre (ADR-0005 §4) : une ligne vaut 100 g d'elle-même, glucides et lipides absents.
+const SOURCE_LIBRE = "libre";
+const REF_LIBRE = "libre";
+
+export type RepasLibre = Pick<LigneRepasRecord, "id" | "accountId" | "jour" | "repas" | "nom" | "kcal" | "proteines"> & { createdAt?: Date };
+
+// Rejouable comme `ajouterLignes` : même id = même repas, jamais réécrit.
+export async function ajouterRepasLibre(repas: RepasLibre, database: DB = defaultDb): Promise<void> {
+  await ajouterLignes(
+    [{ ...repas, source: SOURCE_LIBRE, ref: REF_LIBRE, quantiteG: REPAS_LIBRE.QUANTITE_CONVENTION_G, glucides: null, lipides: null }],
+    database,
+  );
+}
+
+export type ChampsRepasLibre = Pick<LigneRepasRecord, "nom" | "kcal" | "proteines" | "repas">;
+
+// Jamais la quantité ni une ligne d'une autre source : rend la ligne modifiée, ou null.
+export async function modifierLibre(id: string, accountId: string, champs: ChampsRepasLibre, database: DB = defaultDb): Promise<LigneRepasRecord | null> {
+  const [row] = await database
+    .update(ligneRepas)
+    .set(champs)
+    .where(and(eq(ligneRepas.id, id), eq(ligneRepas.accountId, accountId), eq(ligneRepas.source, SOURCE_LIBRE)))
+    .returning();
+  return row ?? null;
 }
 
 export async function supprimerLigne(id: string, accountId: string, database: DB = defaultDb): Promise<void> {
@@ -111,6 +137,8 @@ export const journalRepository = {
   ajouterLignes,
   findLigne,
   modifierQuantite,
+  ajouterRepasLibre,
+  modifierLibre,
   supprimerLigne,
   dernieresLignes,
   listerFavoris,
