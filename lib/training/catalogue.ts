@@ -81,4 +81,5 @@ export const LIBELLE_CHARGE: Record<Exercice["materiel"], string> = {
   machine: "à la machine",
   poulie: "à la poulie",
   "poids-du-corps": "de lest",
+  autre: "au total",
 };
