@@ -12,6 +12,11 @@ const nutriments = (r: { kcal: number; proteines: number; glucides: number | nul
   lipides: r.lipides ?? 0,
 });
 
+// Un repas libre ne connaît ni ses glucides ni ses lipides : additionnés comme 0, ils donnent un minimum, pas un total.
+export function macrosPartielles(lignes: readonly Pick<LigneRepasRecord, "glucides" | "lipides">[]): boolean {
+  return lignes.some((l) => l.glucides === null || l.lipides === null);
+}
+
 export function alimentDePerso(r: AlimentPersoRecord): Aliment {
   return { source: "perso", ref: r.id, nom: r.nom, detail: "Ton aliment", portionG: r.portionG, ...nutriments(r) };
 }
