@@ -19,7 +19,8 @@ const STATUT: Record<AppErrorCode, number> = {
 
 const refus = (status: number, error: string) => NextResponse.json({ ok: false, error }, { status });
 
-type Ecriture = (accountId: string, saisie: unknown) => Promise<void>;
+// Une écriture peut rendre un résultat (le paquet d'une suppression annulable) : il part sous la clé `resultat`.
+type Ecriture = (accountId: string, saisie: unknown) => Promise<unknown>;
 
 export async function ecritureAuthentifiee(req: Request, ecrire: Ecriture): Promise<Response> {
   const accountId = (await auth())?.user?.id;
@@ -32,8 +33,8 @@ export async function ecritureAuthentifiee(req: Request, ecrire: Ecriture): Prom
     return refus(STATUT.validation_error, "Corps JSON invalide");
   }
   try {
-    await ecrire(accountId, saisie);
-    return NextResponse.json({ ok: true });
+    const resultat = await ecrire(accountId, saisie);
+    return NextResponse.json(resultat === undefined ? { ok: true } : { ok: true, resultat });
   } catch (error) {
     const code = toErrorCode(error);
     if (code === "internal_error") logger.error("écriture de séance en échec", { route: new URL(req.url).pathname });

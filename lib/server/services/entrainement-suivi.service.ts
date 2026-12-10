@@ -1,9 +1,10 @@
 import { ENTRAINEMENT, TIME } from "@/core/constants";
 import type { SerieRecord } from "@/db/schema";
 import { decalerJour, dernierJourSemaine, jourCalendaire } from "@/lib/nutrition";
-import { detecterPlateau, exercice, programme, type Plateau } from "@/lib/training";
+import { detecterPlateau, exercice, uniteDe, type Plateau } from "@/lib/training";
 import { bilanRepository } from "../repositories/bilan.repo";
 import { seanceRepository } from "../repositories/seance.repo";
+import { catalogueDuCompte, programmeDuCompte } from "./programmes.service";
 
 // Le suivi de l'entraînement pour le bilan : plateaux par exercice, semaine allégée en cours, semaines sans.
 
@@ -30,14 +31,20 @@ export interface PlateauExercice extends Plateau {
   nom: string;
 }
 
+// Plateaux du programme actif, sur le catalogue du compte : une case à cocher et un exercice en secondes n'en ont jamais.
 export async function plateauxDuProgramme(accountId: string): Promise<PlateauExercice[]> {
   const actif = await seanceRepository.findProgramme(accountId);
-  const prog = actif ? programme(actif.programmeId) : undefined;
+  const prog = actif ? await programmeDuCompte(accountId, actif.programmeId) : null;
   if (!prog) return [];
-  const ids = [...new Set(prog.jours.flatMap((j) => j.creneaux.map((c) => c.exerciceId)))];
+  const catalogue = await catalogueDuCompte(accountId);
+  const cites = prog.jours.flatMap((j) => j.creneaux.flatMap((c) => (c.variante ? [c.exerciceId, c.variante.exerciceId] : [c.exerciceId])));
+  const ids = [...new Set(cites)].filter((id) => {
+    const ex = exercice(id, catalogue);
+    return ex && !ex.aCocher && uniteDe(ex) === "reps";
+  });
   const recentes = await seanceRepository.seriesPassees(accountId, ids, null, ENTRAINEMENT.HISTORIQUE_SERIES_MAX);
   return ids
-    .map((id) => ({ exerciceId: id, nom: exercice(id)?.nom ?? id, ...detecterPlateau(seancesDeLExercice(recentes, id)) }))
+    .map((id) => ({ exerciceId: id, nom: exercice(id, catalogue)?.nom ?? id, ...detecterPlateau(seancesDeLExercice(recentes, id)) }))
     .filter((p) => p.enPlateau);
 }
 

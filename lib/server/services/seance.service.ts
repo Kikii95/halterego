@@ -1,25 +1,32 @@
-import { ENTRAINEMENT, TIME } from "@/core/constants";
-import type { SerieRecord } from "@/db/schema";
+import { ENTRAINEMENT, SAISIE_SEANCE, TIME } from "@/core/constants";
+import { AppError } from "@/core/errors";
+import type { SeanceRecord, SerieRecord } from "@/db/schema";
 import {
   bilanSeance,
   dureeEstimeeMin,
   dureeMin,
+  exercice,
   jourDe,
   meilleureE1rm,
+  numeroJourSemaine,
   planJour,
   prochainJour,
-  programme,
+  uniteDe,
   type Bilan,
+  type CatalogueExercices,
   type ExercicePlan,
   type HistoriqueExercice,
   type JourProgramme,
   type Programme,
 } from "@/lib/training";
 import type { SerieCarnet } from "@/lib/training/carnet";
-import { jourCalendaire } from "@/lib/nutrition";
+import { choixJourSchema } from "@/lib/validation/seance";
+import { decalerJour, jourCalendaire } from "@/lib/nutrition";
 import { seanceRepository } from "../repositories/seance.repo";
 import { seancesDeLExercice, semaineAllegeeJusquA } from "./entrainement-suivi.service";
 import { fuseauDuCompte } from "./fuseau";
+import { planningDuProgramme } from "./planning.service";
+import { catalogueDuCompte, lire, programmeDuCompte, programmesDuCompte } from "./programmes.service";
 
 // Lecture des séances : la prochaine à faire (ou celle en cours), l'historique, le détail d'une séance.
 
@@ -29,11 +36,17 @@ export interface SeanceEnCours {
   series: SerieCarnet[];
 }
 
+// D'où vient la journée proposée : séance reprise, choix explicite, planning du jour, rotation du programme.
+export type OrigineJour = "en-cours" | "choisie" | "planning" | "rotation";
+
 export type EtatSeance =
   | { programme: null }
   | {
       programme: Programme;
       jour: JourProgramme;
+      origine: OrigineJour;
+      // Jour calendaire (fuseau du compte) de la séance proposée : aujourd'hui, ou un jour passé choisi.
+      date: string;
       exercices: ExercicePlan[];
       dureeMin: number;
       enCours: SeanceEnCours | null;
@@ -41,9 +54,20 @@ export type EtatSeance =
       semaineAllegee: string | null;
     };
 
+export interface ChoixJour {
+  jourId?: string | undefined;
+  date?: string | undefined;
+}
+
 export function versCarnet(s: SerieRecord): SerieCarnet {
   const { id, exerciceId, position, numero, chargeKg, reps } = s;
   return { id, exerciceId, position, numero, chargeKg, reps, faiteA: s.faiteA.toISOString() };
+}
+
+// Les exercices d'une journée, variantes comprises : leur historique sert aussi à planifier la variante.
+function exercicesDeLaJournee(jour: JourProgramme): string[] {
+  const ids = jour.creneaux.flatMap((c) => (c.variante ? [c.exerciceId, c.variante.exerciceId] : [c.exerciceId]));
+  return [...new Set(ids)];
 }
 
 // Par exercice : les séries de la dernière séance où il a été fait, et la meilleure e1RM de tout l'historique.
@@ -52,7 +76,7 @@ async function historique(
   jour: JourProgramme,
   exclureSeanceId: string | null,
 ): Promise<Map<string, HistoriqueExercice>> {
-  const ids = [...new Set(jour.creneaux.map((c) => c.exerciceId))];
+  const ids = exercicesDeLaJournee(jour);
   const [recentes, pourRecords] = await Promise.all([
     seanceRepository.seriesPassees(accountId, ids, exclureSeanceId, ENTRAINEMENT.HISTORIQUE_SERIES_MAX),
     seanceRepository.seriesPourRecords(accountId, ids, { exclureSeanceId }),
@@ -83,28 +107,60 @@ async function seanceEnCours(accountId: string, maintenant: Date) {
   };
 }
 
-export async function getEtatSeance(accountId: string, maintenant = new Date()): Promise<EtatSeance> {
+// Un jour passé se choisit dans la borne de saisie (la même que celle des écritures), jamais dans le futur.
+function lireChoix(saisie: ChoixJour, aujourdHui: string): { jourId?: string; date: string } {
+  const { jourId, date } = lire(choixJourSchema, saisie);
+  const jour = date ?? aujourdHui;
+  if (jour > aujourdHui || jour < decalerJour(aujourdHui, -SAISIE_SEANCE.RETARD_MAX_JOURS)) {
+    throw new AppError("validation_error", "Jour hors de la plage acceptée");
+  }
+  return jourId ? { jourId, date: jour } : { date: jour };
+}
+
+interface ContexteJour {
+  prog: Programme;
+  date: string;
+  aujourdHui: string;
+  jourId: string | undefined;
+  derniere: SeanceRecord | null;
+  enCours: SeanceEnCours | null;
+  accountId: string;
+}
+
+// Choix explicite, sinon séance en cours, sinon journée planifiée ce jour-là, sinon rotation du programme.
+async function journeeProposee(c: ContexteJour): Promise<{ jour: JourProgramme; origine: OrigineJour }> {
+  if (c.jourId) {
+    const jour = jourDe(c.prog, c.jourId);
+    if (!jour) throw new AppError("validation_error", "Journée inconnue");
+    return { jour, origine: "choisie" };
+  }
+  const memeProgramme = c.derniere?.programmeId === c.prog.id;
+  const enCours = c.enCours && c.date === c.aujourdHui && memeProgramme && c.derniere ? jourDe(c.prog, c.derniere.jourId) : undefined;
+  if (enCours) return { jour: enCours, origine: "en-cours" };
+  const planifie = (await planningDuProgramme(c.accountId, c.prog.id)).get(numeroJourSemaine(c.date));
+  const jourPlanifie = planifie ? jourDe(c.prog, planifie) : undefined;
+  if (jourPlanifie) return { jour: jourPlanifie, origine: "planning" };
+  return { jour: prochainJour(c.prog, memeProgramme ? (c.derniere?.jourId ?? null) : null), origine: "rotation" };
+}
+
+// La séance à faire : la reprise d'une séance en cours, sinon la journée du planning (ou celle choisie), sinon la rotation.
+// `choix.jourId` fait une autre journée que celle prévue ; `choix.date` prépare une séance pour un jour passé.
+export async function getEtatSeance(accountId: string, maintenant = new Date(), choix: ChoixJour = {}): Promise<EtatSeance> {
   const actif = await seanceRepository.findProgramme(accountId);
-  const prog = actif ? programme(actif.programmeId) : undefined;
+  const prog = actif ? await programmeDuCompte(accountId, actif.programmeId) : null;
   if (!prog) return { programme: null };
-  const { derniere, enCours } = await seanceEnCours(accountId, maintenant);
-  const jourEnCours = enCours && derniere?.programmeId === prog.id ? jourDe(prog, derniere.jourId) : undefined;
-  const dernierJour = derniere?.programmeId === prog.id ? derniere.jourId : null;
-  const jour = jourEnCours ?? prochainJour(prog, dernierJour);
   const aujourdHui = jourCalendaire(await fuseauDuCompte(accountId), maintenant);
-  const [passe, semaineAllegee] = await Promise.all([
-    historique(accountId, jour, jourEnCours ? (enCours?.id ?? null) : null),
+  const { jourId, date } = lireChoix(choix, aujourdHui);
+  const { derniere, enCours } = await seanceEnCours(accountId, maintenant);
+  const { jour, origine } = await journeeProposee({ prog, date, aujourdHui, jourId, derniere, enCours, accountId });
+  const reprise = enCours && derniere?.jourId === jour.id && derniere.programmeId === prog.id && date === aujourdHui ? enCours : null;
+  const [passe, semaineAllegee, catalogue] = await Promise.all([
+    historique(accountId, jour, reprise?.id ?? null),
     semaineAllegeeJusquA(accountId, aujourdHui),
+    catalogueDuCompte(accountId),
   ]);
-  const exercices = planJour(jour, passe, { semaineAllegee: semaineAllegee != null });
-  return {
-    programme: prog,
-    jour,
-    exercices,
-    dureeMin: dureeEstimeeMin(exercices),
-    enCours: jourEnCours ? enCours : null,
-    semaineAllegee,
-  };
+  const exercices = planJour(jour, passe, { catalogue, semaineAllegee: semaineAllegee != null });
+  return { programme: prog, jour, origine, date, exercices, dureeMin: dureeEstimeeMin(exercices), enCours: reprise, semaineAllegee };
 }
 
 export interface ResumeHistorique {
@@ -116,20 +172,23 @@ export interface ResumeHistorique {
   tonnageKg: number;
 }
 
-function nomSeance(programmeId: string, jourId: string): string {
-  const prog = programme(programmeId);
+function nomSeance(prog: Programme | undefined, jourId: string): string {
   const jour = prog ? jourDe(prog, jourId) : undefined;
   return jour && prog ? `${prog.nom} · ${jour.nom}` : "Séance";
 }
 
 export async function getHistorique(accountId: string): Promise<ResumeHistorique[]> {
-  const rows = await seanceRepository.listerSeances(accountId, ENTRAINEMENT.HISTORIQUE_SEANCES_PAGE);
+  const [rows, programmes] = await Promise.all([
+    seanceRepository.listerSeances(accountId, ENTRAINEMENT.HISTORIQUE_SEANCES_PAGE),
+    programmesDuCompte(accountId),
+  ]);
+  const parId = new Map(programmes.map((p) => [p.id, p]));
   return rows.map(({ seance: s, nbSeries, tonnageKg, derniereSerieA }) => {
     const fin = s.finA ?? derniereSerieA;
     return {
       id: s.id,
       debutA: s.debutA.toISOString(),
-      nom: nomSeance(s.programmeId, s.jourId),
+      nom: nomSeance(parId.get(s.programmeId), s.jourId),
       dureeMin: dureeMin(s.debutA.toISOString(), fin ? fin.toISOString() : null, []),
       nbSeries,
       tonnageKg,
@@ -141,7 +200,18 @@ export interface DetailSeance {
   id: string;
   debutA: string;
   nom: string;
+  notes: string | null;
   bilan: Bilan;
+}
+
+// Le nom d'un exercice vient du catalogue du compte ; une case à cocher et un exercice en secondes n'ont pas de record.
+function bilanDuCompte(bilan: Bilan, catalogue: CatalogueExercices): Bilan {
+  const lignes = bilan.lignes.map((l) => {
+    const ex = exercice(l.exerciceId, catalogue);
+    const sansRecord = !ex || ex.aCocher || uniteDe(ex) === "s";
+    return { ...l, nom: ex?.nom ?? l.nom, record: sansRecord ? false : l.record };
+  });
+  return { ...bilan, lignes, records: lignes.filter((l) => l.record).length };
 }
 
 // Un record s'y lit tel qu'il était ce jour-là : battre tout ce qui précède la séance.
@@ -150,10 +220,20 @@ export async function getDetailSeance(accountId: string, seanceId: string): Prom
   if (!s || s.accountId !== accountId) return null;
   const series = await seanceRepository.seriesDeSeance(s.id, accountId);
   const ids = [...new Set(series.map((x) => x.exerciceId))];
-  const passees = await seanceRepository.seriesPourRecords(accountId, ids, { exclureSeanceId: s.id, avant: s.debutA });
+  const [passees, catalogue, prog] = await Promise.all([
+    seanceRepository.seriesPourRecords(accountId, ids, { exclureSeanceId: s.id, avant: s.debutA }),
+    catalogueDuCompte(accountId),
+    programmeDuCompte(accountId, s.programmeId),
+  ]);
   const records = new Map(ids.map((id) => [id, meilleureE1rm(passees.filter((p) => p.exerciceId === id))]));
   const bilan = bilanSeance(s.debutA.toISOString(), s.finA?.toISOString() ?? null, series.map(versCarnet), records);
-  return { id: s.id, debutA: s.debutA.toISOString(), nom: nomSeance(s.programmeId, s.jourId), bilan };
+  return {
+    id: s.id,
+    debutA: s.debutA.toISOString(),
+    nom: nomSeance(prog ?? undefined, s.jourId),
+    notes: s.notes,
+    bilan: bilanDuCompte(bilan, catalogue),
+  };
 }
 
 export async function getProgrammeActif(accountId: string): Promise<string | null> {

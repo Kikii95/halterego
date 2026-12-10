@@ -49,4 +49,7 @@ export const SAISIE_SEANCE = {
   // Une saisie hors ligne peut arriver tard, jamais du futur (marge d'horloge du téléphone).
   RETARD_MAX_JOURS: 14,
   AVANCE_MAX_MS: 5 * 60 * 1000,
+  NOTES_MAX_CARACTERES: 2000,
+  // Une séance supprimée puis restaurée : au plus toutes les positions, toutes les séries.
+  PAQUET_SERIES_MAX: 600,
 } as const;
