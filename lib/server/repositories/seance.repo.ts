@@ -188,6 +188,21 @@ export async function debutsDepuis(accountId: string, depuis: Date, database: DB
   return rows.map((r) => r.debutA);
 }
 
+export interface SeanceDeLaPeriode {
+  id: string;
+  debutA: Date;
+  finA: Date | null;
+}
+
+// Les séances commencées dans [depuis, avant[ : la bande de la semaine (faite, en cours) se calcule dessus.
+export async function seancesEntre(accountId: string, depuis: Date, avant: Date, database: DB = defaultDb): Promise<SeanceDeLaPeriode[]> {
+  return database
+    .select({ id: seance.id, debutA: seance.debutA, finA: seance.finA })
+    .from(seance)
+    .where(and(eq(seance.accountId, accountId), gte(seance.debutA, depuis), lt(seance.debutA, avant)))
+    .orderBy(asc(seance.debutA));
+}
+
 export async function toutPourExport(accountId: string, database: DB = defaultDb) {
   const [programme, seances, series] = await Promise.all([
     findProgramme(accountId, database),
@@ -199,6 +214,7 @@ export async function toutPourExport(accountId: string, database: DB = defaultDb
 
 export const seanceRepository = {
   debutsDepuis,
+  seancesEntre,
   findProgramme,
   choisirProgramme,
   findSeance,

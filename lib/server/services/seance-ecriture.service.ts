@@ -1,22 +1,22 @@
-import type { z } from "zod";
 import { SAISIE_SEANCE, TIME } from "@/core/constants";
 import { AppError } from "@/core/errors";
+import type { SerieRecord } from "@/db/schema";
+import { exerciceConnu } from "@/lib/training";
 import {
   choixProgrammeSchema,
+  notesSchema,
+  paquetSeanceSchema,
   serieSchema,
+  supprimerSeanceSchema,
   supprimerSerieSchema,
   terminerSchema,
+  type PaquetSeance,
 } from "@/lib/validation/seance";
-import { seanceRepository } from "../repositories/seance.repo";
+import { seanceRepository, type SeanceComplete } from "../repositories/seance.repo";
+import { catalogueDuCompte, lire, programmeDuCompte } from "./programmes.service";
 
 // Écritures du carnet. Elles arrivent de la file hors ligne, parfois en retard, parfois deux fois :
 // chacune est validée, bornée dans le temps et rejouable sans effet de bord.
-
-function lire<S extends z.ZodType>(schema: S, saisie: unknown): z.infer<S> {
-  const parsed = schema.safeParse(saisie);
-  if (!parsed.success) throw new AppError("validation_error", parsed.error.issues[0]?.message ?? "Saisie invalide");
-  return parsed.data;
-}
 
 // Ni du futur (horloge du téléphone en avance), ni d'un autre temps (file restée bloquée des semaines).
 function instantPlausible(iso: string, maintenant: Date): Date {
@@ -36,16 +36,34 @@ async function seanceDuCompte(seanceId: string, accountId: string) {
   return s;
 }
 
+// La journée doit exister dans un programme du compte (code ou personnel).
+async function verifierJournee(accountId: string, programmeId: string, jourId: string): Promise<void> {
+  const prog = await programmeDuCompte(accountId, programmeId);
+  if (!prog) throw new AppError("validation_error", "Programme inconnu");
+  if (!prog.jours.some((j) => j.id === jourId)) throw new AppError("validation_error", "Journée inconnue");
+}
+
+// Un exercice est accepté s'il est dans le catalogue du compte : celui du code, ou l'un de ses exercices personnels.
+async function verifierExercices(accountId: string, ids: readonly string[]): Promise<void> {
+  const catalogue = await catalogueDuCompte(accountId);
+  const inconnu = ids.find((id) => !exerciceConnu(id, catalogue));
+  if (inconnu) throw new AppError("validation_error", "Exercice inconnu");
+}
+
 export async function choisirProgramme(accountId: string, saisie: unknown): Promise<void> {
   const { programmeId } = lire(choixProgrammeSchema, saisie);
+  if (!(await programmeDuCompte(accountId, programmeId))) throw new AppError("validation_error", "Programme inconnu");
   await seanceRepository.choisirProgramme(accountId, programmeId);
 }
 
 // La première série reçue ouvre la séance : une séance commencée hors ligne n'existe côté serveur qu'avec elle.
+// `debutA` peut être celui d'un jour passé (jusqu'à `RETARD_MAX_JOURS`) : le jour choisi se lit dans la séance.
 export async function enregistrerSerie(accountId: string, saisie: unknown, maintenant = new Date()): Promise<void> {
   const { seance, serie } = lire(serieSchema, saisie);
   const debutA = instantPlausible(seance.debutA, maintenant);
   const faiteA = instantPlausible(serie.faiteA, maintenant);
+  await verifierJournee(accountId, seance.programmeId, seance.jourId);
+  await verifierExercices(accountId, [serie.exerciceId]);
   await seanceRepository.ouvrirSeance({
     id: seance.id,
     accountId,
@@ -67,4 +85,72 @@ export async function terminerSeance(accountId: string, saisie: unknown, mainten
 export async function supprimerSerie(accountId: string, saisie: unknown): Promise<void> {
   const { serieId } = lire(supprimerSerieSchema, saisie);
   await seanceRepository.supprimerSerie(serieId, accountId);
+}
+
+// Rejouable : la dernière écriture gagne, vide ou `null` efface.
+export async function ecrireNotes(accountId: string, saisie: unknown): Promise<void> {
+  const { seanceId, notes } = lire(notesSchema, saisie);
+  const trouvee = await seanceRepository.ecrireNotes(seanceId, accountId, notes ? notes : null);
+  if (!trouvee) throw new AppError("not_found", "Séance introuvable");
+}
+
+const iso = (date: Date) => date.toISOString();
+
+function versPaquet({ seance, series }: SeanceComplete): PaquetSeance {
+  const { id, programmeId, jourId, debutA, finA, notes, createdAt } = seance;
+  return {
+    seance: { id, programmeId, jourId, debutA: iso(debutA), finA: finA ? iso(finA) : null, notes, createdAt: iso(createdAt) },
+    series: series.map((s: SerieRecord) => ({
+      id: s.id,
+      seanceId: s.seanceId,
+      exerciceId: s.exerciceId,
+      position: s.position,
+      numero: s.numero,
+      chargeKg: s.chargeKg,
+      reps: s.reps,
+      faiteA: iso(s.faiteA),
+      updatedAt: iso(s.updatedAt),
+    })),
+  };
+}
+
+function depuisPaquet(accountId: string, { seance, series }: PaquetSeance): SeanceComplete {
+  return {
+    seance: {
+      ...seance,
+      accountId,
+      debutA: new Date(seance.debutA),
+      finA: seance.finA ? new Date(seance.finA) : null,
+      createdAt: new Date(seance.createdAt),
+    },
+    series: series.map((s) => ({ ...s, accountId, faiteA: new Date(s.faiteA), updatedAt: new Date(s.updatedAt) })),
+  };
+}
+
+// Suppression réelle (séries en cascade) : rend de quoi annuler, que l'écran renvoie à `restaurerSeance`.
+export async function supprimerSeance(accountId: string, saisie: unknown): Promise<PaquetSeance> {
+  const { seanceId } = lire(supprimerSeanceSchema, saisie);
+  const paquet = await seanceRepository.supprimerSeance(seanceId, accountId);
+  if (!paquet) throw new AppError("not_found", "Séance introuvable");
+  return versPaquet(paquet);
+}
+
+function pasDuFutur(paquet: PaquetSeance, maintenant: Date): void {
+  const dates = [paquet.seance.debutA, paquet.seance.finA, ...paquet.series.map((s) => s.faiteA)];
+  const limite = maintenant.getTime() + SAISIE_SEANCE.AVANCE_MAX_MS;
+  if (dates.some((d) => d != null && new Date(d).getTime() > limite)) {
+    throw new AppError("validation_error", "Date de séance dans le futur");
+  }
+}
+
+// Annule une suppression : réécrit la séance et ses séries avec leurs identifiants, sans doublon au rejeu.
+// Vrai si la séance a été recréée ; faux si elle était déjà revenue.
+export async function restaurerSeance(accountId: string, saisie: unknown, maintenant = new Date()): Promise<boolean> {
+  const paquet = lire(paquetSeanceSchema, saisie);
+  pasDuFutur(paquet, maintenant);
+  const existante = await seanceRepository.findSeance(paquet.seance.id);
+  if (existante && existante.accountId !== accountId) throw new AppError("forbidden", "Séance d'un autre compte");
+  await verifierJournee(accountId, paquet.seance.programmeId, paquet.seance.jourId);
+  await verifierExercices(accountId, [...new Set(paquet.series.map((s) => s.exerciceId))]);
+  return seanceRepository.restaurerSeance(depuisPaquet(accountId, paquet));
 }
