@@ -1,0 +1,46 @@
+// Journal alimentaire (lib/foods). Valeurs nutritionnelles pour 100 g.
+export const JOURNAL = {
+  RECHERCHE_MIN_CARACTERES: 2,
+  RECHERCHE_RESULTATS_MAX: 30,
+  RECHERCHE_DELAI_MS: 250,
+  RECENTS_MAX: 12,
+  RECENTS_LIGNES_LUES: 200,
+  FAVORIS_MAX: 60,
+  QUANTITE_DEFAUT_G: 100,
+  QUANTITES_RAPIDES_G: [50, 100, 150, 200],
+  QUANTITE_PAS_G: 10,
+  QUANTITE_MAX_G: 3000,
+  // 100 g de lipides purs = 900 kcal : rien ne peut dépasser.
+  KCAL_100G_MAX: 900,
+  MACRO_100G_MAX: 100,
+  NOM_MAX: 120,
+  // Saisie et navigation : jusqu'à un mois en arrière, jamais demain.
+  JOURS_PASSES_MAX: 30,
+  // Fin de chaque repas en minutes depuis minuit (heure locale) : le repas proposé par défaut.
+  FIN_REPAS_MIN: { matin: 630, midi: 900, collation: 1080 },
+  // Boost de classement : tes aliments avant ceux des bases publiques.
+  BONUS_PERSO: 2,
+} as const;
+
+// Open Food Facts : appelé par le serveur seulement, jamais à la frappe (10 recherches par minute et par IP).
+export const OPEN_FOOD_FACTS = {
+  URL_RECHERCHE: "https://search.openfoodfacts.org/search",
+  USER_AGENT: "HalterEgo/0.4 (+https://halterego.vercel.app)",
+  RESULTATS: 20,
+  DELAI_MS: 6000,
+  CACHE_JOURS: 7,
+  KJ_PAR_KCAL: 4.184,
+  TROP_DE_REQUETES: 429,
+} as const;
+
+// Repas libre (ADR-0005 § 4) : une ligne libre vaut 100 g d'elle-même, kcal et protéines = valeurs du repas.
+export const REPAS_LIBRE = {
+  QUANTITE_CONVENTION_G: 100,
+} as const;
+
+// Stock d'aliments (ADR-0005 § 5) : catégories et défaut du carnet (calculs-nutrition.js:93-94).
+export const STOCK = {
+  CATEGORIES: ["Protéines", "Féculents", "Fruits & légumes", "Produits laitiers", "Épicerie", "Snacks & boissons"],
+  CATEGORIE_DEFAUT: "Épicerie",
+  NOM_MAX: 120,
+} as const;
