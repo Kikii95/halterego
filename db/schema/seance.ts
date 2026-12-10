@@ -27,6 +27,7 @@ export const seance = pgTable(
     jourId: text("jour_id").notNull(),
     debutA: timestamp("debut_a", tz).notNull(),
     finA: timestamp("fin_a", tz),
+    notes: text("notes"),
     createdAt: timestamp("created_at", tz).notNull().defaultNow(),
   },
   (t) => [index("seance_account_debut_idx").on(t.accountId, t.debutA)],

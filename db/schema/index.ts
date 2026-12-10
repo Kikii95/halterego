@@ -5,3 +5,6 @@ export * from "./profil";
 export * from "./seance";
 export * from "./journal";
 export * from "./bilan";
+export * from "./programme";
+export * from "./stock";
+export * from "./propositions";

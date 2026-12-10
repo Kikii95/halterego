@@ -1,4 +1,4 @@
-import { date, doublePrecision, pgTable, timestamp, uuid } from "drizzle-orm/pg-core";
+import { date, doublePrecision, integer, pgTable, timestamp, uuid } from "drizzle-orm/pg-core";
 import { userAccount } from "./account";
 import { activiteEnum, objectifEnum, sexeEnum } from "./enums";
 
@@ -18,6 +18,11 @@ export const profil = pgTable("profil", {
   activite: activiteEnum("activite").notNull(),
   objectif: objectifEnum("objectif").notNull(),
   rythmePctSemaine: doublePrecision("rythme_pct_semaine"),
+  // Cible réglée à la main (ADR-0005 §3) : tout à null = cible calculée. Le bonus ne vaut que pour une base manuelle.
+  kcalManuelle: integer("kcal_manuelle"),
+  proteinesManuellesG: integer("proteines_manuelles_g"),
+  bonusSeanceKcal: integer("bonus_seance_kcal"),
+  tourBrasCm: doublePrecision("tour_bras_cm"),
   createdAt: timestamp("created_at", tz).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", tz).notNull().defaultNow(),
 });

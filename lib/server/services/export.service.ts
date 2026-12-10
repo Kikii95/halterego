@@ -38,7 +38,7 @@ function exportEntrainement({ programme, seances, series }: Entrainement) {
 type Journal = Awaited<ReturnType<typeof journalRepository.toutPourExport>>;
 type AlimentsPerso = Awaited<ReturnType<typeof alimentRepository.listerPerso>>;
 
-const pour100 = (r: { kcal: number; proteines: number; glucides: number; lipides: number }) => ({
+const pour100 = (r: { kcal: number; proteines: number; glucides: number | null; lipides: number | null }) => ({
   kcal: r.kcal,
   proteines: r.proteines,
   glucides: r.glucides,
