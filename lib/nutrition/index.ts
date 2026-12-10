@@ -3,7 +3,9 @@ export { cunningham, katchMcArdle, masseMaigreKg, metabolismeDeBase, mifflin } f
 export { repartirMacros } from "./macros";
 export { ageAu } from "./age";
 export { LIBELLE_ACTIVITE, LIBELLE_OBJECTIF, LIBELLE_SEXE } from "./libelles";
-export type { Activite, Cibles, EntreeNutrition, Etape, Objectif, Sexe } from "./types";
+export type { Activite, CibleDuJour, Cibles, EntreeNutrition, Etape, LigneRepasStock, Objectif, ProduitStock, ReglageCible, Sexe, SourceCible } from "./types";
+export { cibleDuJour } from "./cible-du-jour";
+export { ligneDepuisStock } from "./stock";
 export { entreeDepuisProfil, jourCalendaire, type ProfilNutrition } from "./profil";
 export { nombre, signe } from "./format";
 export { bilanHebdo, type BilanHebdo, type DepenseReference, type EntreeBilan } from "./bilan";
