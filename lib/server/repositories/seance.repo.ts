@@ -59,6 +59,42 @@ export async function supprimerSerie(id: string, accountId: string, database: DB
   await database.delete(serie).where(and(eq(serie.id, id), eq(serie.accountId, accountId)));
 }
 
+// Notes libres de la séance : dernière écriture gagne ; `null` les efface. Vrai si la séance du compte existe.
+export async function ecrireNotes(id: string, accountId: string, notes: string | null, database: DB = defaultDb): Promise<boolean> {
+  const rows = await database
+    .update(seance)
+    .set({ notes })
+    .where(and(eq(seance.id, id), eq(seance.accountId, accountId)))
+    .returning({ id: seance.id });
+  return rows.length > 0;
+}
+
+export interface SeanceComplete {
+  seance: SeanceRecord;
+  series: SerieRecord[];
+}
+
+// Suppression réelle (ADR-0005 §6) : rend la séance et ses séries, de quoi la recréer telle quelle par `restaurerSeance`.
+export async function supprimerSeance(id: string, accountId: string, database: DB = defaultDb): Promise<SeanceComplete | null> {
+  return database.transaction(async (tx) => {
+    const series = await seriesDeSeance(id, accountId, tx as unknown as DB);
+    const [supprimee] = await tx
+      .delete(seance)
+      .where(and(eq(seance.id, id), eq(seance.accountId, accountId)))
+      .returning();
+    return supprimee ? { seance: supprimee, series } : null;
+  });
+}
+
+// Réécrit une séance supprimée avec ses identifiants : rejouable, sans doublon. Vrai si la séance a été recréée.
+export async function restaurerSeance(paquet: SeanceComplete, database: DB = defaultDb): Promise<boolean> {
+  return database.transaction(async (tx) => {
+    const creees = await tx.insert(seance).values(paquet.seance).onConflictDoNothing({ target: seance.id }).returning({ id: seance.id });
+    if (paquet.series.length > 0) await tx.insert(serie).values(paquet.series).onConflictDoNothing({ target: serie.id });
+    return creees.length > 0;
+  });
+}
+
 // La dernière séance où au moins une série a été notée (rotation du programme, reprise d'une séance en cours).
 export async function derniereSeance(accountId: string, database: DB = defaultDb): Promise<SeanceRecord | null> {
   const avecSeries = exists(database.select({ un: sql`1` }).from(serie).where(eq(serie.seanceId, seance.id)));
@@ -170,6 +206,9 @@ export const seanceRepository = {
   terminerSeance,
   enregistrerSerie,
   supprimerSerie,
+  ecrireNotes,
+  supprimerSeance,
+  restaurerSeance,
   derniereSeance,
   seriesDeSeance,
   seriesPassees,
