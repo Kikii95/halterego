@@ -21,7 +21,13 @@ export const IMPORT_CARNET = {
   // Jeu « volume » du banc : 3 journées de 17 créneaux au plus.
   LIMITES_CRENEAUX: { JOURNEES_MAX: 14, PAR_JOURNEE_MAX: 40 },
   // Jeu « volume » : 300 séances, 1 825 repas, 300 produits, 450 pesées, 102 séances à proposer ; limites ~10 fois plus.
-  LIMITES_COLLECTIONS: { SEANCES: 3_000, REPAS: 20_000, STOCK: 3_000, PESEES: 5_000, SEANCES_A_PROPOSER: 1_000 },
+  LIMITES_COLLECTIONS: {
+    SEANCES: 3_000,
+    REPAS: 20_000,
+    STOCK: 3_000,
+    PESEES: 5_000,
+    SEANCES_A_PROPOSER: 1_000,
+  },
   // Le jeu « volume » pèse 740 Ko : 4 Mio, soit 5 fois plus, sous la limite de corps d'une fonction Vercel (4,5 Mo).
   TAILLE_MAX_OCTETS: 4 * 1024 * 1024,
 } as const;
@@ -29,4 +35,24 @@ export const IMPORT_CARNET = {
 // Séances à proposer (ADR-0005 § 7) : le geste se cherche sur YouTube (carnet, calculs-seances.js:5).
 export const PROPOSITIONS = {
   RECHERCHE_VIDEO: "https://www.youtube.com/results?search_query=",
+} as const;
+
+// Conversion de l'export du carnet en lignes prêtes à écrire (lib/import/carnet).
+export const IMPORT_CARNET_CONVERSION = {
+  PROGRAMME_NOM: "Carnet muscu",
+  PROGRAMME_DESCRIPTION: "Programme repris du carnet muscu à l'import.",
+  // Séance sans heure de début notée : midi, heure de Paris.
+  HEURE_SEANCE_DEFAUT: 12,
+  // Séance sans heure de fin : une série toutes les deux minutes à partir du début.
+  PAS_SERIE_S: 120,
+  // Case cochée du carnet (échauffement, cardio) : une série à 0 × 0, une seule à cocher.
+  SERIES_CASE_COCHEE: 1,
+  REPS_CASE_COCHEE: 1,
+  // Repas sans créneau lisible ni heure : le milieu de journée.
+  REPAS_DEFAUT: "midi",
+  NOM_REPAS_DEFAUT: "Repas",
+  // Le carnet compte les jours de semaine de 0 (dimanche) à 6 ; HaltèrEgo de 1 (lundi) à 7 (dimanche).
+  DIMANCHE_CARNET: 0,
+  CRENEAUX_REPAS: { "Petit-déj": "matin", Midi: "midi", Collation: "collation", Soir: "soir" },
+  MS_PAR_S: 1000,
 } as const;
