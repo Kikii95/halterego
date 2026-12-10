@@ -3,14 +3,19 @@ import { db as defaultDb, type DB } from "@/db/client";
 import {
   alimentPerso,
   bilan,
+  exercicePerso,
   favori,
   ligneRepas,
   pesee,
+  planningJour,
+  produitStock,
   profil,
   programmeActif,
+  programmePerso,
   pushSubscription,
   rechercheOff,
   seance,
+  seanceAProposer,
   serie,
   userAccount,
 } from "@/db/schema";
@@ -28,6 +33,11 @@ export async function deleteAllData(accountId: string, database: DB = defaultDb)
     await tx.delete(favori).where(eq(favori.accountId, accountId));
     await tx.delete(alimentPerso).where(eq(alimentPerso.accountId, accountId));
     await tx.delete(pesee).where(eq(pesee.accountId, accountId));
+    await tx.delete(planningJour).where(eq(planningJour.accountId, accountId));
+    await tx.delete(programmePerso).where(eq(programmePerso.accountId, accountId));
+    await tx.delete(exercicePerso).where(eq(exercicePerso.accountId, accountId));
+    await tx.delete(produitStock).where(eq(produitStock.accountId, accountId));
+    await tx.delete(seanceAProposer).where(eq(seanceAProposer.accountId, accountId));
     await tx.delete(bilan).where(eq(bilan.accountId, accountId));
     // Les recherches Open Food Facts disent ce que tu manges : application mono-compte, le cache part avec tes données.
     await tx.delete(rechercheOff);
