@@ -29,8 +29,8 @@ export async function modifierQuantite(id: string, accountId: string, quantiteG:
 }
 
 // Repas libre (ADR-0005 §4) : une ligne vaut 100 g d'elle-même, glucides et lipides absents.
-const SOURCE_LIBRE = "libre";
-const REF_LIBRE = "libre";
+const SOURCE_LIBRE = REPAS_LIBRE.SOURCE;
+const REF_LIBRE = REPAS_LIBRE.REF;
 
 export type RepasLibre = Pick<LigneRepasRecord, "id" | "accountId" | "jour" | "repas" | "nom" | "kcal" | "proteines"> & { createdAt?: Date };
 
