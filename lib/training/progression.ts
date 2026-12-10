@@ -1,11 +1,15 @@
 import { nombre } from "@/lib/nutrition";
-import type { Creneau, Etape, Proposition, SerieNotee } from "./types";
+import type { Creneau, Etape, Proposition, SerieNotee, Unite } from "./types";
 
 // Double progression : on monte les répétitions dans la fourchette, puis la charge quand toutes les séries
 // touchent le haut, et on repart du bas. Ajouter des reps ou de la charge donne la même hypertrophie
 // (Plotkin 2022, PeerJ 10:e14142). Règle appliquée à la dernière séance où l'exercice a été fait.
 
 export const SOURCE_PROGRESSION = "Double progression · Plotkin D et al., PeerJ 2022;10:e14142.";
+
+// Un exercice en secondes avance par paliers de 5 s (choix maison : une seconde de plus par séance serait
+// sans effet), et ne monte jamais de charge : au haut de la fourchette on maintient.
+const PAS_DUREE_S = 5;
 
 const kg = (n: number) => `${nombre(n, 2)} kg`;
 const reps = (series: readonly SerieNotee[]) => series.map((s) => s.reps).join(" · ");
@@ -46,11 +50,25 @@ function monte(creneau: Creneau, charge: number, increment: number, derniere: Et
   };
 }
 
+function maintien(creneau: Creneau, charge: number, derniere: Etape): Proposition {
+  return {
+    chargeKg: charge,
+    repsCible: creneau.repsMax,
+    motif: "maintien",
+    etapes: [
+      derniere,
+      { nom: "Règle", formule: `toutes les séries à ${creneau.repsMax} s, le haut de la fourchette`, resultat: "pas de charge en plus" },
+      { nom: "Objectif", formule: `garder ${creneau.repsMax} s sur chaque série`, resultat: `${creneau.repsMax} s` },
+    ],
+  };
+}
+
 export function proposer(
   creneau: Creneau,
   derniereSeance: readonly SerieNotee[],
   incrementKg: number,
   chargeDepart: number | null,
+  unite: Unite = "reps",
 ): Proposition {
   if (derniereSeance.length === 0) return premiere(creneau, chargeDepart);
   const travail = seriesDeTravail(derniereSeance);
@@ -61,11 +79,14 @@ export function proposer(
   };
   const toutesAuHaut =
     travail.series.length >= creneau.series && travail.series.every((s) => s.reps >= creneau.repsMax);
+  if (toutesAuHaut && unite === "s") return maintien(creneau, travail.charge, derniere);
   if (toutesAuHaut) return monte(creneau, travail.charge, incrementKg, derniere);
 
   const plusFaible = Math.min(...travail.series.map((s) => s.reps));
   const consolide = plusFaible < creneau.repsMin;
-  const repsCible = consolide ? creneau.repsMin : Math.min(creneau.repsMax, plusFaible + 1);
+  const pas = unite === "s" ? PAS_DUREE_S : 1;
+  const mot = unite === "s" ? "s" : "reps";
+  const repsCible = consolide ? creneau.repsMin : Math.min(creneau.repsMax, plusFaible + pas);
   return {
     chargeKg: travail.charge,
     repsCible,
@@ -74,8 +95,8 @@ export function proposer(
       derniere,
       consolide
         ? { nom: "Règle", formule: `sous le bas de la fourchette (${creneau.repsMin})`, resultat: "même charge" }
-        : { nom: "Règle", formule: `série la plus faible ${plusFaible} reps, sous le haut (${creneau.repsMax})`, resultat: "une rep de plus" },
-      { nom: "Objectif", formule: `${kg(travail.charge)} × ${repsCible} sur chaque série`, resultat: `${repsCible} reps` },
+        : { nom: "Règle", formule: `série la plus faible ${plusFaible} ${mot}, sous le haut (${creneau.repsMax})`, resultat: unite === "s" ? `${pas} s de plus` : "une rep de plus" },
+      { nom: "Objectif", formule: `${kg(travail.charge)} × ${repsCible} sur chaque série`, resultat: `${repsCible} ${mot}` },
     ],
   };
 }

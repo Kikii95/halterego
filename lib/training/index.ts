@@ -1,4 +1,14 @@
-export { CATALOGUE, LIBELLE_CHARGE, LIBELLE_MUSCLE, exercice, exerciceConnu } from "./catalogue";
+export {
+  CATALOGUE,
+  CATALOGUE_DU_CODE,
+  LIBELLE_CHARGE,
+  LIBELLE_MUSCLE,
+  catalogueAvec,
+  exercice,
+  exerciceConnu,
+  exerciceRequis,
+  uniteDe,
+} from "./catalogue";
 export { PROGRAMMES, jourDe, programme } from "./programmes";
 export { volumeHebdo, volumeJour, type Volume } from "./volume";
 export { comptePourRecord, e1rm, estRecord, meilleureE1rm } from "./e1rm";
@@ -12,7 +22,25 @@ export {
   reposS,
   type ExercicePlan,
   type HistoriqueExercice,
+  type OptionsPlan,
 } from "./plan";
+export {
+  deroulerEtape,
+  etapesDeSeance,
+  reposApresSerie,
+  type EtapeSeance,
+  type ExerciceEtape,
+  type SerieAFaire,
+} from "./etapes";
+export {
+  etatDuJour,
+  numeroJourSemaine,
+  semaine,
+  type EtatJour,
+  type JourDeLaSemaine,
+  type PlanningSemaine,
+  type SeanceDuJour,
+} from "./semaine";
 export { bilanSeance, dureeMin, type Bilan, type LigneBilan, type SerieBilan } from "./bilan";
 export { disquesParCote, type Chargement } from "./disques";
 export type * from "./types";

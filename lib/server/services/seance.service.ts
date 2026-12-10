@@ -96,7 +96,7 @@ export async function getEtatSeance(accountId: string, maintenant = new Date()):
     historique(accountId, jour, jourEnCours ? (enCours?.id ?? null) : null),
     semaineAllegeeJusquA(accountId, aujourdHui),
   ]);
-  const exercices = planJour(jour, passe, semaineAllegee != null);
+  const exercices = planJour(jour, passe, { semaineAllegee: semaineAllegee != null });
   return {
     programme: prog,
     jour,
