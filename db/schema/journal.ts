@@ -1,11 +1,12 @@
 import { sql } from "drizzle-orm";
 import { check, date, doublePrecision, index, jsonb, pgTable, primaryKey, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import { REPAS_LIBRE } from "@/core/constants";
 import { userAccount } from "./account";
 import { repasEnum, sourceAlimentEnum } from "./enums";
 
-// Convention du repas libre : une ligne vaut 100 g d'elle-même (littéraux nommés ici, core/constants.ts étant au lot L01).
+// Convention du repas libre : une ligne vaut 100 g d'elle-même (quantité dans core/constants.ts, source : valeur d'énum).
 const SOURCE_LIBRE = "libre";
-const QUANTITE_LIBRE_G = 100;
+const QUANTITE_LIBRE_G = REPAS_LIBRE.QUANTITE_CONVENTION_G;
 
 const tz = { withTimezone: true } as const;
 
