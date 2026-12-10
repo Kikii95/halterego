@@ -10,5 +10,6 @@ Plan complet et sources : https://claude.ai/artifact/WdU6kKSLtBEHgyf2CpD7qE
 | 🟡 **P3 Séances** (codée le 21/10, à valider en salle) | Exercices FR, 3 programmes, carnet hors ligne, double progression, e1RM | Une séance notée en mode avion se synchronise sans perte |
 | 🟡 **P4 Journal alimentaire** (codé le 21/10, à valider en vrai) | CIQUAL, Open Food Facts (serveur + cache), favoris, pesée | Une journée complète notée en moins de 2 minutes |
 | 🟡 **P5 Bilan et boucle** (codée le 21/10 ; simulateur ✅, dogfood à faire) | Tendance EMA, dépense adaptative, bilan du dimanche, plateau, deload | Simulateur à ±50 kcal, dogfood sans friction bloquante |
+| ⬜ **P6 Relève du carnet** (décidée le 10/12) | Parité de fonctions avec le carnet Artifact, connecteur MCP distant, import unique | Une semaine complète tenue dans HaltèrEgo seul, conversation comprise |
 
 Après le MVP : scan de code-barres, import CSV Hevy / Strong, recettes, pont sommeil, records, poids Apple Santé.

@@ -5,7 +5,20 @@
 - Pour lui seul (ADR-0002). Scan de code-barres après le MVP.
 - Pesée : rappel du matin proposé, jamais obligatoire ; l'appli tolère les jours sans pesée.
 
+## Décisions de Killian (10/12/2026)
+
+- À terme, HaltèrEgo seul : le carnet « Carnet Muscu » (page Artifact, source `design/carnet-muscu/`) n'est qu'une étape.
+- Pas de synchronisation dans les deux sens : une seule base, un connecteur MCP distant ajouté à claude.ai pour piloter
+  l'appli depuis une conversation (téléphone compris), puis un import unique du carnet.
+- Condition : HaltèrEgo a d'abord toutes les fonctions du carnet, qui est la référence d'usage (seul outil testé en vrai).
+
 ## À faire
+
+- [ ] P6 : tableau de parité carnet / HaltèrEgo (chaque fonction du carnet : déjà là, autrement, absente)
+- [ ] P6 : écarts pressentis à confirmer : cible à la main et bonus des jours de séance, stock d'aliments, programmes
+      personnels avec variantes et supersets, séances à proposer avec PDF, dossier d'études
+- [ ] P6 : connecteur MCP distant (prouver d'abord qu'il répond depuis l'appli Claude du téléphone)
+- [ ] P6 : import unique de l'export du carnet (`Copier l'export`), puis bascule
 
 - [x] P1 : `/da` avant tout écran (le thème actuel est provisoire)
 - [x] P2 : profil + moteur nutrition ; ajouter les nouvelles tables à l'export et à l'effacement

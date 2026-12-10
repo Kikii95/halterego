@@ -1,5 +1,13 @@
 # Changelog
 
+## Non publié — 10/12/2026
+
+Hors appli : la page Artifact « Carnet Muscu » passe à la DA « l'instrument ». Source dans `design/carnet-muscu/`.
+
+- Quatre vues (Séance, Nutrition, Suivi, Repères) et Réglages, assemblées en un seul fichier ; banc local de contrôle.
+- Programmes et séances à proposer lus en base ; une séance s'exporte en PDF au format téléphone.
+- Le dossier est exclu du lint de l'appli : il a ses propres contrôles.
+
 ## Non publié — 22/10/2026
 
 DA v2 : « l'instrument » tenu sur les 24 écrans, de 390 px à la 4K (4 passes jugées, 7,5/10).
