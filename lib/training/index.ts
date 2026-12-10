@@ -24,6 +24,14 @@ export {
   type HistoriqueExercice,
   type OptionsPlan,
 } from "./plan";
+export {
+  deroulerEtape,
+  etapesDeSeance,
+  reposApresSerie,
+  type EtapeSeance,
+  type ExerciceEtape,
+  type SerieAFaire,
+} from "./etapes";
 export { bilanSeance, dureeMin, type Bilan, type LigneBilan, type SerieBilan } from "./bilan";
 export { disquesParCote, type Chargement } from "./disques";
 export type * from "./types";
