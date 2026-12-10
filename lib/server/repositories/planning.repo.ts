@@ -43,4 +43,13 @@ export async function ajouterJours(lignes: readonly NewPlanningJour[], database:
   return rows.length;
 }
 
-export const planningRepository = { planningDuProgramme, definirJour, retirerJour, ajouterJours };
+// Export des données : tout le planning du compte, tous programmes confondus.
+export async function toutLePlanning(accountId: string, database: DB = defaultDb): Promise<PlanningJourRecord[]> {
+  return database
+    .select()
+    .from(planningJour)
+    .where(eq(planningJour.accountId, accountId))
+    .orderBy(asc(planningJour.programmeId), asc(planningJour.jourSemaine));
+}
+
+export const planningRepository = { planningDuProgramme, definirJour, retirerJour, ajouterJours, toutLePlanning };
