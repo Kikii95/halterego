@@ -1,0 +1,87 @@
+// Suite du dossier des études : sections 6 à 9, les dix-neuf sources numérotées et la note de fin, contenu inchangé.
+export const ETUDES_SECTIONS_2 = [
+  {
+    id: "charge", titre: "Charges lourdes ou légères", niveau: "solide",
+    verdict: "De 6 à 30 reps, le muscle grossit pareil si la série finit près de l'échec. Le lourd donne plus de force maximale.",
+    colonnes: ["Plage", "Muscle", "Force max", "Avis"],
+    lignes: [
+      ["Lourd, 8 reps ou moins", "Équivalent", "Meilleure", ["Gros exos, articulations à ménager", "o"]],
+      ["Modéré, 8 à 15 reps", "Équivalent", "Bonne", ["Le plus pratique", "g"]],
+      ["Léger, plus de 15 reps", "Équivalent si à l'échec", "Moindre", ["Très pénible, utile en isolation", "o"]],
+    ],
+    textes: ["La méta-analyse de 2017 conclut que le muscle se développe sur un large éventail de charges, les charges lourdes gardant l'avantage en force maximale [11]. Une méta-analyse en réseau de 2021, limitée aux séries menées à l'échec, confirme l'égalité pour le muscle et l'avantage du lourd et du modéré pour la force [12]."],
+    notes: [],
+    pourToi: "Tes fourchettes (6-10 sur les gros exos, 8-15 ailleurs) sont dans la zone la plus rentable en temps.",
+    sources: [11, 12],
+  },
+  {
+    id: "tempo", titre: "Tempo des répétitions", niveau: "moyen",
+    verdict: "Entre 2 et 8 secondes par répétition, le tempo ne change presque rien. Monter franchement, descendre en contrôle.",
+    colonnes: ["Méthode", "Ce qu'on sait", "Avis"],
+    lignes: [
+      ["Montée franche, descente contrôlée (2-3 s)", "Dans la plage efficace, charge et reps maximales", ["Par défaut", "g"]],
+      ["Descente lente (4 s et plus)", "Pas de gain de muscle démontré par rapport à 2 s ; moins de reps à charge égale", ["Utile pour apprendre un geste", "o"]],
+      ["Montée lente volontaire", "Aucun avantage montré ; oblige à baisser la charge", ["Sans intérêt", "o"]],
+      ["Lent dans les deux sens (10 s et plus par rep)", "Probablement moins efficace", ["À éviter", "r"]],
+      ["Explosif dans les deux sens (descente lâchée)", "Peu étudié ; la phase de descente n'est plus freinée par le muscle", ["À éviter", "r"]],
+    ],
+    textes: ["La méta-analyse de 2015 trouve des résultats similaires pour des répétitions de 0,5 à 8 secondes [13]. Une revue de 2024 sur la technique retient 2 à 8 secondes par répétition et insiste davantage sur l'amplitude, en particulier le travail en position étirée [14]. Les travaux récents qui séparent montée et descente vont dans le même sens : ralentir volontairement l'une ou l'autre ne rapporte pas grand-chose [15]."],
+    notes: ["Une répétition ralentit toute seule en fin de série : c'est la fatigue, pas un tempo choisi, et c'est normal. Les deux dernières lignes du tableau reposent surtout sur le raisonnement, faute d'essais."],
+    pourToi: "Pousse ou tire franchement, redescends en 2 secondes environ, sans rebond ni élan. Ne compte pas les secondes.",
+    sources: [13, 14, 15],
+  },
+  {
+    id: "repos", titre: "Temps de repos entre séries", niveau: "moyen",
+    verdict: "Se reposer plus de 60 secondes donne un petit avantage. Au-delà de 90 secondes, plus de différence mesurable pour le muscle.",
+    colonnes: ["Repos", "Effet sur le muscle", "Avis"],
+    lignes: [
+      ["Moins de 60 s", "Légèrement moins bon : moins de reps aux séries suivantes", ["Seulement si pressé", "o"]],
+      ["60 à 90 s", "Bon compromis", ["Exos d'isolation", "g"]],
+      ["2 à 3 min", "Équivalent à 90 s, plus de charge possible", ["Gros exos", "g"]],
+      ["Plus de 3 min", "Pas de gain en plus", ["Utile en force pure", "o"]],
+    ],
+    textes: ["La méta-analyse bayésienne de 2024 (9 études) conclut à un petit bénéfice des repos de plus de 60 secondes, sans écart appréciable au-delà de 90 secondes [16]. Les intervalles de confiance se recouvrent largement : l'effet est faible et incertain."],
+    notes: [],
+    pourToi: "Garde 60 s sur les curls et élévations, 90 à 120 s sur les développés et le squat. Si une série chute de plus de 3-4 reps, ajoute 30 s.",
+    sources: [16],
+  },
+  {
+    id: "superset", titre: "Supersets", niveau: "moyen",
+    verdict: "Mêmes gains de muscle et de force qu'en séries classiques, pour des séances nettement plus courtes. Plus dur à encaisser.",
+    colonnes: ["Type", "Intérêt", "Avis"],
+    lignes: [
+      ["Muscles opposés (biceps + triceps, pecs + dos)", "Un muscle récupère pendant que l'autre travaille", ["Le meilleur choix", "g"]],
+      ["Muscles sans rapport (épaules + mollets)", "Gain de temps, peu d'interférence", ["Très bien", "g"]],
+      ["Même muscle (curl + curl)", "Le second exo perd beaucoup de reps", ["Occasionnel", "o"]],
+      ["Deux gros exos (squat + rowing lourd)", "Essoufflement, technique qui se dégrade", ["À éviter", "r"]],
+    ],
+    textes: ["La méta-analyse de 2025 (19 études, 313 participants) trouve un nombre de reps et un volume comparables, des séances plus courtes, davantage de lactate et d'effort perçu, et des adaptations à long terme similaires [17]. Un essai sur 43 pratiquants entraînés obtient les mêmes épaisseurs musculaires avec des séances 36 % plus courtes [18]. Un autre essai rappelle que le superset réduit presque de moitié la durée, au prix d'une forte demande métabolique [19]."],
+    notes: ["Les deux dernières lignes du tableau viennent de la logique des études et de la pratique, pas d'essais dédiés."],
+    pourToi: "Ton superset curl incliné + extension nuque est du bon type. Tu peux en ajouter un (curl marteau + dips) si la séance Haut B déborde.",
+    sources: [17, 18, 19],
+  },
+];
+
+export const ETUDES_SOURCES = [
+  ["Garthe et al., 2013. Intervention nutritionnelle chez des athlètes d'élite.", "https://pubmed.ncbi.nlm.nih.gov/23679146/", "PubMed"],
+  ["Helms et al., 2023. Petits et grands surplus énergétiques chez des pratiquants entraînés.", "https://pubmed.ncbi.nlm.nih.gov/37914977/", "PubMed"],
+  ["Morton et al., 2018. Supplémentation en protéines et musculation, méta-analyse.", "https://pubmed.ncbi.nlm.nih.gov/28698222/", "PubMed"],
+  ["Nunes et al., 2022. Apport en protéines et masse musculaire, méta-analyse.", "https://pmc.ncbi.nlm.nih.gov/articles/PMC8978023", "PMC"],
+  ["Schoenfeld, Ogborn, Krieger, 2017. Volume hebdomadaire et masse musculaire.", "https://www.pubmed.gov/27433992/", "PubMed"],
+  ["Baz-Valle et al., 2022. Volumes d'entraînement et hypertrophie.", "https://pmc.ncbi.nlm.nih.gov/articles/PMC8884877", "PMC"],
+  ["Schoenfeld, Grgic, Krieger, 2019. Fréquence et hypertrophie, 25 études.", "https://www.pubmed.gov/30558493/", "PubMed"],
+  ["Schoenfeld, Ogborn, Krieger, 2016. Fréquence d'entraînement et hypertrophie.", "https://pubmed.ncbi.nlm.nih.gov/27102172/", "PubMed"],
+  ["Refalo et al., 2023. Proximité de l'échec et hypertrophie.", "https://pubmed.ncbi.nlm.nih.gov/36334240/", "PubMed"],
+  ["Robinson et al., 2024. Reps en réserve, force et hypertrophie, méta-régressions.", "https://rke.abertay.ac.uk/en/publications/exploring-the-dose-response-relationship-between-estimated-resist/", "Abertay"],
+  ["Schoenfeld et al., 2017. Charges légères contre charges lourdes.", "https://pubmed.ncbi.nlm.nih.gov/28834797/", "PubMed"],
+  ["Lopez et al., 2021. Charge, hypertrophie et force, méta-analyse en réseau.", "https://pubmed.ncbi.nlm.nih.gov/33433148/", "PubMed"],
+  ["Schoenfeld, Ogborn, Krieger, 2015. Durée des répétitions et hypertrophie.", "https://pubmed.ncbi.nlm.nih.gov/25601394/", "PubMed"],
+  ["Androulakis Korakakis et al., 2024. Technique d'exécution et hypertrophie, revue narrative.", "https://pmc.ncbi.nlm.nih.gov/articles/PMC10801605/", "PMC"],
+  ["Stronger by Science, 2025. Présentation d'une méta-analyse séparant montée et descente.", "https://www.strongerbyscience.com/tempo-for-muscle/", "Article"],
+  ["Singer et al., 2024. Temps de repos et hypertrophie, méta-analyse bayésienne.", "https://pubmed.ncbi.nlm.nih.gov/39205815/", "PubMed"],
+  ["Zhang et al., 2025. Supersets contre séries classiques, méta-analyse.", "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC12011898/", "PMC"],
+  ["Burke et al. Supersets contre séries classiques chez des pratiquants entraînés.", "https://rgu-repository.worktribe.com/output/2934908/less-time-same-gains-comparison-of-superset-vs-traditional-set-training-on-muscular-adaptations", "RGU"],
+  ["Iversen et al., 2024. Supersets en entraînement corps entier, essai randomisé.", "https://pubmed.ncbi.nlm.nih.gov/39072654/", "PubMed"],
+];
+
+export const ETUDES_NOTE_FIN = "Ces études portent surtout sur de jeunes adultes, souvent des hommes, sur 6 à 12 semaines. Elles donnent des moyennes : ta réponse individuelle peut s'en écarter, d'où l'intérêt de suivre tes propres chiffres. Les « Pour toi » sont des conseils de coach déduits de ces résultats, pas des conclusions d'études.";

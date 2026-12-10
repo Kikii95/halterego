@@ -1,0 +1,168 @@
+/* Coquille : en-tête à l'emblème, bande d'état, barre du bas au pouce, colonne à gauche dès 64 em. */
+.cadre {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: "tete" "principal";
+  grid-template-rows: auto 1fr;
+  min-height: 100dvh;
+  padding-bottom: calc(var(--haut-nav) + env(safe-area-inset-bottom, 0px));
+}
+.entete {
+  grid-area: tete;
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.5rem var(--gouttiere);
+  background: rgb(11 11 12 / 0.86);
+  -webkit-backdrop-filter: blur(0.75rem);
+  backdrop-filter: blur(0.75rem);
+  border-bottom: 1px solid var(--filet);
+}
+.marque { display: inline-flex; align-items: center; gap: 0.75rem; min-height: var(--cible); text-decoration: none; }
+.marque__embleme {
+  width: 2.25rem;
+  height: 2.25rem;
+  padding: 0.3rem;
+  border-radius: var(--rayon-bouton);
+  background: var(--surface-haute);
+  border: 1px solid var(--filet);
+}
+.embleme__barre { fill: var(--texte); }
+.embleme__axe { fill: var(--texte-3); }
+.embleme__point { fill: var(--signal); filter: var(--lueur-fine); transform-box: fill-box; transform-origin: center; }
+.marque__nom { font-weight: 600; letter-spacing: -0.02em; font-size: 1.0625rem; }
+.entete__droite { display: flex; align-items: center; gap: 0.5rem; }
+.synchro { font-family: var(--font-chiffre); font-size: 0.75rem; color: var(--texte-3); display: inline-flex; align-items: center; gap: 0.4rem; }
+.synchro::before { content: ""; width: 0.4rem; height: 0.4rem; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--texte-3); }
+.synchro[data-etat="synchro"]::before { background: var(--signal); box-shadow: var(--lueur); }
+.synchro[data-etat="local"]::before { border-radius: 1px; transform: rotate(45deg); background: var(--texte-3); box-shadow: none; }
+#lien-reglages[aria-current="page"] { color: var(--signal-texte); border-color: var(--signal-bord); }
+
+/* ---------- Navigation : barre du bas au pouce ---------- */
+.navigation {
+  position: fixed;
+  z-index: 20;
+  inset: auto 0 0 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  height: calc(var(--haut-nav) + env(safe-area-inset-bottom, 0px));
+  padding: 0 env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
+  background: rgb(11 11 12 / 0.92);
+  -webkit-backdrop-filter: blur(0.875rem);
+  backdrop-filter: blur(0.875rem);
+  border-top: 1px solid var(--filet);
+}
+.nav-lien {
+  position: relative;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 0.25rem;
+  min-height: var(--cible);
+  font-size: 0.75rem;
+  color: var(--texte-3);
+  text-decoration: none;
+  transition: color 0.2s;
+}
+.nav-lien::before {
+  content: "";
+  position: absolute;
+  top: -1px;
+  left: 30%;
+  right: 30%;
+  height: 2px;
+  background: var(--signal);
+  box-shadow: var(--lueur);
+  opacity: 0;
+  transform: scaleX(0.3);
+  transition: opacity 0.25s, transform 0.35s var(--courbe-sortie);
+}
+.nav-lien[aria-current="page"] { color: var(--texte); }
+.nav-lien[aria-current="page"] .picto { color: var(--signal); filter: var(--lueur-fine); }
+.nav-lien[aria-current="page"]::before { opacity: 1; transform: none; }
+@media (hover: hover) { .nav-lien:hover { color: var(--texte); } }
+
+/* ---------- Principal et bande d'état ---------- */
+.principal {
+  grid-area: principal;
+  display: grid;
+  align-content: start;
+  gap: clamp(1rem, 2.5vw, 1.75rem);
+  width: min(100%, var(--largeur-max));
+  margin-inline: auto;
+  padding: 0.75rem var(--gouttiere) 2rem;
+  min-width: 0;
+}
+.bande {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  border: 1px solid var(--filet);
+  border-radius: var(--rayon-bouton);
+  background: var(--creux);
+  overflow: hidden;
+}
+.bande a {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  min-height: var(--cible);
+  padding: 0.25rem 0.875rem;
+  text-decoration: none;
+  font-size: 0.875rem;
+  color: var(--texte-2);
+  min-width: 0;
+  transition: background-color 0.2s;
+}
+.bande .pastille { padding: 0; border: 0; font-size: 0.75rem; font-family: var(--font-chiffre); text-transform: uppercase; letter-spacing: 0.06em; }
+.bande__texte { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--texte); }
+.bande__compte { color: var(--texte-2); font-size: 0.8125rem; white-space: nowrap; }
+@media (max-width: 29.99em) { .bande__seance--compte .bande__texte { display: none; } }
+.bande__nutrition { border-left: 1px solid var(--filet); white-space: nowrap; }
+.bande__nutrition .chiffre { color: var(--texte); font-size: 0.9375rem; }
+@media (hover: hover) { .bande a:hover { background: var(--surface); } }
+
+.vue { display: grid; gap: clamp(1rem, 2.5vw, 1.75rem); min-width: 0; }
+.entete-ecran { display: grid; gap: 0.75rem; padding-bottom: 0.75rem; border-bottom: 1px solid var(--filet); }
+
+/* ---------- Dès 64 em : colonne de navigation à gauche, toute la largeur ---------- */
+@media (min-width: 64em) {
+  .cadre {
+    grid-template-columns: var(--largeur-nav) minmax(0, 1fr);
+    grid-template-areas: "tete tete" "nav principal";
+    padding-bottom: 0;
+  }
+  .navigation {
+    grid-area: nav;
+    position: sticky;
+    inset: 3.75rem auto auto;
+    align-self: start;
+    display: grid;
+    grid-template-columns: 1fr;
+    align-content: start;
+    gap: 0.25rem;
+    height: auto;
+    padding: 1.25rem 0.75rem;
+    background: none;
+    backdrop-filter: none;
+    border-top: 0;
+  }
+  .nav-lien {
+    display: flex;
+    justify-content: flex-start;
+    gap: 0.875rem;
+    padding: 0.5rem 0.875rem;
+    font-size: 0.9375rem;
+    border-radius: var(--rayon-bouton);
+    border: 1px solid transparent;
+  }
+  .nav-lien::before { top: 20%; bottom: 20%; left: -0.75rem; right: auto; width: 2px; height: auto; transform: scaleY(0.3); }
+  .nav-lien[aria-current="page"] { background: var(--surface); border-color: var(--filet); }
+  .principal { padding-top: 1.25rem; padding-inline: clamp(1rem, 2vw, 2.5rem) var(--gouttiere); }
+  .annonce { bottom: 1.5rem; }
+}

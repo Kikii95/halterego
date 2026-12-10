@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Carnet Muscu</title>
+<meta name="claude:search" content="Carnet de musculation et de nutrition en quatre vues. Séance du jour : un exercice déplié à la fois avec charge, reps, rappel de la dernière fois, variante si le poste est pris, et minuteur de repos en anneau ; la semaine porte le planning. Nutrition du jour, suivi de la progression et du poids, repères tirés des études et séances à proposer, à copier ou à télécharger en PDF. Thème sombre d'instrument de mesure, un seul accent.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&family=Hanken+Grotesk:wght@200;300;400;500;600&display=swap" rel="stylesheet">
+<style>
+/*CSS*/
+</style>
+</head>
+<body class="fond">
+<div class="cadre">
+  <header class="entete">
+    <a class="marque" href="#seance" id="marque" aria-label="Carnet Muscu : ouvrir la séance">
+      <svg class="marque__embleme" viewBox="0 0 512 512" aria-hidden="true" focusable="false">
+        <rect class="embleme__barre" x="112" y="112" width="68" height="288" rx="34"/>
+        <rect class="embleme__barre" x="332" y="112" width="68" height="288" rx="34"/>
+        <rect class="embleme__axe" x="180" y="236" width="152" height="40" rx="8"/>
+        <circle class="embleme__point" cx="256" cy="256" r="30"/>
+      </svg>
+      <span class="marque__nom">Carnet Muscu</span>
+    </a>
+    <div class="entete__droite">
+      <span class="synchro" id="synchro" role="status"></span>
+      <a class="btn-picto" href="#reglages" id="lien-reglages" data-lien-vue="reglages" aria-label="Réglages"><span data-picto="reglages"></span></a>
+    </div>
+  </header>
+
+  <nav class="navigation" aria-label="Destinations">
+    <a class="nav-lien" href="#seance" id="nav-seance" data-lien-vue="seance"><span data-picto="seance"></span><span>Séance</span></a>
+    <a class="nav-lien" href="#nutrition" id="nav-nutrition" data-lien-vue="nutrition"><span data-picto="nutrition"></span><span>Nutrition</span></a>
+    <a class="nav-lien" href="#suivi" id="nav-suivi" data-lien-vue="suivi"><span data-picto="suivi"></span><span>Suivi</span></a>
+    <a class="nav-lien" href="#reperes" id="nav-reperes" data-lien-vue="reperes"><span data-picto="reperes"></span><span>Repères</span></a>
+  </nav>
+
+  <main class="principal" id="principal">
+    <div class="bande" role="group" aria-label="Aujourd'hui">
+      <a class="bande__seance" id="bande-seance" href="#seance"></a>
+      <a class="bande__nutrition" id="bande-nutrition" href="#nutrition"><span id="bande-kcal-mot">reste</span><span class="chiffre" id="bande-kcal">–</span><span>kcal</span></a>
+    </div>
+    <p class="statut" id="statut" role="status"></p>
+
+    <section class="vue vue-seance" id="vue-seance" data-vue="seance" aria-labelledby="seance-titre" hidden>
+      <header class="seance-tete" id="seance-tete"></header>
+      <div class="seance-semaine" id="seance-semaine"></div>
+      <div class="seance-corps">
+        <div class="seance-principal">
+          <div class="seance-liste" id="seance-liste"></div>
+          <div class="seance-pied">
+            <label class="champ-libelle" for="seance-notes">Notes de séance</label>
+            <textarea class="champ champ--notes" id="seance-notes" rows="3" placeholder="Sensations, douleurs, exo sauté…"></textarea>
+            <button class="btn btn--inverse btn--large" type="button" id="seance-terminer">Terminer la séance</button>
+            <p class="statut" id="seance-statut" role="status"></p>
+            <p class="note-bas">Valide une série : elle est enregistrée et le repos démarre. Reps vides = celles de la dernière fois.</p>
+          </div>
+        </div>
+        <aside class="seance-cote" aria-label="Exercice en cours et repos">
+          <section class="minuteur surface" id="minuteur" aria-label="Minuteur de repos" hidden>
+            <div class="anneau" id="minuteur-anneau" role="timer">
+              <div class="anneau__centre"><span class="anneau__temps" id="minuteur-temps">0:00</span><span class="etiquette chiffre" id="minuteur-total"></span></div>
+            </div>
+            <div class="minuteur__texte">
+              <p class="minuteur__libelle" id="minuteur-libelle"></p>
+              <div class="minuteur__actions">
+                <button class="btn btn--contour" type="button" id="minuteur-plus">+15 s</button>
+                <button class="btn btn--inverse" type="button" id="minuteur-passer">Passer le repos</button>
+              </div>
+            </div>
+          </section>
+          <div class="seance-detail" id="seance-detail"></div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="vue" id="vue-nutrition" data-vue="nutrition" aria-labelledby="nutrition-titre" hidden></section>
+    <section class="vue" id="vue-suivi" data-vue="suivi" aria-labelledby="suivi-titre" hidden></section>
+    <section class="vue" id="vue-reperes" data-vue="reperes" aria-labelledby="reperes-titre" hidden></section>
+    <section class="vue" id="vue-reglages" data-vue="reglages" aria-labelledby="reglages-titre" hidden></section>
+  </main>
+</div>
+
+<div class="annonce" id="annonce" role="status" hidden>
+  <p id="annonce-texte"></p>
+  <button class="btn btn--contour" type="button" id="annonce-annuler">Annuler</button>
+</div>
+
+<script>
+/*JS*/
+</script>
+</body>
+</html>

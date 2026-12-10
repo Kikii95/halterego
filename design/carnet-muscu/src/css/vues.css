@@ -1,0 +1,84 @@
+/* Commun aux vues Nutrition, Suivi, Réglages : sections, replis, calcul déplié, jauge graduée, trace, formulaires, mois. */
+.entete-ecran__sous { color: var(--texte-2); font-size: 0.9375rem; }
+.section__tete { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.25rem 1rem; }
+.section__titre, .panneau__titre { font-size: 1.125rem; font-weight: 600; letter-spacing: -0.02em; }
+.section__resume { font-size: 0.8125rem; color: var(--texte-3); }
+.statut--ok { color: var(--texte-2); }
+.vide--compact { padding: 0.25rem 0; max-width: 46ch; }
+.astuce, .repere-coach { color: var(--texte-2); font-size: 0.9375rem; max-width: 62ch; }
+a.lien-bouton { display: inline-flex; align-items: center; justify-self: start; padding-inline: 0; }
+
+/* ---------- Section repliée : l'historique et le stock ne prennent la place qu'à la demande ---------- */
+.replie { display: grid; }
+.replie__tete {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  min-height: 3.5rem;
+  padding: 0.75rem 1.125rem;
+  border: 0;
+  border-radius: inherit;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+.replie__titre { font-size: 1.0625rem; }
+.replie__resume { font-size: 0.8125rem; color: var(--texte-3); text-align: right; }
+.replie__fleche { width: 0.5rem; height: 0.5rem; margin: 0 0.25rem 0.25rem; border-right: 1.5px solid var(--texte-2); border-bottom: 1.5px solid var(--texte-2); transform: rotate(45deg); transition: transform 0.3s var(--courbe-sortie); }
+.replie--ouvert .replie__fleche { transform: rotate(-135deg); margin-bottom: -0.25rem; }
+.replie--ouvert .replie__resume { color: var(--signal-texte); }
+@media (hover: hover) { .replie__tete:hover .replie__fleche { border-color: var(--signal); } }
+.replie__corps { display: grid; gap: 1rem; padding: 1rem 1.125rem 1.25rem; border-top: 1px solid var(--filet); animation: deplie 0.25s var(--courbe-sortie) both; }
+.replie--vide { gap: 0.625rem; padding: 1rem 1.125rem; justify-items: start; }
+
+/* ---------- Calcul déplié : les lignes se gravent une à une, la source suit ---------- */
+.calcul { display: grid; gap: 0.25rem; }
+.calcul__bascule { justify-self: start; padding-left: 0; font-size: 0.875rem; }
+.calcul__lignes { display: grid; margin: 0; font-size: 0.875rem; }
+.calcul__ligne { display: flex; justify-content: space-between; gap: 1rem; padding: 0.45rem 0; border-top: 1px solid var(--filet); animation: grave 0.45s calc(var(--i, 0) * 70ms) var(--courbe-sortie) both; }
+.calcul__ligne dt { color: var(--texte-2); }
+.calcul__ligne dd { margin: 0; text-align: right; color: var(--texte-2); }
+.calcul__ligne--total { border-top-color: var(--contour); }
+.calcul__ligne--total dt, .calcul__ligne--total dd { color: var(--texte); font-weight: 500; }
+.calcul__source { padding-top: 0.5rem; font-size: 0.8125rem; color: var(--texte-3); max-width: 62ch; }
+
+/* ---------- Jauge graduée aux quarts, trace d'un trait ---------- */
+.jauge {
+  position: relative;
+  display: block;
+  height: 0.625rem;
+  background:
+    linear-gradient(var(--filet), var(--filet)) center / 100% 2px no-repeat,
+    repeating-linear-gradient(90deg, var(--graduation-forte) 0 1px, transparent 1px 25%) left center / calc(100% + 1px) 100% no-repeat;
+}
+.jauge__plein { position: absolute; left: 0; top: 50%; height: 2px; width: calc(var(--part, 0) * 100%); translate: 0 -50%; background: var(--texte-2); transition: width 0.6s var(--courbe-douce); }
+.jauge--atteinte .jauge__plein { background: var(--trace-signal); box-shadow: 0 0 0.5rem rgb(198 242 78 / 0.4); }
+.trace { display: block; height: 2px; width: calc(var(--part, 0) * 100%); min-width: 1px; border-radius: 1px; background: var(--texte-3); transition: background-color 0.2s, width 0.6s var(--courbe-douce); }
+.trace--atteinte { background: var(--trace-signal); box-shadow: 0 0 0.5rem rgb(198 242 78 / 0.35); }
+@media (hover: hover) { button:hover .trace { background: var(--signal); box-shadow: var(--lueur); } }
+
+/* ---------- Formulaires ---------- */
+.formulaire { display: grid; gap: 0.875rem; }
+.formulaire__ligne { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; }
+.formulaire__actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.champ--nombre { font-family: var(--font-chiffre); font-variant-numeric: tabular-nums; }
+.champ--select { appearance: none; background-image: linear-gradient(45deg, transparent 50%, var(--texte-2) 50%), linear-gradient(-45deg, transparent 50%, var(--texte-2) 50%); background-position: right 1.1rem center, right 0.8rem center; background-size: 0.3rem 0.3rem; background-repeat: no-repeat; padding-right: 2.25rem; }
+.champ--select option, .champ--select optgroup { background: var(--surface); color: var(--texte); }
+.groupe-choix { display: grid; gap: 0.5rem; }
+.edition { display: grid; gap: 0.875rem; padding: 1rem; background: var(--lustre), var(--surface-haute); border-color: var(--contour); animation: deplie 0.25s var(--courbe-sortie) both; }
+.btn--petit { font-size: 0.875rem; padding-inline: 0.75rem; }
+
+/* ---------- Mois de l'historique, squelettes des vues ---------- */
+.mois { display: grid; gap: 0.125rem; }
+.mois__tete { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0.5rem; padding: 0.75rem 0.25rem 0.375rem; border-bottom: 1px solid var(--filet); }
+.mois__resume { font-size: 0.75rem; color: var(--texte-3); }
+.squelette--chiffre { min-height: 10rem; border-radius: var(--rayon-carte); }
+.squelette--ligne { min-height: 3.5rem; }
+.chiffre-principal__valeur { font-variant-numeric: tabular-nums; }
+@media (max-width: 29.99em) {
+  .replie__tete { grid-template-columns: minmax(0, 1fr) auto; row-gap: 0.125rem; }
+  .replie__resume { grid-row: 2; grid-column: 1; text-align: left; }
+  .replie__fleche { grid-row: 1 / span 2; grid-column: 2; }
+}

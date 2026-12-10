@@ -1,0 +1,13 @@
+{
+  "name": "carnet-muscu",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "assembler": "node assembler.mjs",
+    "tests": "node --test tests/calculs.test.mjs",
+    "banc": "node banc/fabriquer.mjs && node banc/construire.mjs",
+    "ecritures": "node banc/ecritures.mjs",
+    "captures": "node banc/capturer.mjs",
+    "contraste": "node banc/contraste.mjs"
+  }
+}

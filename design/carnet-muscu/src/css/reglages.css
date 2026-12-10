@@ -1,0 +1,15 @@
+/* Réglages : panneaux en grille (DA § 9), champs deux par deux, planning jour par jour, synchronisation, export. */
+.reglages-grille { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 30rem), 1fr)); gap: clamp(1rem, 2.5vw, 1.75rem); align-items: start; }
+.panneau { display: grid; gap: 1rem; padding: clamp(1.25rem, 3vw, 1.75rem); align-content: start; }
+.reglages-form { gap: 1.5rem; }
+.reglages-groupe { display: grid; gap: 0.75rem; min-width: 0; margin: 0; padding: 0; border: 0; }
+.reglages-groupe legend { padding: 0; margin-bottom: 0.75rem; }
+.reglages-champs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; align-items: end; }
+.cibles .chiffre-principal .unite { font-size: 0.24em; }
+.planning .groupe-choix { gap: 0.375rem; padding-top: 0.625rem; border-top: 1px solid var(--filet); }
+.planning .choix { gap: 0.375rem; }
+.planning .choix__bouton { flex: 1 1 auto; padding-inline: 0.625rem; font-size: 0.875rem; }
+.panneau > .pastille { justify-self: start; }
+@media (min-width: 40em) {
+  .planning .groupe-choix { grid-template-columns: 6.5rem minmax(0, 1fr); align-items: center; }
+}

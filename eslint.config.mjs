@@ -73,6 +73,7 @@ const eslintConfig = defineConfig([
     "db/migrations/**",
     "coverage/**",
     "docs/artifacts/**",
+    "design/carnet-muscu/**",
     "components/ui/**",
   ]),
 ]);

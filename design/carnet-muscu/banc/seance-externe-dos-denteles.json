@@ -1,0 +1,132 @@
+{
+  "titre": "Dos et dentelés : séance haut du corps",
+  "pour": "Amie, focus bas du corps, débutante haut du corps",
+  "duree": "1 h 30 environ",
+  "chapeau": "Une séance par semaine, pensée pour dessiner le dos et les côtes sans élargir les épaules. Neuf exercices dans l'ordre de la salle, chacun avec ce qu'il travaille et une vidéo du geste.",
+  "blocs": [
+    {
+      "nom": "Échauffement",
+      "ex": [
+        {
+          "n": "Rameur, allure tranquille",
+          "series": "5 min",
+          "geste": "Puis une série légère du premier exercice.",
+          "q": "rameur technique débutant"
+        }
+      ]
+    },
+    {
+      "nom": "Le dos",
+      "ex": [
+        {
+          "n": "Tirage vertical, prise large",
+          "series": "4 × 8 à 12",
+          "repos": "90 s",
+          "travaille": "Le grand dorsal, le grand muscle du dos qui dessine la taille.",
+          "geste": "Tire la barre vers le haut de la poitrine, coudes vers le bas, sans te pencher en arrière.",
+          "q": "tirage vertical poulie haute prise large exécution"
+        },
+        {
+          "n": "Rowing assis à la poulie basse",
+          "series": "4 × 8 à 12",
+          "repos": "90 s",
+          "travaille": "Le milieu du dos et les trapèzes moyens. C'est lui qui redresse la posture.",
+          "geste": "Dos droit, tire la poignée vers le nombril, serre les omoplates une seconde.",
+          "q": "rowing assis poulie basse exécution"
+        },
+        {
+          "n": "Rowing haltère à un bras",
+          "series": "3 × 10 à 12 par bras",
+          "repos": "60 s",
+          "travaille": "Le grand dorsal, un côté à la fois, pour bien sentir le muscle.",
+          "geste": "Une main et un genou sur le banc, tire le coude vers la hanche, pas vers l'épaule.",
+          "q": "rowing haltère un bras banc exécution"
+        },
+        {
+          "n": "Pull-over à la poulie haute, bras tendus",
+          "series": "3 × 12 à 15",
+          "repos": "60 s",
+          "travaille": "Le grand dorsal et les dentelés, sans fatiguer les bras.",
+          "geste": "Bras presque tendus, descends la barre jusqu'aux cuisses en arc de cercle, buste légèrement penché.",
+          "q": "pull over poulie haute bras tendus exécution"
+        }
+      ]
+    },
+    {
+      "nom": "Les dentelés et la poussée",
+      "ex": [
+        {
+          "n": "Pompes « plus »",
+          "series": "3 × 8 à 12",
+          "repos": "75 s",
+          "travaille": "Les pectoraux et les dentelés. Le seul exercice de poussée, il équilibre tout le travail de dos.",
+          "geste": "Une pompe normale, puis en haut pousse encore le sol pour arrondir le haut du dos. Trop dur au sol : mains sur un banc.",
+          "q": "push up plus dentelé exécution"
+        },
+        {
+          "n": "Poussée dentelé à la poulie, un bras",
+          "series": "3 × 12 à 15 par bras",
+          "repos": "45 s",
+          "travaille": "Le dentelé seul, le muscle en éventail sur les côtes, sous l'aisselle.",
+          "geste": "Poulie à hauteur de poitrine, bras tendu devant toi. Avance l'épaule sans plier le coude, reviens lentement.",
+          "q": "serratus punch poulie dentelé antérieur exécution"
+        }
+      ]
+    },
+    {
+      "nom": "Posture et gainage",
+      "ex": [
+        {
+          "n": "Face pull",
+          "series": "3 × 12 à 15",
+          "repos": "60 s",
+          "travaille": "L'arrière de l'épaule et les trapèzes du bas. Il ouvre les épaules vers l'arrière, il ne les élargit pas.",
+          "geste": "Corde à hauteur du visage, tire vers le front, coudes hauts, pouces vers l'arrière.",
+          "q": "face pull poulie corde exécution"
+        },
+        {
+          "n": "Planche, haut du dos arrondi",
+          "series": "3 × 30 à 45 s",
+          "repos": "45 s",
+          "travaille": "Les abdominaux et encore les dentelés.",
+          "geste": "En planche sur les avant-bras, repousse le sol pour décoller la poitrine. Bassin aligné, sans creuser.",
+          "q": "planche protraction scapulaire dentelé exécution"
+        }
+      ]
+    },
+    {
+      "nom": "S'il reste du temps (facultatif)",
+      "ex": [
+        {
+          "n": "Curl haltères + extension triceps à la corde, enchaînés",
+          "series": "2 × 12 à 15",
+          "repos": "60 s après les deux",
+          "travaille": "Biceps et triceps. Le dos fait déjà travailler les bras, donc c'est un bonus.",
+          "geste": "Coudes collés au corps sur les deux exercices.",
+          "q": "curl haltères debout exécution"
+        }
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "q": "« Je ne veux pas élargir mes épaules »",
+      "r": "La largeur vient de l'os et du muscle de l'épaule (le deltoïde), pas du dos. Cette séance n'a ni élévations latérales ni développé épaules, ce sont eux qui élargissent. Le grand dorsal étoffe un peu le haut du dos, et surtout il affine la taille à l'œil. À une séance par semaine le changement est lent : tu peux lever le pied dès que le rendu te plaît."
+    },
+    {
+      "q": "« Un peu de trapèzes, sans remplir »",
+      "r": "Aucun haussement d'épaules ici : c'est le trapèze du haut qui épaissit le cou. Le rowing et le face pull travaillent le milieu et le bas, qui redressent la posture."
+    },
+    {
+      "q": "« Les pecs, ça vaut le coup ? »",
+      "r": "Une séance entière, non. Un exercice de poussée, oui : les pompes « plus » suffisent. Elles équilibrent le dos et font travailler les dentelés. Elles ne changent pas la poitrine."
+    }
+  ],
+  "eviter": [
+    "Élévations latérales",
+    "Développé épaules",
+    "Haussements d'épaules (shrugs)"
+  ],
+  "note": "Les dentelés se musclent, mais ils se voient surtout quand il y a peu de gras sur les côtes. L'entraînement donne la forme, l'alimentation la révèle.",
+  "creeA": "2026-12-10"
+}

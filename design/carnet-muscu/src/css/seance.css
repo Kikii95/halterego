@@ -1,0 +1,195 @@
+/* Vue Séance : en-tête à réglet, bande de la semaine, étapes (une seule dépliée), séries, anneau de repos, fin. */
+.seance-tete { display: grid; gap: 0.875rem; }
+.seance-tete__ligne { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 0.5rem 1rem; }
+.seance-tete__textes { display: grid; gap: 0.125rem; min-width: 0; }
+.seance-tete__date { display: flex; flex-wrap: wrap; align-items: center; gap: 0 0.25rem; color: var(--texte-2); }
+.reglage { display: grid; gap: 0.75rem; padding: 1rem; animation: deplie 0.25s var(--courbe-sortie) both; }
+.reglage .champ--date { max-width: 15rem; font-family: var(--font-chiffre); }
+
+/* ---------- Bande de la semaine ---------- */
+.semaine__jours { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 0.375rem; }
+.jour {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 0.3rem;
+  min-height: 4.75rem;
+  padding: 0.5rem 0.125rem;
+  border: 1px solid var(--filet);
+  border-radius: var(--rayon-bouton);
+  background: var(--creux);
+  color: var(--texte);
+  cursor: pointer;
+  transition: border-color 0.2s, background-color 0.2s;
+}
+.jour .etiquette { font-size: 0.6875rem; }
+.jour__numero { font-family: var(--font-texte); font-weight: 300; font-size: 1.3125rem; line-height: 1; word-spacing: 0; }
+.jour__nom { display: none; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.75rem; color: var(--texte-3); }
+.jour--aujourdhui { border-color: var(--signal-bord); background: var(--surface); }
+.jour--aujourdhui::after { content: ""; position: absolute; inset: -1px 15% auto; height: 1px; background: var(--filet-signal); box-shadow: 0 0 0.5rem rgb(198 242 78 / 0.3); }
+.jour--aujourdhui .etiquette { color: var(--signal-texte); }
+.jour--affiche:not(.jour--aujourdhui) { border-color: var(--graduation-forte); }
+.jour[aria-expanded="true"] { background: var(--surface-haute); border-color: var(--contour); }
+.jour--repos .jour__numero, .jour--manquee .jour__numero { color: var(--texte-2); }
+@media (hover: hover) { .jour:hover { border-color: var(--graduation-forte); } }
+.jour__marque { width: 0.5rem; height: 0.5rem; border-radius: 50%; }
+.jour__marque--faite { background: var(--signal); box-shadow: var(--lueur); }
+.jour__marque--en-cours { box-shadow: inset 0 0 0 1.5px var(--signal), var(--lueur); animation: respire-doux 2.8s ease-in-out infinite; }
+.jour__marque--prevue { box-shadow: inset 0 0 0 1.5px var(--texte-2); }
+.jour__marque--manquee { border-radius: 0; background: linear-gradient(45deg, transparent 42%, var(--texte-3) 42% 58%, transparent 58%), linear-gradient(-45deg, transparent 42%, var(--texte-3) 42% 58%, transparent 58%); }
+.jour__marque--repos { width: 0.75rem; height: 1.5px; border-radius: 0; background: var(--graduation-forte); margin-block: 0.25rem; }
+.panneau-jour { display: grid; gap: 0.875rem; margin-top: 0.5rem; padding: 1rem; animation: deplie 0.25s var(--courbe-sortie) both; }
+.panneau-jour__tete { display: flex; align-items: center; gap: 0.75rem; }
+.panneau-jour__titre { flex: 1; font-size: 1.125rem; }
+.jour-seance { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 1rem; padding-top: 0.875rem; border-top: 1px solid var(--filet); }
+.jour-seance__texte { color: var(--texte-2); }
+.jour-seance__texte strong { color: var(--texte); font-weight: 500; }
+.jour-seance__actions { display: flex; gap: 0.5rem; }
+
+/* ---------- Étapes ---------- */
+.seance-corps { display: grid; gap: 1.25rem; min-width: 0; }
+.seance-principal { display: grid; gap: 1.75rem; align-content: start; min-width: 0; }
+.seance-cote { display: grid; gap: 1.25rem; align-content: start; order: -1; min-width: 0; }
+.seance-detail:empty { display: none; }
+.seance-liste { display: grid; gap: 0.375rem; min-width: 0; }
+.zone { margin: 0.875rem 0 0.125rem 0.25rem; }
+.zone:first-child { margin-top: 0; }
+.etape {
+  display: grid;
+  grid-template-columns: 1.75rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  min-height: 3.25rem;
+  padding: 0.5rem 0.875rem;
+  border: 1px solid var(--filet);
+  border-radius: var(--rayon-bouton);
+  background: var(--surface);
+  color: var(--texte);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.2s, background-color 0.2s, box-shadow 0.2s;
+}
+.etape__index { font-size: 0.8125rem; color: var(--texte-3); }
+.etape__nom { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.etape__points { display: none; gap: 0.3rem; }
+.etape__compte { font-size: 0.8125rem; color: var(--texte-2); }
+.etape--finie { background: transparent; }
+.etape--finie .etape__nom { color: var(--texte-3); }
+.etape--finie .etape__compte { color: var(--signal-texte); }
+.etape--courante { border-color: var(--signal-bord); background: var(--surface-haute); box-shadow: inset 2px 0 0 var(--signal); }
+.etape--courante .etape__index { color: var(--signal-texte); }
+@media (hover: hover) { .etape:hover { border-color: var(--graduation-forte); box-shadow: var(--ombre-survol); } }
+@media (min-width: 30em) {
+  .etape { grid-template-columns: 1.75rem minmax(0, 1fr) auto auto; }
+  .etape__points { display: flex; }
+  .jour__nom { display: block; }
+}
+
+/* ---------- Carte de l'étape en cours ---------- */
+.carte-exo { display: grid; gap: 1.25rem; padding: clamp(1rem, 2.5vw, 1.75rem); margin-block: 0.375rem; scroll-margin-top: 7rem; }
+.carte-exo > .pastille { justify-self: start; white-space: normal; }
+.exo { display: grid; gap: 0.875rem; min-width: 0; }
+.exo + .exo { border-top: 1px solid var(--filet); padding-top: 1.25rem; }
+.exo__tete { display: flex; align-items: flex-start; justify-content: space-between; gap: 0.75rem; }
+.exo__titre { display: flex; align-items: baseline; gap: 0.75rem; min-width: 0; }
+.exo__index { font-size: 0.875rem; color: var(--signal-texte); }
+.exo__nom { font-size: clamp(1.3125rem, 1rem + 1.2vw, 1.75rem); overflow-wrap: anywhere; }
+.exo__consigne { color: var(--texte-3); }
+.exo__sous { color: var(--texte-2); }
+.lien-photo { display: inline-flex; align-items: center; gap: 0.375rem; min-height: var(--cible); padding: 0 0.75rem; flex: none; border: 1px solid var(--filet); border-radius: var(--rayon-bouton); color: var(--texte-2); font-size: 0.875rem; text-decoration: none; }
+.lien-photo .picto { width: 1rem; height: 1rem; }
+@media (hover: hover) { .lien-photo:hover { color: var(--texte); border-color: var(--contour); } }
+.derniere { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.75rem; padding: 0.625rem 0.75rem; border: 1px solid var(--filet); border-radius: var(--rayon-bouton); background: var(--creux); }
+.derniere__valeur { color: var(--texte); }
+.derniere__vide { color: var(--texte-2); font-size: 0.9375rem; }
+.derniere .pastille { white-space: normal; }
+.astuce { color: var(--texte-2); font-size: 0.9375rem; max-width: 62ch; }
+.btn--variante { justify-self: start; text-align: left; }
+.exo--coche .btn { justify-self: start; }
+
+/* ---------- Séries ---------- */
+.series { display: grid; gap: 0.375rem; }
+.series__tete, .serie { display: grid; grid-template-columns: minmax(3.75rem, 1fr) minmax(0, 8rem) 0.875rem minmax(0, 8rem) var(--cible); align-items: center; gap: 0.5rem; }
+.series__tete { padding-inline: 0.5rem 0.25rem; text-align: right; }
+.series__tete .etiquette { padding-right: 0.75rem; }
+.serie { position: relative; padding: 0.25rem 0.25rem 0.25rem 0.5rem; border-radius: var(--rayon-bouton); }
+.serie__fois { color: var(--texte-3); text-align: center; }
+.champ--kg, .champ--reps { font-family: var(--font-chiffre); font-variant-numeric: tabular-nums; text-align: right; }
+.serie--suivante { background: var(--surface-haute); box-shadow: inset 2px 0 0 var(--signal), 0 0 1.5rem -0.75rem rgb(198 242 78 / 0.3); }
+.serie--suivante .serie__nom { color: var(--signal-texte); }
+.serie--suivante .champ { min-height: 3.25rem; font-family: var(--font-texte); font-weight: 300; font-size: 1.5rem; letter-spacing: -0.02em; }
+.serie--faite .champ { border-color: transparent; background: transparent; color: var(--texte-2); }
+.valider { display: grid; place-items: center; width: var(--cible); height: var(--cible); border-radius: 50%; border: 1px solid var(--contour); background: var(--creux); color: var(--texte); cursor: pointer; transition: box-shadow 0.2s, border-color 0.2s, transform 0.1s; }
+.valider .point { width: 0.625rem; height: 0.625rem; }
+.valider[aria-pressed="true"] { border-color: var(--signal-bord); }
+.valider[aria-pressed="true"] .point { background: var(--signal); box-shadow: var(--lueur); }
+.valider--suivante { background: var(--inverse); border-color: var(--inverse); color: var(--sur-inverse); }
+.valider--suivante .picto { width: 1.375rem; height: 1.375rem; stroke-width: 2; }
+.valider:active { transform: scale(0.96); }
+@media (hover: hover) { .valider:hover { box-shadow: var(--anneau); } .valider--suivante:hover { box-shadow: var(--lueur); } }
+.point--allume { animation: allume 0.6s var(--courbe-sortie) both; }
+
+/* ---------- Anneau de repos : accroché en bas au téléphone ---------- */
+.minuteur {
+  position: fixed;
+  z-index: 15;
+  left: var(--gouttiere);
+  right: var(--gouttiere);
+  bottom: calc(var(--haut-nav) + env(safe-area-inset-bottom, 0px) + 0.5rem);
+  display: grid;
+  grid-template-columns: 7.5rem minmax(0, 1fr);
+  align-items: center;
+  gap: 1rem;
+  padding: 0.75rem 1rem 0.75rem 0.75rem;
+  background: var(--lustre), rgb(19 19 20 / 0.95);
+  -webkit-backdrop-filter: blur(0.875rem);
+  backdrop-filter: blur(0.875rem);
+  animation: monte 0.35s var(--courbe-sortie) both;
+}
+body.en-repos .cadre { padding-bottom: calc(var(--haut-nav) + env(safe-area-inset-bottom, 0px) + 10.5rem); }
+.anneau { position: relative; display: grid; place-items: center; width: 100%; aspect-ratio: 1; }
+.anneau svg { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); overflow: visible; }
+.anneau__piste { fill: none; stroke: var(--filet); stroke-width: 1.5; }
+.anneau__graduation { fill: none; stroke: var(--contour); stroke-width: 3; stroke-dasharray: 0.25 4.97; }
+.anneau__arc { fill: none; stroke: var(--signal); stroke-width: 2; stroke-linecap: round; stroke-dasharray: 1 1; filter: var(--lueur-fine); transition: stroke-dashoffset 0.25s linear; animation: arc-entre 0.9s var(--courbe-douce) both; }
+.anneau__pointe { fill: var(--signal-texte); filter: var(--lueur-fine); }
+.anneau__centre { position: relative; display: grid; justify-items: center; gap: 0.25rem; }
+.anneau__temps { font-weight: 200; font-size: 2.125rem; line-height: 1; letter-spacing: -0.06em; font-variant-numeric: tabular-nums; }
+.anneau__centre .etiquette { font-size: 0.625rem; }
+.anneau--precompte .anneau__arc, .anneau--precompte .anneau__temps { animation: respire 1s steps(2, jump-none) infinite; }
+.anneau--precompte .anneau__temps, .minuteur--fini .anneau__temps { color: var(--signal-texte); }
+.minuteur__texte { display: grid; gap: 0.625rem; min-width: 0; }
+.minuteur__libelle { color: var(--texte-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.minuteur__actions { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.5rem; }
+.minuteur__actions .btn { white-space: nowrap; padding-inline: 0.875rem; }
+#minuteur-passer { order: -1; }
+@media (min-width: 30em) { .minuteur__actions { grid-template-columns: auto minmax(0, 1fr); } #minuteur-passer { order: 0; } }
+
+/* ---------- Fin de séance, notes ---------- */
+.fiche-fin { display: grid; gap: 1rem; padding: clamp(1.25rem, 3vw, 2rem); }
+.chiffre-principal { font-weight: 200; font-size: clamp(3.5rem, 2.5rem + 5vw, 6.5rem); letter-spacing: -0.05em; line-height: 1; text-shadow: 0 0 1.5rem rgb(198 242 78 / 0.16); }
+.chiffre-principal .unite { margin-left: 0.25em; font-size: 0.28em; letter-spacing: 0; color: var(--texte-2); }
+.lecture { display: grid; margin: 0; }
+.lecture__ligne { display: flex; justify-content: space-between; gap: 1rem; padding: 0.5rem 0; border-top: 1px solid var(--filet); }
+.lecture dt { color: var(--texte-2); }
+.lecture dd { margin: 0; }
+.seance-pied { display: grid; gap: 0.75rem; padding-top: 1.25rem; border-top: 1px solid var(--filet); }
+.champ--notes { min-height: 5.5rem; resize: vertical; }
+.note-bas { font-size: 0.8125rem; color: var(--texte-3); }
+
+/* ---------- Dès 64 em : liste à gauche, exercice en cours et repos à droite ---------- */
+@media (min-width: 64em) {
+  .seance-corps { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); align-items: start; gap: clamp(1.5rem, 3vw, 3.5rem); }
+  .seance-cote { order: 0; }
+  .minuteur { position: sticky; top: 4.75rem; z-index: 5; }
+  .carte-exo { margin: 0; }
+  .minuteur { grid-template-columns: clamp(9rem, 24dvh, 15rem) minmax(0, 1fr); padding: 1.25rem 1.5rem; gap: 1.5rem; }
+  .anneau__temps { font-size: clamp(2.5rem, 2rem + 2vw, 4.25rem); }
+  .anneau__centre .etiquette { font-size: 0.6875rem; }
+  body.en-repos .cadre { padding-bottom: 0; }
+}
+
+.squelette--titre { min-height: 2.5rem; width: min(70%, 20rem); }
+.squelette--jour { min-height: 4.75rem; }

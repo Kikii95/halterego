@@ -1,0 +1,90 @@
+/* Repères, volet « Études » : sommaire, règle des fourchettes, classement des leviers, sections repliées en lecture.
+   Au téléphone une colonne ; dès 64 em, le sommaire et la règle restent collés à gauche de la colonne de lecture. */
+.entete-reperes .volets { padding-top: 0.25rem; }
+.etudes, .etudes-cote, .etudes-lecture { display: grid; gap: clamp(1rem, 2.5vw, 1.5rem); align-content: start; min-width: 0; }
+
+.sommaire { display: grid; gap: 0.625rem; padding: 1rem 1.125rem; border: 1px solid var(--filet); border-radius: var(--rayon-carte); background: var(--creux); }
+.sommaire__liste { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.5rem; counter-reset: sommaire -1; }
+.sommaire__liste li { counter-increment: sommaire; }
+.sommaire__lien {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  min-height: var(--cible);
+  padding: 0 0.875rem;
+  border: 1px solid var(--contour);
+  border-radius: var(--rayon-bouton);
+  color: var(--texte-2);
+  font-size: 0.9375rem;
+  text-decoration: none;
+}
+.sommaire__long { display: none; }
+.sommaire__lien::before { display: none; content: counter(sommaire, decimal-leading-zero); font-family: var(--font-chiffre); font-size: 0.75rem; color: var(--texte-3); }
+.sommaire__liste li:first-child .sommaire__lien::before, .sommaire__liste li:last-child .sommaire__lien::before { content: "·"; }
+@media (hover: hover) { .sommaire__lien:hover { color: var(--texte); } .sommaire__lien:hover::before { color: var(--signal-texte); } }
+.sommaire .btn { justify-self: start; }
+
+.regle { display: grid; gap: 0.625rem; padding: clamp(1rem, 3vw, 1.5rem); }
+.regle__titre { font-size: 1.25rem; }
+.regle p { color: var(--texte-2); }
+.regle__etapes { margin: 0; padding: 0; list-style: none; counter-reset: etape; display: grid; }
+.regle__etapes li { counter-increment: etape; display: grid; grid-template-columns: 1.75rem minmax(0, 1fr); gap: 0.5rem; padding: 0.5rem 0; border-top: 1px solid var(--filet); font-size: 0.9375rem; }
+.regle__etapes li::before { content: counter(etape); font-family: var(--font-chiffre); color: var(--signal-texte); }
+
+.etudes-intro { display: grid; gap: 0.875rem; padding: clamp(1.125rem, 3vw, 1.75rem); }
+.etudes-intro__titre { font-size: clamp(1.375rem, 1.1rem + 1vw, 1.875rem); font-weight: 500; letter-spacing: -0.03em; }
+.etudes-intro__chapeau { color: var(--texte-2); font-size: 1.0625rem; max-width: 66ch; }
+.leviers { list-style: none; margin: 0.25rem 0 0; padding: 0; display: grid; }
+.levier { display: grid; grid-template-columns: minmax(9rem, 12rem) minmax(0, 1fr) minmax(8rem, 11rem); align-items: center; gap: 0.875rem; min-height: 2.5rem; border-top: 1px solid var(--filet); font-size: 0.9375rem; }
+.levier__mot { font-size: 0.8125rem; color: var(--texte-3); }
+.levier:first-child .levier__nom, .levier:first-child .levier__mot { color: var(--signal-texte); }
+.niveaux { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; font-size: 0.8125rem; color: var(--texte-3); }
+.niveaux li { display: inline-flex; align-items: center; gap: 0.5rem; }
+
+.etude .replie__corps { gap: 1.25rem; padding-block: 1.25rem 1.5rem; }
+.etude-verdict { display: grid; gap: 0.375rem; padding: 0.25rem 0 0.25rem 1rem; border-left: 2px solid var(--signal); box-shadow: -0.75rem 0 1.25rem -1rem rgb(198 242 78 / 0.7); }
+.etude-verdict p { font-size: 1.0625rem; max-width: 62ch; }
+.etude-table { width: 100%; border-collapse: collapse; font-size: 0.9375rem; }
+.etude-table th, .etude-table td { padding: 0.625rem 0.75rem 0.625rem 0; text-align: left; vertical-align: top; border-top: 1px solid var(--filet); }
+.etude-table thead th { font-family: var(--font-chiffre); font-size: 0.75rem; font-weight: 400; letter-spacing: 0.08em; text-transform: uppercase; color: var(--texte-3); border-top: 0; }
+.etude-table tbody th { font-weight: 500; }
+.etude-table td { color: var(--texte-2); }
+.etude-cartes { list-style: none; margin: 0; padding: 0; display: grid; }
+.etude-carte { display: grid; gap: 0.5rem; padding: 0.875rem 0; border-top: 1px solid var(--filet); }
+.etude-carte__option { font-weight: 600; }
+.etude-carte__lignes { display: grid; gap: 0.25rem; margin: 0; font-size: 0.875rem; }
+.etude-carte__lignes div { display: grid; grid-template-columns: minmax(6rem, 38%) minmax(0, 1fr); gap: 0.75rem; }
+.etude-carte__lignes dt { color: var(--texte-3); }
+.etude-carte__lignes dd { margin: 0; color: var(--texte-2); }
+.avis { display: inline-flex; align-items: baseline; gap: 0.5rem; font-size: 0.875rem; color: var(--texte-2); }
+.avis .signe { translate: 0 -0.0625rem; }
+.avis--g { color: var(--signal-texte); }
+.avis--g .signe { box-shadow: var(--lueur); }
+.etude-texte { display: grid; gap: 0.5rem; }
+.etude-texte p:not(.note-bas) { color: var(--texte-2); line-height: 1.65; max-width: 68ch; }
+.pour-toi { display: grid; gap: 0.375rem; padding: 0.875rem 1rem; border: 1px solid var(--signal-bord); border-radius: var(--rayon-bouton); background: var(--signal-doux); }
+.pour-toi .etiquette { color: var(--signal-texte); }
+
+.etude-sources { display: grid; gap: 0.25rem; }
+.sources { list-style: none; margin: 0; padding: 0; display: grid; }
+.source { display: grid; grid-template-columns: 2.5rem minmax(0, 1fr) auto; align-items: center; gap: 0.25rem 0.75rem; border-top: 1px solid var(--filet); font-size: 0.875rem; color: var(--texte-2); }
+.source__numero { color: var(--texte-3); font-size: 0.8125rem; }
+.source__lien { gap: 0.375rem; font-size: 0.875rem; }
+.source__lien .picto { width: 1rem; height: 1rem; }
+
+@media (max-width: 29.99em) {
+  .levier { grid-template-columns: minmax(0, 1fr) auto; gap: 0.25rem 0.75rem; padding-block: 0.375rem; }
+  .levier .jauge { grid-column: 1 / -1; grid-row: 2; }
+  .source { grid-template-columns: 2.25rem minmax(0, 1fr); padding-top: 0.5rem; }
+  .source__lien { grid-column: 2; justify-self: start; }
+}
+@media (min-width: 64em) {
+  .etudes { grid-template-columns: minmax(14rem, 19rem) minmax(0, 1fr); gap: clamp(1.25rem, 2.5vw, 2.5rem); }
+  .etudes-cote { position: sticky; top: 4.75rem; max-height: calc(100dvh - 5.5rem); overflow-y: auto; scrollbar-width: thin; }
+  .sommaire__liste { display: grid; gap: 0; }
+  .sommaire__lien { padding: 0; border: 0; border-top: 1px solid var(--filet); border-radius: 0; }
+  .sommaire__long { display: inline; }
+  .sommaire__lien::before { display: inline; }
+  .sommaire__court { display: none; }
+  .etudes-lecture { max-width: 64rem; }
+}
