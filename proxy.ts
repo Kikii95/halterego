@@ -10,6 +10,7 @@ const PUBLIC_PREFIXES = [
   "/privacy",
   "/api/health",
   "/api/auth",
+  "/api/mcp",
   "/vitrine",
 ];
 

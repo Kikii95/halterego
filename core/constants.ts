@@ -210,3 +210,27 @@ export type ConsentPurpose = (typeof CONSENT_PURPOSES)[number];
 export const REQUIRED_CONSENT: ConsentPurpose = "store_health_data";
 
 export const CONSENT_POLICY_VERSION = "2026-10-20";
+
+// Connecteur MCP distant (ADR-0004) : jeton fixe en en-tete, seule son empreinte vit sur Vercel.
+export const CONNECTEUR = {
+  PREFIXE_JETON: "hego_mcp_",
+  OCTETS_JETON: 32,
+  EMPREINTE_HEX_LONGUEUR: 64,
+  DUREE_MAX_S: 60,
+  REPONSE_MAX_CARACTERES: 100_000,
+  LIMITE_DEFAUT: 20,
+  LIMITE_MAX: 50,
+  FENETRE_MAX_JOURS: 31,
+  CLE_MAX: 64,
+  PLAGES_ANTHROPIC: ["160.79.104.0/21", "153.61.208.0/20"],
+  REALM: "halterego",
+  SCHEMA_AUTH: "Bearer",
+  NOM_SERVEUR: "HaltèrEgo",
+  STATUT_ACCEPTE: 200,
+  STATUT_NON_AUTORISE: 401,
+  STATUT_DESACTIVE: 503,
+  IPV4_BITS: 32,
+  IPV4_OCTETS: 4,
+  OCTET_MAX: 255,
+  OCTET_BITS: 8,
+} as const;

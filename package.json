@@ -29,9 +29,11 @@
     "verify": "pnpm build && pnpm lint && pnpm typecheck && pnpm test && pnpm secrets:scan",
     "vercel-build": "node scripts/migrate-deploy.mjs && next build",
     "account:invite": "tsx --env-file-if-exists=.env.local scripts/account-invite.ts",
-    "owner:setup": "node scripts/owner-setup.mjs"
+    "owner:setup": "node scripts/owner-setup.mjs",
+    "mcp:token": "node scripts/mcp-token.mjs"
   },
   "dependencies": {
+    "@modelcontextprotocol/server": "2.5.0",
     "@simplewebauthn/browser": "^13",
     "@simplewebauthn/server": "^13",
     "bcryptjs": "^2.4.3",
@@ -41,6 +43,7 @@
     "dotenv": "^17.4.2",
     "drizzle-orm": "^0.45.2",
     "lucide-react": "^1.23.0",
+    "mcp-handler": "2.5.0",
     "next": "16.2.9",
     "next-auth": "5.0.0-beta.31",
     "next-themes": "^0.4",

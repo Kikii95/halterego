@@ -40,7 +40,7 @@ const eslintConfig = defineConfig([
     },
   },
   {
-    files: ["app/**/*.{ts,tsx}"],
+    files: ["app/**/*.{ts,tsx}", "lib/server/mcp/**/*.ts"],
     rules: {
       "no-restricted-imports": [
         "error",
@@ -58,7 +58,7 @@ const eslintConfig = defineConfig([
               ],
               allowTypeImports: true,
               message:
-                "Acces DB interdit dans app/** — passer par lib/server/services puis lib/server/repositories.",
+                "Acces DB interdit dans app/** et lib/server/mcp/** — passer par lib/server/services puis lib/server/repositories.",
             },
           ],
         },
