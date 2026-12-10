@@ -14,4 +14,4 @@ export const objectifEnum = pgEnum("objectif", ["seche", "maintien", "masse"]);
 
 // Journal alimentaire (phase 4). Les valeurs sont celles de lib/foods (REPAS, SourceAliment).
 export const repasEnum = pgEnum("repas", ["matin", "midi", "collation", "soir"]);
-export const sourceAlimentEnum = pgEnum("source_aliment", ["ciqual", "off", "perso"]);
+export const sourceAlimentEnum = pgEnum("source_aliment", ["ciqual", "off", "perso", "libre"]);

@@ -1,6 +1,6 @@
 import type { REPAS } from "./repas";
 
-export type SourceAliment = "ciqual" | "off" | "perso";
+export type SourceAliment = "ciqual" | "off" | "perso" | "libre";
 export type Repas = (typeof REPAS)[number];
 
 // Énergie (kcal) et macros (g) : pour 100 g dans un aliment, en total dans un apport.

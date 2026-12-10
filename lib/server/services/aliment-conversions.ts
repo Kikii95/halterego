@@ -5,11 +5,11 @@ import type { Aliment, LigneJournal, SourceAliment } from "@/lib/foods";
 
 export const cleAliment = (a: { source: SourceAliment; ref: string }): string => `${a.source}:${a.ref}`;
 
-const nutriments = (r: { kcal: number; proteines: number; glucides: number; lipides: number }) => ({
+const nutriments = (r: { kcal: number; proteines: number; glucides: number | null; lipides: number | null }) => ({
   kcal: r.kcal,
   proteines: r.proteines,
-  glucides: r.glucides,
-  lipides: r.lipides,
+  glucides: r.glucides ?? 0,
+  lipides: r.lipides ?? 0,
 });
 
 export function alimentDePerso(r: AlimentPersoRecord): Aliment {

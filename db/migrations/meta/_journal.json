@@ -36,6 +36,20 @@
       "when": 1792609345753,
       "tag": "0004_wild_darkstar",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796938963848,
+      "tag": "0005_enum_source_libre",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796939036447,
+      "tag": "0006_parite_modele",
+      "breakpoints": true
     }
   ]
 }
