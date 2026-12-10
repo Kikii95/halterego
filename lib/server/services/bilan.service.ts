@@ -11,7 +11,7 @@ import {
   jourCourt,
   tendance,
   type BilanHebdo,
-  type Cibles,
+  type CibleDuJour,
   type DepenseReference,
   type PointTendance,
 } from "@/lib/nutrition";
@@ -19,7 +19,7 @@ import { validationBilanSchema } from "@/lib/validation/bilan";
 import { bilanRepository } from "../repositories/bilan.repo";
 import { journalRepository } from "../repositories/journal.repo";
 import { profilRepository } from "../repositories/profil.repo";
-import { ciblesActives } from "./cibles.service";
+import { baseEnVigueur, cibleDuJourDuCompte } from "./cibles.service";
 import { plateauxDuProgramme, semaineAllegeeJusquA, semainesSansAllegement, type PlateauExercice } from "./entrainement-suivi.service";
 import { fuseauDuCompte } from "./fuseau";
 
@@ -45,7 +45,7 @@ async function calculer(accountId: string, profil: ProfilRecord, dimanche: strin
     apports: new Map(kcal.map((k) => [k.jour, k.kcal])),
     profil: entreeDepuisProfil(profil, dimanche),
     precedente: reference,
-    cibleActuelleKcal: ciblesActives(profil, veille, precedent).kcal,
+    cibleActuelleKcal: baseEnVigueur(profil, veille, precedent).kcal,
   });
 }
 
@@ -55,13 +55,21 @@ export interface SuiviEntrainement {
   semaineAllegee: string | null;
 }
 
+// Réglage à la main actif : la cible calculée est montrée, non appliquée, tant que « revenir au calcul » n'est pas choisi.
+export interface CibleReglee {
+  kcalManuelle: number | null;
+  proteinesManuellesG: number | null;
+  cibleCalculeeKcal: number;
+}
+
 export interface VueBilan {
   aujourdHui: string;
   dimanche: string;
   calcul: BilanHebdo;
   applique: BilanRecord | null;
   courbe: PointTendance[];
-  cibles: Cibles;
+  cibles: CibleDuJour;
+  cibleReglee: CibleReglee | null;
   entrainement: SuiviEntrainement;
   historique: BilanRecord[];
 }
@@ -88,13 +96,18 @@ export async function getBilan(accountId: string, maintenant: Date = new Date())
     suiviEntrainement(accountId, timezone, aujourdHui, maintenant),
     bilanRepository.derniersBilans(accountId, BILAN.HISTORIQUE),
   ]);
+  const cibles = await cibleDuJourDuCompte(accountId, aujourdHui, { profil, bilan: enVigueur, timezone, aujourdHui });
   return {
     aujourdHui,
     dimanche,
     calcul,
     applique: enVigueur?.jour === dimanche ? enVigueur : null,
     courbe: tendance(pesees.map((p) => ({ jour: p.jour, kg: p.poidsKg }))).slice(-COURBE_JOURS),
-    cibles: ciblesActives(profil, aujourdHui, enVigueur),
+    cibles,
+    cibleReglee:
+      cibles.source === "manuelle"
+        ? { kcalManuelle: profil.kcalManuelle, proteinesManuellesG: profil.proteinesManuellesG, cibleCalculeeKcal: cibles.cibleCalculeeKcal }
+        : null,
     entrainement,
     historique,
   };
