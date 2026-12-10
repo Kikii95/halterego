@@ -32,6 +32,15 @@ export {
   type ExerciceEtape,
   type SerieAFaire,
 } from "./etapes";
+export {
+  etatDuJour,
+  numeroJourSemaine,
+  semaine,
+  type EtatJour,
+  type JourDeLaSemaine,
+  type PlanningSemaine,
+  type SeanceDuJour,
+} from "./semaine";
 export { bilanSeance, dureeMin, type Bilan, type LigneBilan, type SerieBilan } from "./bilan";
 export { disquesParCote, type Chargement } from "./disques";
 export type * from "./types";
