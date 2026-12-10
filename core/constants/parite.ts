@@ -6,6 +6,17 @@ export const PROGRAMME_PERSO = {
   JOURS_MAX: 7,
   // Plus grande journée du carnet : 17 créneaux ; marge pour les supersets et les variantes.
   CRENEAUX_MAX: 40,
+  // Bornes d'écriture validée (import, connecteur) : textes et nombres d'un programme ou d'un exercice personnel.
+  ID_MAX: 64,
+  NOM_MAX: 80,
+  DESCRIPTION_MAX: 400,
+  TEXTE_MAX: 300,
+  LIEN_MAX: 500,
+  ZONE_MAX: 60,
+  EXERCICES_MAX: 500,
+  // Fourchette d'un créneau : des secondes pour un gainage, jusqu'à dix minutes.
+  REPS_MAX: 600,
+  REPOS_MAX_S: 600,
 } as const;
 
 // Planning : jour de semaine ISO, 1 = lundi … 7 = dimanche (ADR-0005 § 2).
