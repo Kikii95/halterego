@@ -1,5 +1,20 @@
 # Changelog
 
+## Non publié — 11/12/2026
+
+P6, relève du carnet : socle serveur de la parité sur `feat/parite` (lots L01 à L10). Aucun écran encore.
+
+- Modèle : programmes et exercices personnels, planning par jour de semaine, stock, séances à proposer, notes de séance,
+  cible réglée à la main et bonus des jours de séance, repas libre (migrations additives 0005 et 0006).
+- Séance : séance du jour d'après le planning, séance d'un autre jour ou d'un jour passé, notes, suppression annulable
+  (`/api/seance/supprimer`, `/restaurer`, `/notes`) ; un exercice personnel est accepté partout.
+- Nutrition : la cible réglée à la main prime sur le calcul, un bilan validé ne l'écrase jamais ; repas libre ; stock
+  avec retrait annulable et « en faire un repas ». Un total dit quand glucides et lipides sont inconnus.
+- Export et effacement couvrent les nouvelles tables ; un test casse si une future table est oubliée.
+- Import du carnet, partie pure : lecture tolérante, correspondance des exercices écrite à la main (25 fusionnés,
+  13 gardés à part), identifiants dérivés qui rendent l'import rejouable, rapport de ce qui se perd.
+- Constantes découpées par domaine dans `core/constants/` ; délai des préparations de test porté à 60 s.
+
 ## Non publié — 10/12/2026 (soir)
 
 P6, relève du carnet : parité relevée, deux décisions d'architecture, première pierre du connecteur.

@@ -20,9 +20,19 @@
 - [x] P6 : connecteur MCP distant, lot de preuve : `/api/mcp` protégée par jeton, outil `ping` (ADR-0004)
 - [x] P6 : preuve sur le téléphone, faite le 10/12 : `ping` répond depuis l'appli Claude de l'iPhone (ADR-0004, § Preuve)
 - [ ] P6 : journal du connecteur : ajouter le verdict du jeton (`absent` ou `refuse`) ; lire la région des fonctions Vercel
-- [ ] P6 : parité utile, lots L01 à L18 (`docs/parite/lots.md`, ADR-0005)
-- [ ] P6 : relire la correspondance des exercices de l'import (Killian) : `lcurl`, `rowa`, `poul` incertains
-- [ ] P6 : à trancher par Killian : rallonge du repos de 30 s (actuel) ou 15 s (carnet) ; vue d'ouverture séance ou nutrition
+- [x] P6 : socle serveur de la parité, lots L01 à L10 sur `feat/parite` (11/12, non poussé) : modèle et migrations 0005
+      et 0006, dépôts, moteurs, services d'entraînement et de nutrition, export et effacement, import pur
+- [ ] P6 : suite serveur : L11 (service des fiches), L12 (service et route d'import : `convertir` avec `portee` = compte,
+      écriture dans une transaction)
+- [ ] P6 : écrans L13 à L18 (`docs/parite/lots.md`, ADR-0005), puis relecture, recette et audit visuel
+- [ ] P6 : avant tout push de `feat/parite` : vérifier quelle base lit l'aperçu Vercel, puis prouver les migrations 0005
+      et 0006 sur une branche Neon d'essai (PGlite ne prouve pas Neon)
+- [ ] P6 : test fragile sous charge à stabiliser : `repositories-nutrition.test.ts` (`lignesDuJour`)
+- [ ] P6 : mise à jour et suppression d'un programme ou d'un exercice personnel (absentes, utiles à l'éditeur L22)
+- [ ] P6 : relire la correspondance des exercices de l'import (Killian) : 25 fusionnés, 13 à part ; à confirmer : `squat`,
+      `dips`, `ois`, `dev`, et `lcurl` (machine assise ou allongée)
+- [x] P6 : rallonge du repos tranchée à 30 s (10/12)
+- [ ] P6 : à trancher par Killian : vue d'ouverture séance ou nutrition
 - [ ] P6 : consentement `claude_connector` et section de la politique avant le premier outil de données (ADR-0004 § 6)
 - [ ] P6 : outils de lecture et d'écriture du connecteur sur l'existant (ADR-0004 § 4), après la preuve
 - [ ] P6 : import unique de l'export du carnet (aperçu, puis import réel), puis bascule
