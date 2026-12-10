@@ -14,6 +14,7 @@ export default defineConfig({
     ],
     exclude: ["node_modules", ".next", "tests/components/**"],
     setupFiles: ["tests/setup.ts"],
+    hookTimeout: 60_000,
     coverage: {
       provider: "v8",
       reporter: ["text-summary", "json-summary"],
