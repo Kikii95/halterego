@@ -38,6 +38,17 @@ curl -s https://halterego.vercel.app/api/health    # {"ok":true,"service":"halte
 Poser `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` dans le dashboard
 (`npx web-push generate-vapid-keys`). Le cron d'envoi arrive avec la phase 4.
 
+## Connecteur Claude (ADR-0004)
+
+- **Création** : `pnpm mcp:token` dans ton terminal. Le jeton est rangé dans `~/.config/halterego/mcp-jeton`
+  (mode 600) ; seule l'empreinte est affichée. La poser dans le dashboard Vercel sous `MCP_TOKEN_SHA256`
+  (Production, Sensitive), puis redéployer. Sans cette variable, `/api/mcp` répond 503 et l'application démarre quand même.
+- **Dans claude.ai** : connecteur personnalisé, URL `https://halterego.vercel.app/api/mcp`, en-tête `Authorization`
+  de valeur `Bearer ` suivi du contenu du fichier. Le domaine de production ne doit pas être protégé par Deployment Protection.
+- **Rotation** : `pnpm mcp:token --remplacer`, remplacer `MCP_TOKEN_SHA256`, redéployer, retirer puis réajouter le connecteur
+  dans claude.ai (l'authentification ne se modifie pas après l'ajout).
+- **Révocation** : supprimer `MCP_TOKEN_SHA256` et redéployer (503 partout). « Disconnect » dans claude.ai ne révoque rien côté serveur.
+
 ## Porte
 
 `pnpm verify` vert avant tout push sur `main` : build + lint 0 warning + typecheck + tests + scan des secrets.
