@@ -15,6 +15,8 @@ export default defineConfig({
     exclude: ["node_modules", ".next", "tests/components/**"],
     setupFiles: ["tests/setup.ts"],
     hookTimeout: 60_000,
+    // Machine de 8 Go partagée entre plusieurs worktrees : au-delà, l'OOM-killer de WSL tue les workers.
+    maxWorkers: 2,
     coverage: {
       provider: "v8",
       reporter: ["text-summary", "json-summary"],
