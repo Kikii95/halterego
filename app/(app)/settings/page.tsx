@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Picto } from "@/components/signature/Picto";
-import { IMPORT_ECRAN } from "@/core/constants";
+import { ETUDES_ECRAN, IMPORT_ECRAN } from "@/core/constants";
 import { PageHeader } from "@/components/shared/PageHeader";
 import { Card } from "@/components/ui/card";
 import { NotificationsToggle } from "@/components/settings/NotificationsToggle";
@@ -41,6 +41,16 @@ export default async function SettingsPage() {
             <span>
               <span className="reglages__titre">Confidentialité et données</span>
               <span className="reglages__aide">Consentements, export, effacement (RGPD)</span>
+            </span>
+            <Picto nom="chevron" aria-hidden />
+          </Link>
+        </Card>
+        <Card>
+          <Link href={ETUDES_ECRAN.ROUTE} className="reglages__lien">
+            <Picto nom="info" aria-hidden />
+            <span>
+              <span className="reglages__titre">Repères et études</span>
+              <span className="reglages__aide">Ce que disent les études, ta règle des fourchettes, séances à proposer</span>
             </span>
             <Picto nom="chevron" aria-hidden />
           </Link>
