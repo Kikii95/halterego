@@ -87,3 +87,9 @@ export const SUIVI_ECRAN = {
   // Largeur d'une barre du graphique des repas, en part de son créneau.
   BARRE_PART: 0.7,
 } as const;
+
+// Rattraper une séance passée : ce qui n'était pas au programme (série en plus, exercice ajouté) se distingue par son étiquette.
+export const RATTRAPAGE = {
+  ZONE_EN_PLUS: "En plus",
+  ETIQUETTE_EN_PLUS: "en plus",
+} as const;

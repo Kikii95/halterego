@@ -139,11 +139,19 @@
 .carnet__consigne, .avant__consigne, .avant__objectif, .series__valeur, .bilan__barres .chiffre, .superset__fourchette, .bilan__fait { word-spacing: normal; }
 .editeur__tete { flex-wrap: wrap; row-gap: 0.25rem; }
 
-/* ---------- Modifier une séance passée ---------- */
-.edition { display: grid; gap: 1.5rem; }
-.edition__bloc { display: grid; gap: 0.75rem; }
-.edition__titre { margin: 0; font-size: 1.0625rem; font-weight: 600; color: var(--texte); }
-.edition__ajout { justify-self: start; min-height: 2.75rem; }
-.edition__terminer { min-height: 3.5rem; flex: 1 1 14rem; max-width: 24rem; }
+/* ---------- Rattraper une séance passée : l'en plus ---------- */
+/* Ce qui n'était pas au programme : trait pointillé du signal et étiquette « en plus » (jamais la couleur seule). */
+.series__ligne--en-plus { box-shadow: inset 2px 0 0 var(--signal); border-inline-start: 1px dashed var(--signal); }
+.series__plus, .en-plus__etiquette { font-family: var(--font-chiffre); font-size: 0.6875rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--signal-texte); }
+.en-plus__etiquette { padding: 0.125rem 0.5rem; border: 1px dashed var(--signal); border-radius: var(--rayon-petit); }
+.en-plus { display: grid; gap: 0.75rem; padding: clamp(1rem, 3vw, 1.5rem); border: 1px dashed var(--signal); }
+.en-plus__etat { margin: 0; color: var(--texte-2); }
+.en-plus__bouton { min-height: 3.5rem; justify-content: center; gap: 0.75rem; }
+.en-plus--exercice .champ__choix { min-height: 2.75rem; }
+.carnet .en-plus--serie { grid-area: principal; }
+.carnet--en-plus .editeur, .carnet--en-plus .case { border: 1px dashed var(--signal); }
+.carnet--en-plus .entete-ecran .libelle:first-child { color: var(--signal-texte); }
+@media (min-width: 64em) { .carnet .en-plus--serie { align-self: center; } }
+.editeur--en-plus { border: 1px dashed var(--signal); }
 .historique__ajout { justify-self: start; }
 .seance-detail__actions .calcul__bouton { justify-content: center; }

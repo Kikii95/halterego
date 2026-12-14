@@ -3,8 +3,11 @@
 import type { ReactNode } from "react";
 import { useWakeLock } from "@/lib/use-wake-lock";
 import { bilanSeance } from "@/lib/training";
+import { seanceComplete } from "@/lib/training/carnet";
 import { AvantSeance } from "./AvantSeance";
 import { BilanFin } from "./BilanFin";
+import { NotesSeance } from "./NotesSeance";
+import { PiedCarnet } from "./PiedCarnet";
 import { SeanceEnCours } from "./SeanceEnCours";
 import { descriptionsDuPlan } from "./descriptions";
 import { useCarnet, type InitCarnet } from "./useCarnet";
@@ -45,5 +48,13 @@ export function Carnet({ init, titre, programmeNom, dureeMin, bande }: CarnetPro
     const bilan = bilanSeance(etat.debutA, null, etat.series, records);
     return <BilanFin bilan={plan.decrire(bilan)} titre={titre} notes={c.notes} enAttente={c.enAttente} />;
   }
-  return <SeanceEnCours c={c} restant={restant} />;
+  const pied = (
+    <PiedCarnet
+      enAttente={c.enAttente}
+      complete={seanceComplete(etat)}
+      notes={<NotesSeance valeur={c.notes} onChange={c.noter} onQuitter={c.envoyerNotes} />}
+      onTerminer={c.terminer}
+    />
+  );
+  return <SeanceEnCours c={c} restant={restant} pied={pied} />;
 }

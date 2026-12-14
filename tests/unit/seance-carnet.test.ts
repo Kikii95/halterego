@@ -125,3 +125,23 @@ describe("exercice en secondes", () => {
     expect(gainage?.proposition.repsCible).toBe(30);
   });
 });
+
+describe("en salle : au-delà du prévu, et la dernière série prévue", () => {
+  const DEUX = plan(c("curl-incline", { reposS: 0 }), c("curl-marteau", { reposS: 0 }));
+
+  it("une série validée au-delà du prévu reste sur son exercice", () => {
+    let etat = noter(noter(etatInitial(DEUX), 20, 10), 20, 10);
+    expect(etat.courant).toBe(1);
+    etat = carnet(etat, { type: "aller", index: 0 });
+    const apres = noter(etat, 20, 10);
+    expect(seriesDe(apres, 0)).toHaveLength(3);
+    expect(apres.courant).toBe(0);
+    expect(serieAFaire(apres)).toMatchObject({ position: 0, numero: 4 });
+  });
+
+  it("la dernière série prévue enchaîne sur l'étape suivante", () => {
+    const apres = noter(noter(etatInitial(DEUX), 20, 10), 20, 10);
+    expect(apres.courant).toBe(1);
+    expect(serieAFaire(apres)).toMatchObject({ position: 1, numero: 1 });
+  });
+});

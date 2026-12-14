@@ -1,23 +1,26 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ModifierSeance } from "@/components/seance/ModifierSeance";
-import { PageHeader } from "@/components/shared/PageHeader";
-import { planJour, programme } from "@/lib/training";
+import { planEnPlus, planJour } from "@/lib/training";
 import type { SerieCarnet } from "@/lib/training/carnet";
 import { CadreVitrine } from "../CadreVitrine";
 import { HISTORIQUE_EXEMPLE } from "../donnees";
+import { CATALOGUE_PARITE, JOUR_PARITE } from "../donnees-parite";
 
-export const metadata: Metadata = { title: "Vitrine · modifier une séance", robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: "Vitrine · rattraper une séance", robots: { index: false, follow: false } };
 
+const DEBUT_A = "2026-12-10T17:30:00.000Z";
 const FAITE_A = "2026-12-10T18:00:00.000Z";
 
-// L'écran de modification d'une séance passée sur un exemple : deux exercices avec séries, les autres sans (à ajouter).
+// Le rattrapage d'une séance passée sur un exemple : l'échauffement à cocher, un squat auquel manque une série,
+// un superset complet, un gainage sans série, et un rowing ajouté hors programme (deux séries en plus).
 // Les gestes appellent le vrai serveur : sans session, l'écran affiche l'erreur et ne change rien.
 export default function VitrineModifierPage() {
   if (process.env.VERCEL_ENV === "production") notFound();
-  const jour = programme("full-body-3")?.jours[0];
-  if (!jour) notFound();
-  const exercices = planJour(jour, HISTORIQUE_EXEMPLE, {});
+  const prevus = planJour(JOUR_PARITE, HISTORIQUE_EXEMPLE, { catalogue: CATALOGUE_PARITE });
+  const rowing = CATALOGUE_PARITE.get("rowing-barre");
+  if (!rowing) notFound();
+  const exercices = [...prevus, planEnPlus(rowing, prevus.length)];
   const serie = (position: number, numero: number, chargeKg: number, reps: number): SerieCarnet => ({
     id: `exemple-${position}-${numero}`,
     exerciceId: exercices[position]?.exerciceId ?? "",
@@ -27,12 +30,24 @@ export default function VitrineModifierPage() {
     reps,
     faiteA: FAITE_A,
   });
-  const series = [serie(0, 1, 80, 8), serie(0, 2, 80, 7), serie(1, 1, 60, 10)];
+  const series = [
+    serie(1, 1, 100, 8), serie(1, 2, 100, 7), serie(1, 3, 100, 6),
+    serie(2, 1, 16, 12), serie(2, 2, 16, 11), serie(2, 3, 16, 10),
+    serie(3, 1, 14, 12), serie(3, 2, 14, 12), serie(3, 3, 14, 11),
+    serie(5, 1, 60, 10), serie(5, 2, 60, 9),
+  ];
   return (
     <CadreVitrine actif="Séance">
-      <div className="grid gap-6 cascade">
-        <PageHeader title="Modifier la séance" description={jour.nom} />
-        <ModifierSeance seanceId="exemple" exercices={exercices} series={series} notes="Épaule droite un peu gênée au développé." retour="/vitrine/carnet" />
+      <div className="grid gap-4 cascade">
+        <p className="libelle m-0" role="note">Rattrapage · {JOUR_PARITE.nom}</p>
+        <ModifierSeance
+          seanceId="exemple"
+          debutA={DEBUT_A}
+          plan={{ exercices, premierEnPlus: prevus.length, catalogue: [...CATALOGUE_PARITE.values()] }}
+          series={series}
+          notes="Épaule droite un peu gênée au développé."
+          retour="/vitrine/carnet"
+        />
       </div>
     </CadreVitrine>
   );

@@ -1,3 +1,4 @@
+import { RATTRAPAGE } from "@/core/constants";
 import { PointSerie } from "@/components/signature/PointSerie";
 import { estRecord, lectureSerie, type ExercicePlan } from "@/lib/training";
 import type { SerieCarnet } from "@/lib/training/carnet";
@@ -26,13 +27,15 @@ export function ListeSeries({ exercice, faites, tour, nomme, edition, onCorriger
       <ol className="surface series" aria-label={`Séries · ${exercice.nom}`}>
         {faites.map((s) => {
           const record = estRecord(s, exercice.recordE1rm);
-          const classes = ["series__ligne", "series__ligne--faite", record && "series__ligne--record", edition === s.id && "series__ligne--edition"];
+          const enPlus = s.numero > exercice.series;
+          const classes = ["series__ligne", "series__ligne--faite", record && "series__ligne--record", enPlus && "series__ligne--en-plus", edition === s.id && "series__ligne--edition"];
           return (
             <li key={s.id} className={classes.filter(Boolean).join(" ")}>
               <span className="libelle">Série {s.numero}</span>
               <button type="button" className="series__valeur series__toucher" onClick={() => onCorriger(s.id)} aria-label={`Corriger la série ${s.numero}`}>
                 {lectureSerie(exercice.unite, s.chargeKg, s.reps)}
                 {record ? <span className="series__record">record e1RM</span> : null}
+                {enPlus ? <span className="series__plus">{RATTRAPAGE.ETIQUETTE_EN_PLUS}</span> : null}
               </button>
               <span className="series__fin">
                 {edition === s.id && s.id === derniere?.id ? (
