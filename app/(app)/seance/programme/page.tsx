@@ -1,18 +1,23 @@
 import type { Metadata } from "next";
-import { ChoixProgramme } from "@/components/seance/ChoixProgramme";
+import Link from "next/link";
+import { ListeProgrammes } from "@/components/programme/ListeProgrammes";
+import { NavProgramme } from "@/components/programme/NavProgramme";
 import { PageHeader } from "@/components/shared/PageHeader";
-import { requireAccountId } from "@/lib/server/current-user";
-import { getProgrammeActif } from "@/lib/server/services/seance.service";
+import { donneesProgramme } from "./donnees";
 
 export const metadata: Metadata = { title: "Programme" };
 
 export default async function ProgrammePage() {
-  const accountId = await requireAccountId();
-  const actif = await getProgrammeActif(accountId);
+  const { programmes, exercices, actif } = await donneesProgramme();
   return (
     <div className="grid gap-6">
-      <PageHeader title="Programme" description="Trois séances types, à 10 à 20 séries par muscle et par semaine" />
-      <ChoixProgramme actif={actif} />
+      <PageHeader
+        title="Programme"
+        description="Le tien, ou l'un de ceux du code : un seul est suivi à la fois"
+        action={<Link href="/seance/programme/nouveau" className="calcul__bouton avant__lien">Nouveau programme</Link>}
+      />
+      <NavProgramme actuel="programmes" />
+      <ListeProgrammes programmes={programmes} exercices={exercices} actif={actif} />
     </div>
   );
 }
