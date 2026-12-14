@@ -1,4 +1,5 @@
-import type { Exercice } from "./types";
+import { AppError } from "@/core/errors";
+import type { CatalogueExercices, Exercice } from "./types";
 
 // Catalogue des exercices, en français. Muscles ciblés d'après free-exercise-db (Unlicense,
 // github.com/yuhonas/free-exercise-db) : les primaires comptent une série, les secondaires une demi (volume.ts).
@@ -49,17 +50,33 @@ export const CATALOGUE: readonly Exercice[] = [
   { id: "crunch-poulie", nom: "Crunch à la poulie", primaires: ["abdominaux"], secondaires: [], materiel: "poulie", polyarticulaire: false },
   { id: "releve-de-jambes", nom: "Relevé de jambes suspendu", primaires: ["abdominaux"], secondaires: [], materiel: "poids-du-corps", polyarticulaire: false },
   { id: "roue-abdominale", nom: "Roue abdominale", primaires: ["abdominaux"], secondaires: [], materiel: "poids-du-corps", polyarticulaire: false },
+  { id: "gainage-planche", nom: "Gainage planche", primaires: ["abdominaux"], secondaires: [], materiel: "poids-du-corps", polyarticulaire: false, unite: "s" },
+  { id: "curl-poignets", nom: "Curl poignets", primaires: ["avant-bras"], secondaires: [], materiel: "halteres", polyarticulaire: false },
 ];
 
-const PAR_ID = new Map(CATALOGUE.map((e) => [e.id, e]));
+export const CATALOGUE_DU_CODE: CatalogueExercices = new Map(CATALOGUE.map((e) => [e.id, e]));
 
-export function exercice(id: string): Exercice | undefined {
-  return PAR_ID.get(id);
+// Le catalogue d'un compte : le code d'abord, puis ses exercices personnels (leurs identifiants ne croisent jamais ceux du code).
+export function catalogueAvec(perso: readonly Exercice[]): CatalogueExercices {
+  return new Map([...CATALOGUE_DU_CODE, ...perso.map((e): [string, Exercice] => [e.id, e])]);
 }
 
-export function exerciceConnu(id: string): boolean {
-  return PAR_ID.has(id);
+export function exercice(id: string, catalogue: CatalogueExercices = CATALOGUE_DU_CODE): Exercice | undefined {
+  return catalogue.get(id);
 }
+
+export function exerciceConnu(id: string, catalogue: CatalogueExercices = CATALOGUE_DU_CODE): boolean {
+  return catalogue.has(id);
+}
+
+// Un exercice absent du catalogue injecté est une erreur typée, jamais un exercice écarté en silence.
+export function exerciceRequis(id: string, catalogue: CatalogueExercices): Exercice {
+  const ex = catalogue.get(id);
+  if (!ex) throw new AppError("not_found", `Exercice inconnu : ${id}`);
+  return ex;
+}
+
+export const uniteDe = (ex: Exercice) => ex.unite ?? "reps";
 
 export const LIBELLE_MUSCLE: Record<Exercice["primaires"][number], string> = {
   pectoraux: "Pectoraux",
@@ -72,6 +89,7 @@ export const LIBELLE_MUSCLE: Record<Exercice["primaires"][number], string> = {
   fessiers: "Fessiers",
   mollets: "Mollets",
   abdominaux: "Abdominaux",
+  "avant-bras": "Avant-bras",
 };
 
 // « 82,5 kg » se lit par haltère, ou en lest ajouté au poids du corps.
@@ -81,4 +99,5 @@ export const LIBELLE_CHARGE: Record<Exercice["materiel"], string> = {
   machine: "à la machine",
   poulie: "à la poulie",
   "poids-du-corps": "de lest",
+  autre: "au total",
 };

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { JOURNAL, PROFIL } from "@/core/constants";
+import { JOURNAL, PROFIL, REPAS_LIBRE } from "@/core/constants";
 import { REPAS } from "@/lib/foods/repas";
 
 // Saisies du journal alimentaire : tout est revérifié côté serveur, l'aliment est relu à sa source.
@@ -40,6 +40,18 @@ export const alimentPersoSchema = z
   .refine((a) => a.proteines + a.glucides + a.lipides <= JOURNAL.MACRO_100G_MAX, "Plus de 100 g de macros dans 100 g d'aliment");
 
 export const rechercheSchema = z.string().trim().max(JOURNAL.NOM_MAX);
+
+const nomRepas = z.string().trim().min(1, "Donne un nom au repas").max(JOURNAL.NOM_MAX, `Nom : ${JOURNAL.NOM_MAX} caractères au plus`);
+const kcalRepas = z.number({ message: "Énergie invalide" }).min(0, "Énergie négative").max(REPAS_LIBRE.KCAL_MAX, `Au plus ${REPAS_LIBRE.KCAL_MAX} kcal pour un repas`);
+const proteinesRepas = z
+  .number({ message: "Protéines invalides" })
+  .min(0, "Protéines négatives")
+  .max(REPAS_LIBRE.PROTEINES_MAX_G, `Au plus ${REPAS_LIBRE.PROTEINES_MAX_G} g de protéines pour un repas`);
+const champsRepasLibre = { repas: z.enum(REPAS), nom: nomRepas, kcal: kcalRepas, proteines: proteinesRepas };
+
+export const ajoutRepasLibreSchema = z.object({ id: z.uuid(), jour, ...champsRepasLibre });
+
+export const modifierRepasLibreSchema = z.object({ id: z.uuid(), ...champsRepasLibre });
 
 export type AjoutLigneSaisie = z.infer<typeof ajoutLigneSchema>;
 export type AlimentPersoSaisie = z.infer<typeof alimentPersoSchema>;

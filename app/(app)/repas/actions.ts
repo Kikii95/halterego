@@ -63,6 +63,23 @@ export async function creerAlimentAction(saisie: unknown): Promise<ActionResult<
   return runActionWith(() => creerAlimentPerso(accountId, saisie));
 }
 
+export interface RepasLibreSaisie {
+  nom: string;
+  kcal: number;
+  proteines: number;
+  repas: Repas;
+}
+
+export async function ajouterRepasLibreAction(id: string, jour: string, repas: RepasLibreSaisie): Promise<ActionState> {
+  const accountId = await requireAccountId();
+  return rafraichir(await runAction(() => journal.ajouterRepasLibre(accountId, { id, jour, ...repas })));
+}
+
+export async function modifierRepasLibreAction(id: string, repas: RepasLibreSaisie): Promise<ActionState> {
+  const accountId = await requireAccountId();
+  return rafraichir(await runAction(() => journal.modifierRepasLibre(accountId, { id, ...repas })));
+}
+
 export async function enregistrerPeseeAction(jour: string, poidsKg: number): Promise<ActionState> {
   const accountId = await requireAccountId();
   return rafraichir(await runAction(() => journal.enregistrerPesee(accountId, { jour, poidsKg })));

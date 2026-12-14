@@ -16,4 +16,25 @@ export async function upsert(input: NewProfil, database: DB = defaultDb): Promis
     .onConflictDoUpdate({ target: profil.accountId, set: { ...champs, updatedAt: new Date() } });
 }
 
-export const profilRepository = { findByAccount, upsert };
+export type CibleManuelle = Pick<ProfilRecord, "kcalManuelle" | "proteinesManuellesG" | "bonusSeanceKcal">;
+
+// Trois valeurs à null = retour à la cible calculée. Vrai si le profil existe.
+export async function reglerCible(accountId: string, cible: CibleManuelle, database: DB = defaultDb): Promise<boolean> {
+  const rows = await database
+    .update(profil)
+    .set({ ...cible, updatedAt: new Date() })
+    .where(eq(profil.accountId, accountId))
+    .returning({ accountId: profil.accountId });
+  return rows.length > 0;
+}
+
+export async function reglerTourBras(accountId: string, tourBrasCm: number | null, database: DB = defaultDb): Promise<boolean> {
+  const rows = await database
+    .update(profil)
+    .set({ tourBrasCm, updatedAt: new Date() })
+    .where(eq(profil.accountId, accountId))
+    .returning({ accountId: profil.accountId });
+  return rows.length > 0;
+}
+
+export const profilRepository = { findByAccount, upsert, reglerCible, reglerTourBras };

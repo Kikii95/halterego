@@ -45,7 +45,7 @@ describe("allègements", () => {
     expect([1, 2, 3, 4, 5].map(seriesSemaineAllegee)).toEqual([1, 1, 2, 2, 3]);
     const plateau = [s(80, 8, 8, 7), s(80, 8, 7, 7), s(80, 8, 8, 7), s(80, 7, 7, 7)];
     const historique = new Map([["squat", { derniereSeance: plateau.at(-1) ?? [], recordE1rm: 101, seances: plateau }]]);
-    const plan = planJour({ id: "t", nom: "T", creneaux: [CRENEAU] }, historique, true);
+    const plan = planJour({ id: "t", nom: "T", creneaux: [CRENEAU] }, historique, { semaineAllegee: true });
     expect(plan[0]).toMatchObject({ series: 2, proposition: { motif: "progresse", chargeKg: 80 } });
   });
   it("semaine allégée proposée sur signal, avec ses raisons", () => {

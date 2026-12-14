@@ -74,6 +74,7 @@ const eslintConfig = defineConfig([
     "coverage/**",
     "docs/artifacts/**",
     "design/carnet-muscu/**",
+    ".claude/**",
     "components/ui/**",
   ]),
 ]);

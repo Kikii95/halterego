@@ -1,4 +1,4 @@
-import { JOURNAL, OPEN_FOOD_FACTS, TIME } from "@/core/constants";
+import { JOURNAL, OPEN_FOOD_FACTS, REPAS_LIBRE, TIME } from "@/core/constants";
 import { AppError } from "@/core/errors";
 import { alimentDepuisOff, classer, indexer, normaliser, type Aliment, type SourceAliment } from "@/lib/foods";
 import { alimentCiqual, rechercherCiqual } from "@/lib/foods/ciqual";
@@ -30,7 +30,7 @@ export async function rechercherAliments(accountId: string, requete: string): Pr
     journalRepository.dernieresLignes(accountId),
     journalRepository.listerFavoris(accountId),
   ]);
-  const connus = sansDoublons([...perso.map(alimentDePerso), ...favoris.map(alimentDeFavori), ...lignes.map(alimentDeLigne)]);
+  const connus = sansDoublons([...perso.map(alimentDePerso), ...favoris.map(alimentDeFavori), ...lignes.filter((l) => l.source !== REPAS_LIBRE.SOURCE).map(alimentDeLigne)]);
   const index = connus.map((a) => indexer(a, a.nom, a.source === "perso" ? JOURNAL.BONUS_PERSO : BONUS_CONNU));
   const max = JOURNAL.RECHERCHE_RESULTATS_MAX;
   return sansDoublons([...classer(index, q, max), ...rechercherCiqual(q, max)]).slice(0, max);

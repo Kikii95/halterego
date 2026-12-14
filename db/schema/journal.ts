@@ -1,6 +1,12 @@
-import { date, doublePrecision, index, jsonb, pgTable, primaryKey, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import { sql } from "drizzle-orm";
+import { check, date, doublePrecision, index, jsonb, pgTable, primaryKey, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import { REPAS_LIBRE } from "@/core/constants";
 import { userAccount } from "./account";
 import { repasEnum, sourceAlimentEnum } from "./enums";
+
+// Convention du repas libre : une ligne vaut 100 g d'elle-même (quantité dans core/constants.ts, source : valeur d'énum).
+const SOURCE_LIBRE = REPAS_LIBRE.SOURCE;
+const QUANTITE_LIBRE_G = REPAS_LIBRE.QUANTITE_CONVENTION_G;
 
 const tz = { withTimezone: true } as const;
 
@@ -60,10 +66,19 @@ export const ligneRepas = pgTable(
     ref: text("ref").notNull(),
     nom: text("nom").notNull(),
     quantiteG: doublePrecision("quantite_g").notNull(),
-    ...pour100,
+    kcal: pour100.kcal,
+    proteines: pour100.proteines,
+    // Nullables : un repas « libre » note kcal et protéines seulement (ADR-0005 §4).
+    glucides: doublePrecision("glucides"),
+    lipides: doublePrecision("lipides"),
     createdAt: timestamp("created_at", tz).notNull().defaultNow(),
   },
-  (t) => [index("ligne_repas_account_jour_idx").on(t.accountId, t.jour), index("ligne_repas_account_created_idx").on(t.accountId, t.createdAt)],
+  (t) => [
+    index("ligne_repas_account_jour_idx").on(t.accountId, t.jour),
+    index("ligne_repas_account_created_idx").on(t.accountId, t.createdAt),
+    // Comparaison en texte : la valeur d'énum ajoutée par la 0005 ne sert pas dans la transaction qui la crée.
+    check("ligne_repas_libre_100g", sql`${t.source}::text <> ${sql.raw(`'${SOURCE_LIBRE}'`)} OR ${t.quantiteG} = ${sql.raw(String(QUANTITE_LIBRE_G))}`),
+  ],
 );
 
 export const favori = pgTable(

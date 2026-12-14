@@ -1,6 +1,61 @@
 # Changelog
 
-## Non publié — 10/12/2026 (soir)
+## 0.5.0 — 2026-12-14
+
+HaltèrEgo relève le carnet « Carnet Muscu » : toutes ses fonctions sont là, un connecteur permet de piloter l'appli depuis
+Claude, et l'export du carnet s'importe en une fois. Trois migrations additives, 0005 à 0007, passent au build de production.
+
+**Séance et programmes**
+- La séance du jour suit le planning de la semaine ; une bande de la semaine permet de choisir un autre jour, passé compris.
+- Supersets, exercices en secondes, cases à cocher (échauffement), zones, consigne et lien du geste, repos réglé,
+  variante « si le poste est pris », notes de séance.
+- Une séance se supprime avec « Annuler » et se restaure.
+- Programmes et exercices personnels : créer, modifier, supprimer, choisir celui qui est actif.
+- Le planning se règle par jour de semaine, depuis la bande ou depuis le profil.
+
+**Repas et stock**
+- Repas libre (aliment hors base) à l'ajout et à la modification.
+- La cible se règle à la main, avec un bonus les jours de séance ; un bilan validé ne l'écrase jamais et « revenir au calcul »
+  la rend au calcul. Quand seules les protéines sont réglées, les kcal gardent leur formule affichée.
+- Stock d'aliments par catégorie, recherche sans accents, retrait annulable, « en faire un repas ».
+
+**Suivi**
+- Séries faites par muscle, semaines passées, progression d'un exercice (courbe, records, formule d'Epley dépliée),
+  repas sur sept jours et au mois, calculés sur les seuls jours saisis.
+
+**Repères et études**
+- Dossier d'études avec sources citées, et son écran (ancres `#reperes`, `#regle`, `#seances`, `#sources`) ; « Pour toi ».
+- Séances à proposer : liste, recherche, fiche, copie du texte et version imprimable.
+
+**Import du carnet**
+- Écran d'import : dépôt du fichier, aperçu chiffré sans rien écrire, case « reprendre la cible du carnet », rapport de ce qui
+  se perd. L'import se rejoue sans doublon ; il exige le consentement santé ; un fichier trop gros est refusé avant lecture.
+
+**Connecteur Claude**
+- 21 outils : 10 de lecture, 10 d'écriture (aucune suppression) et `ping`. Les écritures se rejouent sans doublon.
+- Il faut le consentement « Connecteur Claude » et le consentement santé ; sans l'un des deux, l'accès est refusé.
+
+**RGPD et sécurité**
+- L'export et l'effacement couvrent les cinq nouvelles tables, les colonnes ajoutées au profil, les notes et le repas libre.
+- Migrations : 0005 (valeur « libre » des aliments), 0006 (programmes et exercices personnels, planning, stock, séances à
+  proposer, notes, cible à la main, repas libre), 0007 (consentement « Connecteur Claude »).
+
+## Étapes de la 0.5.0 — 11/12/2026
+
+P6, relève du carnet : socle serveur de la parité sur `feat/parite` (lots L01 à L10). Aucun écran encore.
+
+- Modèle : programmes et exercices personnels, planning par jour de semaine, stock, séances à proposer, notes de séance,
+  cible réglée à la main et bonus des jours de séance, repas libre (migrations additives 0005 et 0006).
+- Séance : séance du jour d'après le planning, séance d'un autre jour ou d'un jour passé, notes, suppression annulable
+  (`/api/seance/supprimer`, `/restaurer`, `/notes`) ; un exercice personnel est accepté partout.
+- Nutrition : la cible réglée à la main prime sur le calcul, un bilan validé ne l'écrase jamais ; repas libre ; stock
+  avec retrait annulable et « en faire un repas ». Un total dit quand glucides et lipides sont inconnus.
+- Export et effacement couvrent les nouvelles tables ; un test casse si une future table est oubliée.
+- Import du carnet, partie pure : lecture tolérante, correspondance des exercices écrite à la main (25 fusionnés,
+  13 gardés à part), identifiants dérivés qui rendent l'import rejouable, rapport de ce qui se perd.
+- Constantes découpées par domaine dans `core/constants/` ; délai des préparations de test porté à 60 s.
+
+## Étapes de la 0.5.0 — 10/12/2026 (soir)
 
 P6, relève du carnet : parité relevée, deux décisions d'architecture, première pierre du connecteur.
 

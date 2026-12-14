@@ -1,0 +1,140 @@
+/* Séance, parité avec le carnet : zones, supersets, cases à cocher, variante, consigne et geste, minuterie en secondes,
+   notes, choix du jour, suppression annulable. Même matière que seance.css : le signal ne vit qu'en lumière ou en trait. */
+
+/* ---------- Colonne des séries : superset, variante, listes ---------- */
+.seance__colonne { display: grid; gap: 0.75rem; overflow: visible; align-content: start; }
+.series-bloc { display: grid; gap: 0.375rem; }
+.series-bloc__nom { padding-inline: 0.25rem; }
+.series-bloc .series { overflow: hidden; }
+
+/* ---------- Consigne et lien du geste ---------- */
+.consigne { display: grid; gap: 0.25rem; justify-items: start; }
+.consigne p { margin: 0; max-width: 60ch; overflow-wrap: anywhere; }
+.consigne__sous { color: var(--texte); font-size: 0.9375rem; }
+.consigne__texte { color: var(--texte-2); font-size: 0.875rem; line-height: 1.45; }
+.consigne__geste {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  min-height: 2.75rem;
+  color: var(--texte-2);
+  font-size: 0.875rem;
+  text-decoration: underline;
+  text-decoration-color: var(--texte-3);
+  text-underline-offset: 0.25em;
+  transition: color 0.2s ease, text-decoration-color 0.2s ease;
+}
+.consigne__geste:hover { color: var(--signal-texte); text-decoration-color: var(--signal); }
+.consigne__geste:focus-visible, .variante:focus-visible, .notes-seance__champ:focus-visible, .choix-date__champ:focus-visible {
+  outline: 1.5px solid var(--signal);
+  outline-offset: 2px;
+  box-shadow: var(--anneau);
+}
+
+/* ---------- Superset : le duo tenu ensemble, le tour au filet de signal ---------- */
+.superset { display: grid; gap: 0.625rem; padding: 0.875rem 1rem; }
+.superset__duo { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.25rem; }
+.superset__exo {
+  display: grid;
+  grid-template-columns: 1.5rem minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+  min-height: 2.75rem;
+  padding-inline: 0.5rem;
+  border-radius: var(--rayon-petit);
+  color: var(--texte-2);
+}
+.superset__exo--tour { background: var(--surface-haute); box-shadow: inset 2px 0 0 var(--signal); color: var(--texte); }
+.superset__lettre { color: var(--texte-3); }
+.superset__exo--tour .superset__lettre { color: var(--signal-texte); }
+.superset__nom { min-width: 0; overflow-wrap: anywhere; }
+.superset__fourchette, .superset__compte { font-size: 0.8125rem; color: var(--texte-3); }
+
+/* ---------- Case à cocher ---------- */
+.case { display: grid; gap: 1rem; padding: clamp(1rem, 3vw, 1.5rem); }
+.case__tete { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+.case__nom { margin: 0; font-size: clamp(1.125rem, 1rem + 0.6vw, 1.5rem); color: var(--texte); overflow-wrap: anywhere; }
+.case__action { min-height: 3.5rem; width: 100%; justify-content: flex-start; gap: 1rem; padding-inline: 1rem; }
+/* La case se lit comme une case : carré arrondi cerclé, la coche au signal quand c'est fait. */
+.case__boite { display: inline-grid; place-items: center; flex: none; inline-size: 2rem; block-size: 2rem; border: 2px solid currentColor; border-radius: var(--rayon-petit); box-sizing: border-box; }
+.case__boite--faite { color: var(--signal-texte); border-color: var(--signal); box-shadow: var(--lueur); }
+@media (min-width: 64em) { .carnet .case { grid-area: principal; align-self: center; } }
+
+/* ---------- Variante : « Poste pris ? » ---------- */
+.variante { min-height: 3rem; width: 100%; white-space: normal; text-align: center; }
+.variante__etat { margin: 0; padding-inline: 0.25rem; }
+
+/* ---------- Minuterie d'un exercice en secondes ---------- */
+.minuterie { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "libelle temps" "action action"; align-items: baseline; gap: 0.5rem 1rem; padding-top: 0.875rem; border-top: 1px solid var(--filet); }
+.minuterie .libelle { grid-area: libelle; }
+.minuterie__temps { grid-area: temps; justify-self: end; font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2.25rem); color: var(--texte); }
+.minuterie__action { grid-area: action; min-height: 3rem; }
+
+/* ---------- Notes de séance ---------- */
+.notes-seance { display: grid; gap: 0.5rem; flex: 1 1 100%; }
+.notes-seance__champ, .choix-date__champ {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.625rem 0.75rem;
+  border: 1px solid var(--contour-champ);
+  border-radius: var(--rayon-bouton);
+  background: var(--creux);
+  color: var(--texte);
+  font: inherit;
+  font-size: 1rem;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.notes-seance__champ { resize: vertical; line-height: 1.45; }
+.notes-seance__champ::placeholder { color: var(--texte-3); }
+.notes-seance__champ:hover, .choix-date__champ:hover { border-color: var(--texte-3); }
+
+/* ---------- Choix du jour ---------- */
+.choix-date { display: grid; gap: 0.375rem; justify-items: start; }
+.choix-date__champ { width: 14ch; max-width: 100%; font-family: var(--font-chiffre); letter-spacing: 0.04em; }
+.choix-date__champ[aria-invalid] { border-color: var(--alerte); }
+.choix-date[aria-busy="true"] { opacity: 0.6; }
+.choix-date__note { margin: 0; font-size: 0.8125rem; color: var(--texte-2); }
+.choix-date__note--erreur { color: var(--alerte); }
+
+/* ---------- Avant la séance : zones et supersets ---------- */
+.avant__etape { display: grid; }
+.avant__etape + .avant__etape { border-top: 1px solid var(--filet); }
+.avant__zone, .avant__superset { padding: 0.75rem 1rem 0; }
+.avant__zone { color: var(--texte-2); }
+.avant__superset { color: var(--signal-texte); }
+.avant__groupe { list-style: none; margin: 0; padding: 0; display: grid; }
+.avant__groupe .avant__ligne:first-child { border-top: 0; }
+.avant__etape .avant__ligne { border-top: 0; }
+.avant__etape:has(.avant__superset) { box-shadow: inset 2px 0 0 var(--signal); background: linear-gradient(90deg, var(--signal-doux), transparent 60%); }
+
+/* ---------- Bilan et détail : supersets, cases, notes ---------- */
+.bilan__nom { display: inline-flex; align-items: baseline; gap: 0.5rem; overflow-wrap: anywhere; }
+.bilan__superset { color: var(--signal-texte); font-size: 0.8125rem; }
+.bilan__ligne--superset { box-shadow: inset 2px 0 0 var(--signal-bord); }
+.bilan__ligne--superset[data-superset="A"] { border-bottom: 0; }
+.bilan__ligne--superset[data-superset="B"] { border-top: 0; }
+.bilan__fait { color: var(--texte-2); }
+.bilan__notes { display: grid; gap: 0.5rem; padding: 1rem 1.125rem; }
+.bilan__notes-texte { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.5; color: var(--texte); }
+.seance-detail__actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+
+/* ---------- Historique : note, superset, suppression ---------- */
+.historique__item { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
+.historique__item > .historique__ligne { min-width: 0; }
+.historique__item > button { margin-right: 0.75rem; }
+.historique__marque { margin-left: 0.5rem; color: var(--signal-texte); }
+.historique__note {
+  color: var(--texte-3);
+  font-size: 0.8125rem;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+@media (min-width: 48em) { .historique__note { grid-column: 2 / -1; } }
+@media (prefers-reduced-motion: reduce) { .consigne__geste, .notes-seance__champ { transition: none; } }
+
+/* Le texte courant écrit en mono garde ses espaces (la règle des chiffres ne les ramène à une espace fine que pour les milliers). */
+.carnet__consigne, .avant__consigne, .avant__objectif, .series__valeur, .bilan__barres .chiffre, .superset__fourchette, .bilan__fait { word-spacing: normal; }
+.editeur__tete { flex-wrap: wrap; row-gap: 0.25rem; }

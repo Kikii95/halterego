@@ -1,0 +1,87 @@
+/* Import du carnet : dépôt du fichier, aperçu chiffré, rapport. Même matière que les réglages : panneaux, filets d'un pixel,
+   gris étagés ; le signal seulement en trait et en lumière (survol et focus du dépôt), le rouge pour le texte d'une erreur.
+   Unités fluides uniquement, une colonne au pouce, deux dès 64 em. */
+
+.import { display: grid; gap: clamp(1rem, 2vw, 1.75rem); align-items: start; }
+@media (min-width: 64em) {
+  .import { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+/* Le rapport se lit en colonne : sur un très grand écran, un tableau étiré sur toute la largeur ne se suit plus de l'œil. */
+.import-rapport { max-width: 52rem; }
+.import-corps { display: grid; gap: 1rem; }
+.import-aide { margin: 0; max-width: 60ch; color: var(--texte-2); font-size: 0.875rem; line-height: 1.5; overflow-wrap: anywhere; word-spacing: normal; }
+.import-bilan { margin: 0; font-size: 1.25rem; font-weight: 600; letter-spacing: -0.015em; }
+.import-issues { margin: 0; padding: 0; list-style: none; display: grid; gap: 0.375rem; color: var(--texte-2); font-size: 0.9375rem; line-height: 1.5; }
+.import-issues li { padding-left: 0.75rem; border-left: 1px solid var(--contour); }
+.import-bouton { justify-self: start; }
+.import-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; }
+.import-propose { display: grid; gap: 0.75rem; padding-top: 1rem; border-top: 1px solid var(--filet); }
+.import-lien {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  color: var(--texte);
+  text-decoration: underline;
+  text-decoration-color: var(--texte-3);
+  text-underline-offset: 0.25em;
+  transition: color 0.2s ease, text-decoration-color 0.2s ease;
+}
+.import-lien:hover { color: var(--signal-texte); text-decoration-color: var(--signal); }
+.import-reglages { display: grid; gap: 0.75rem; }
+.import-reglages .reglage { padding-block: 0.25rem 0; border-top: 0; }
+.import-reglage__texte { display: grid; gap: 0.375rem; min-width: 0; }
+.import-reglage__texte label { display: flex; align-items: center; min-height: 2.75rem; line-height: 1.4; }
+
+/* ---------- Erreur : le texte en alerte, jamais un fond rouge ---------- */
+.import-erreur { display: grid; gap: 0.5rem; justify-items: start; padding: 0.75rem 1rem; border: 1px solid var(--contour); border-left: 2px solid var(--alerte); border-radius: var(--rayon-petit); }
+.import-erreur__texte { margin: 0; color: var(--alerte); font-size: 0.9375rem; line-height: 1.5; overflow-wrap: anywhere; }
+.import-prerequis { margin: 0; padding-left: 1.25rem; color: var(--texte-2); font-size: 0.9375rem; line-height: 1.5; display: grid; gap: 0.25rem; }
+
+/* ---------- Dépôt du fichier : un vrai champ, habillé en zone ---------- */
+.depot {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 1rem;
+  min-height: 4.5rem;
+  padding: 1rem 1.125rem;
+  border: 1px dashed var(--contour-champ);
+  border-radius: var(--rayon-carte);
+  background: var(--creux);
+  cursor: pointer;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+}
+.depot:hover, .depot[data-survol] { border-color: var(--signal); box-shadow: var(--anneau); }
+.depot:has(:focus-visible) { outline: 1.5px solid var(--signal); outline-offset: 2px; box-shadow: var(--anneau); }
+.depot[data-occupe] { cursor: progress; opacity: 0.6; }
+.depot__champ { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: inherit; }
+.depot__picto { width: 1.5rem; height: 1.5rem; color: var(--texte-2); transform: scaleY(-1); }
+.depot:hover .depot__picto, .depot[data-survol] .depot__picto { color: var(--signal); filter: var(--lueur-fine); }
+.depot__textes { display: grid; gap: 0.125rem; min-width: 0; }
+.depot__titre { font-weight: 600; }
+.depot__aide { color: var(--texte-2); font-size: 0.875rem; overflow-wrap: anywhere; }
+.depot__nom { word-break: break-all; }
+
+/* ---------- Comptes par table : un tableau, les tables vides s'éteignent ---------- */
+.comptes { width: 100%; border-collapse: collapse; font-size: 0.9375rem; }
+.comptes th, .comptes td { padding: 0.5rem 0; border-top: 1px solid var(--filet); text-align: left; font-weight: 400; }
+.comptes thead th { border-top: 0; padding-top: 0; font-weight: 500; }
+.comptes tbody th { color: var(--texte); padding-right: 1rem; }
+.comptes__nombre { text-align: right !important; white-space: nowrap; padding-left: 1.5rem; }
+.comptes tr[data-vide] th, .comptes tr[data-vide] td { color: var(--texte-3); }
+
+/* ---------- Listes dépliables : exercices reconnus, gardés à part, écarts ---------- */
+.depli__groupe { display: grid; gap: 0.5rem; }
+.depli { border-top: 1px solid var(--filet); }
+.depli__titre { list-style: none; display: flex; align-items: center; gap: 0.5rem; min-height: 2.75rem; cursor: pointer; font-weight: 500; }
+.depli__titre:focus-visible { outline: 1.5px solid var(--signal); outline-offset: 0.125rem; box-shadow: var(--anneau); }
+.depli__chevron { width: 1rem; height: 1rem; margin-left: auto; color: var(--texte-3); transition: transform 0.2s ease; }
+.depli[open] .depli__chevron { transform: rotate(180deg); }
+.depli__titre:hover .depli__chevron { color: var(--signal-texte); }
+.depli__nombre { color: var(--texte-3); font-size: 0.875rem; }
+.depli__liste { margin: 0; padding: 0 0 0.5rem; list-style: none; display: grid; gap: 0.75rem; }
+.depli__ligne { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.125rem 1rem; font-size: 0.875rem; }
+.depli__nom { overflow-wrap: anywhere; color: var(--texte); }
+.depli__vers { color: var(--texte-2); text-align: right; overflow-wrap: anywhere; }
+.depli__raison { grid-column: 1 / -1; color: var(--texte-3); line-height: 1.45; overflow-wrap: anywhere; }

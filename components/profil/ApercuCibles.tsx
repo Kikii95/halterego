@@ -1,6 +1,7 @@
 import { CalculDeplie } from "@/components/signature/CalculDeplie";
 import { NUTRITION } from "@/core/constants";
-import { nombre, type Cibles } from "@/lib/nutrition";
+import { nombre, type CibleDuJour, type Cibles } from "@/lib/nutrition";
+import { estManuelle, etapesAvecCalculee, lectureCalculee, mentionCible } from "./mention-cible";
 
 // Les cibles et leur calcul complet. Partagé par l'onboarding (aperçu en direct) et l'écran Aujourd'hui.
 
@@ -21,7 +22,7 @@ const MACROS = [
 ] as const;
 
 // La répartition des kcal entre les trois macros : une barre en trois tons, graduée tous les dix pour cent.
-function Repartition({ cibles }: { cibles: Cibles }) {
+function Repartition({ cibles }: { cibles: Cibles | CibleDuJour }) {
   const parts = MACROS.map((m) => cibles[m.cle] * m.kcalParG);
   const total = Math.max(1, parts.reduce((a, b) => a + b, 0));
   return (
@@ -33,7 +34,15 @@ function Repartition({ cibles }: { cibles: Cibles }) {
   );
 }
 
-export function ApercuCibles({ cibles, ouvert = false }: { cibles: Cibles; ouvert?: boolean }) {
+interface ApercuCiblesProps {
+  cibles: Cibles | CibleDuJour;
+  ouvert?: boolean;
+  // Total d'un jour de séance d'une cible réglée à la main avec bonus.
+  kcalJourDeSeance?: number | null;
+}
+
+export function ApercuCibles({ cibles, ouvert = false, kcalJourDeSeance = null }: ApercuCiblesProps) {
+  const mention = mentionCible(cibles);
   return (
     <div className="grid gap-4">
       <CalculDeplie
@@ -42,10 +51,16 @@ export function ApercuCibles({ cibles, ouvert = false }: { cibles: Cibles; ouver
             {nombre(cibles.kcal)} <span className="unite">kcal par jour</span>
           </span>
         }
-        lignes={cibles.etapes}
+        lignes={etapesAvecCalculee(cibles)}
         source={SOURCES_CIBLES}
         ouvert={ouvert}
       />
+      {estManuelle(cibles) ? (
+        <p className="mention-cible">
+          Cible {mention} · {lectureCalculee(cibles)}
+          {kcalJourDeSeance != null ? ` · jour de séance : ${nombre(kcalJourDeSeance)} kcal` : ""}
+        </p>
+      ) : null}
       <dl className="surface apercu__macros" data-lueur>
         <Repartition cibles={cibles} />
         {MACROS.map((m, i) => (

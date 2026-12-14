@@ -1,5 +1,5 @@
 import type { SerieCarnet } from "@/lib/training/carnet";
-import { serieSchema, supprimerSerieSchema, terminerSchema } from "@/lib/validation/seance";
+import { notesSchema, serieSchema, supprimerSerieSchema, terminerSchema } from "@/lib/validation/seance";
 import type { QueuedWrite } from "./queue";
 
 // Les écritures du carnet de séance dans la file hors ligne, et la reprise d'une séance à partir d'elles :
@@ -9,6 +9,7 @@ export const ECRITURE_SEANCE = {
   SERIE: "/api/seance/serie",
   SUPPRIMER: "/api/seance/serie/supprimer",
   TERMINER: "/api/seance/terminer",
+  NOTES: "/api/seance/notes",
 } as const;
 
 export interface RepriseLocale {
@@ -16,6 +17,8 @@ export interface RepriseLocale {
   debutA: string;
   series: SerieCarnet[];
   retirees: string[];
+  // Les dernières notes écrites hors ligne pour cette séance (null : aucune en attente).
+  notes: string | null;
 }
 
 function seanceVisee(file: readonly QueuedWrite[], seanceId: string | null, jourId: string) {
@@ -40,6 +43,7 @@ export function repriseLocale(file: readonly QueuedWrite[], seanceId: string | n
   let debutA: string | null = null;
   const series: SerieCarnet[] = [];
   const retirees: string[] = [];
+  let notes: string | null = null;
   for (const w of file) {
     if (w.endpoint === ECRITURE_SEANCE.SERIE) {
       const s = serieSchema.safeParse(w.input);
@@ -49,8 +53,11 @@ export function repriseLocale(file: readonly QueuedWrite[], seanceId: string | n
     } else if (w.endpoint === ECRITURE_SEANCE.SUPPRIMER) {
       const d = supprimerSerieSchema.safeParse(w.input);
       if (d.success) retirees.push(d.data.serieId);
+    } else if (w.endpoint === ECRITURE_SEANCE.NOTES) {
+      const n = notesSchema.safeParse(w.input);
+      if (n.success && n.data.seanceId === id) notes = n.data.notes ?? "";
     }
   }
-  if (series.length === 0 && retirees.length === 0) return null;
-  return { seanceId: id, debutA: debutA ?? new Date().toISOString(), series, retirees };
+  if (series.length === 0 && retirees.length === 0 && notes === null) return null;
+  return { seanceId: id, debutA: debutA ?? new Date().toISOString(), series, retirees, notes };
 }

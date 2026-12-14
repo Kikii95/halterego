@@ -1,5 +1,6 @@
 "use client";
 
+import type { ReactNode } from "react";
 import { ConfirmDialog } from "@/components/shared/ConfirmDialog";
 import { Button } from "@/components/ui/button";
 
@@ -8,13 +9,16 @@ import { Button } from "@/components/ui/button";
 interface PiedCarnetProps {
   enAttente: number;
   complete: boolean;
+  // Les notes de séance, en tête du pied.
+  notes: ReactNode;
   onTerminer: () => void;
 }
 
-export function PiedCarnet({ enAttente, complete, onTerminer }: PiedCarnetProps) {
+export function PiedCarnet({ enAttente, complete, notes, onTerminer }: PiedCarnetProps) {
   const statut = enAttente > 0 ? `${enAttente} saisie${enAttente > 1 ? "s" : ""} en attente d'envoi` : "Enregistré";
   return (
     <footer className="carnet__pied">
+      {notes}
       <p className={`libelle m-0 carnet__statut${enAttente > 0 ? " carnet__statut--attente" : ""}`} role="status">
         {statut}
       </p>

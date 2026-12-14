@@ -5,12 +5,17 @@ import type { Aliment, LigneJournal, SourceAliment } from "@/lib/foods";
 
 export const cleAliment = (a: { source: SourceAliment; ref: string }): string => `${a.source}:${a.ref}`;
 
-const nutriments = (r: { kcal: number; proteines: number; glucides: number; lipides: number }) => ({
+const nutriments = (r: { kcal: number; proteines: number; glucides: number | null; lipides: number | null }) => ({
   kcal: r.kcal,
   proteines: r.proteines,
-  glucides: r.glucides,
-  lipides: r.lipides,
+  glucides: r.glucides ?? 0,
+  lipides: r.lipides ?? 0,
 });
+
+// Un repas libre ne connaît ni ses glucides ni ses lipides : additionnés comme 0, ils donnent un minimum, pas un total.
+export function macrosPartielles(lignes: readonly Pick<LigneRepasRecord, "glucides" | "lipides">[]): boolean {
+  return lignes.some((l) => l.glucides === null || l.lipides === null);
+}
 
 export function alimentDePerso(r: AlimentPersoRecord): Aliment {
   return { source: "perso", ref: r.id, nom: r.nom, detail: "Ton aliment", portionG: r.portionG, ...nutriments(r) };

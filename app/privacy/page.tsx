@@ -64,16 +64,40 @@ export default function PrivacyPolicyPage() {
         </p>
       </Section>
 
-      <Section title="Aucun tiers">
+      <Section title="Aucun tiers sans ton accord">
         <p>
           Aucun outil d&apos;analyse ni traceur publicitaire. Les recherches d&apos;aliments vers Open
-          Food Facts passent par le serveur et ne transmettent aucune donnée personnelle.
+          Food Facts passent par le serveur et ne transmettent aucune donnée personnelle. Aucune donnée
+          de santé ne part vers un tiers sans ton accord : le seul cas est le connecteur Claude,
+          désactivé par défaut (section suivante).
+        </p>
+      </Section>
+
+      <Section title="Connecteur Claude">
+        <p>
+          <strong>Ce qui part</strong> : seulement si tu actives le consentement « Connecteur Claude »
+          et que tu ajoutes le connecteur dans Claude, les données que Claude demande dans une
+          conversation (poids, repas, séances, bilan) et ce que tu lui demandes d&apos;écrire.
+        </p>
+        <p>
+          <strong>À qui</strong> : Anthropic, dont les serveurs peuvent se situer hors de l&apos;Union
+          européenne. Leur conservation suit les réglages de ton compte Claude.
+        </p>
+        <p>
+          <strong>Comment couper</strong> : retire le consentement dans Réglages &gt; Confidentialité
+          (les outils de données refusent aussitôt), déconnecte le connecteur dans Claude, ou supprime
+          la variable <code>MCP_TOKEN_SHA256</code> côté hébergement pour fermer l&apos;accès.
+        </p>
+        <p>
+          Ce qui a déjà été envoyé dans une conversation s&apos;efface côté claude.ai, pas depuis{" "}
+          {APP.NAME}.
         </p>
       </Section>
 
       <Section title="Hébergement">
         <p>
-          Base Neon et hébergement Vercel, en région Union européenne. Échanges chiffrés (TLS).
+          Base Neon et hébergement Vercel, en région Union européenne. Échanges chiffrés (TLS). Seul le
+          connecteur Claude, si tu l&apos;actives, envoie des données hors de cet hébergement.
         </p>
       </Section>
 

@@ -1,5 +1,5 @@
 import { and, asc, between, desc, eq, sql } from "drizzle-orm";
-import { JOURNAL, NUTRITION } from "@/core/constants";
+import { JOURNAL, NUTRITION, REPAS_LIBRE } from "@/core/constants";
 import { favori, ligneRepas, pesee, type FavoriRecord, type LigneRepasRecord, type NewLigneRepas, type PeseeRecord } from "@/db/schema";
 import { defaultDb, type DB } from "./base";
 
@@ -10,13 +10,15 @@ export async function lignesDuJour(accountId: string, jour: string, database: DB
     .select()
     .from(ligneRepas)
     .where(and(eq(ligneRepas.accountId, accountId), eq(ligneRepas.jour, jour)))
-    .orderBy(asc(ligneRepas.createdAt));
+    // `created_at` vaut `now()`, l'instant de la transaction : les lignes d'un même envoi l'ont en commun, l'identifiant départage.
+    .orderBy(asc(ligneRepas.createdAt), asc(ligneRepas.id));
 }
 
 // Rejouable : la même ligne envoyée deux fois (double tap, réseau capricieux) n'en crée qu'une.
-export async function ajouterLignes(lignes: readonly NewLigneRepas[], database: DB = defaultDb): Promise<void> {
-  if (lignes.length === 0) return;
-  await database.insert(ligneRepas).values([...lignes]).onConflictDoNothing({ target: ligneRepas.id });
+export async function ajouterLignes(lignes: readonly NewLigneRepas[], database: DB = defaultDb): Promise<number> {
+  if (lignes.length === 0) return 0;
+  const rows = await database.insert(ligneRepas).values([...lignes]).onConflictDoNothing({ target: ligneRepas.id }).returning({ id: ligneRepas.id });
+  return rows.length;
 }
 
 export async function findLigne(id: string, database: DB = defaultDb): Promise<LigneRepasRecord | null> {
@@ -26,6 +28,44 @@ export async function findLigne(id: string, database: DB = defaultDb): Promise<L
 
 export async function modifierQuantite(id: string, accountId: string, quantiteG: number, database: DB = defaultDb): Promise<void> {
   await database.update(ligneRepas).set({ quantiteG }).where(and(eq(ligneRepas.id, id), eq(ligneRepas.accountId, accountId)));
+}
+
+export type ChampsLigne = Omit<NewLigneRepas, "id" | "accountId" | "createdAt">;
+
+// Rejeu d'une clé du connecteur : la ligne prend tous les champs de la dernière saisie ; sa date de création reste.
+export async function remplacerLigne(id: string, accountId: string, champs: ChampsLigne, database: DB = defaultDb): Promise<boolean> {
+  const rows = await database
+    .update(ligneRepas)
+    .set(champs)
+    .where(and(eq(ligneRepas.id, id), eq(ligneRepas.accountId, accountId)))
+    .returning({ id: ligneRepas.id });
+  return rows.length > 0;
+}
+
+// Repas libre (ADR-0005 §4) : une ligne vaut 100 g d'elle-même, glucides et lipides absents.
+const SOURCE_LIBRE = REPAS_LIBRE.SOURCE;
+const REF_LIBRE = REPAS_LIBRE.REF;
+
+export type RepasLibre = Pick<LigneRepasRecord, "id" | "accountId" | "jour" | "repas" | "nom" | "kcal" | "proteines"> & { createdAt?: Date };
+
+// Rejouable comme `ajouterLignes` : même id = même repas, jamais réécrit.
+export async function ajouterRepasLibre(repas: RepasLibre, database: DB = defaultDb): Promise<void> {
+  await ajouterLignes(
+    [{ ...repas, source: SOURCE_LIBRE, ref: REF_LIBRE, quantiteG: REPAS_LIBRE.QUANTITE_CONVENTION_G, glucides: null, lipides: null }],
+    database,
+  );
+}
+
+export type ChampsRepasLibre = Pick<LigneRepasRecord, "nom" | "kcal" | "proteines" | "repas">;
+
+// Jamais la quantité ni une ligne d'une autre source : rend la ligne modifiée, ou null.
+export async function modifierLibre(id: string, accountId: string, champs: ChampsRepasLibre, database: DB = defaultDb): Promise<LigneRepasRecord | null> {
+  const [row] = await database
+    .update(ligneRepas)
+    .set(champs)
+    .where(and(eq(ligneRepas.id, id), eq(ligneRepas.accountId, accountId), eq(ligneRepas.source, SOURCE_LIBRE)))
+    .returning();
+  return row ?? null;
 }
 
 export async function supprimerLigne(id: string, accountId: string, database: DB = defaultDb): Promise<void> {
@@ -63,6 +103,13 @@ export async function enregistrerPesee(accountId: string, jour: string, poidsKg:
     .insert(pesee)
     .values({ accountId, jour, poidsKg })
     .onConflictDoUpdate({ target: [pesee.accountId, pesee.jour], set: { poidsKg, updatedAt: new Date() } });
+}
+
+// Import : une pesée déjà notée ce jour-là est gardée. Rend le nombre de pesées créées.
+export async function ajouterPesees(pesees: readonly (typeof pesee.$inferInsert)[], database: DB = defaultDb): Promise<number> {
+  if (pesees.length === 0) return 0;
+  const rows = await database.insert(pesee).values([...pesees]).onConflictDoNothing({ target: [pesee.accountId, pesee.jour] }).returning({ jour: pesee.jour });
+  return rows.length;
 }
 
 export async function peseeDuJour(accountId: string, jour: string, database: DB = defaultDb): Promise<PeseeRecord | null> {
@@ -111,12 +158,16 @@ export const journalRepository = {
   ajouterLignes,
   findLigne,
   modifierQuantite,
+  remplacerLigne,
+  ajouterRepasLibre,
+  modifierLibre,
   supprimerLigne,
   dernieresLignes,
   listerFavoris,
   ajouterFavori,
   retirerFavori,
   enregistrerPesee,
+  ajouterPesees,
   peseeDuJour,
   dernierePesee,
   premierePesee,

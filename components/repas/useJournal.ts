@@ -1,19 +1,13 @@
 "use client";
 
-import { useState, useTransition } from "react";
-import { toast } from "sonner";
-import {
-  ajouterLigneAction,
-  basculerFavoriAction,
-  copierHierAction,
-  modifierQuantiteAction,
-  supprimerLigneAction,
-} from "@/app/(app)/repas/actions";
+import { useState } from "react";
+import { ajouterLigneAction } from "@/app/(app)/repas/actions";
 import { quantiteParDefaut, type Aliment, type Repas } from "@/lib/foods";
 import type { AlimentRecent, Journee } from "@/lib/server/services/journal.service";
+import type { RepasLibreEnvoye } from "./repas-libre";
+import { useLignesJournal } from "./useLignesJournal";
 
-// L'état de l'écran Repas : le repas où l'on ajoute, l'aliment choisi et sa quantité, et les écritures.
-// Chaque écriture rafraîchit la page côté serveur (revalidatePath) : la journée affichée est toujours la vraie.
+// L'état de l'écran Repas : le repas où l'on ajoute, l'aliment choisi et sa quantité ; les écritures sont dans useLignesJournal.
 
 export interface Selection {
   aliment: Aliment;
@@ -27,14 +21,8 @@ export function useJournal(journee: Journee, alimentInitial: Aliment | null) {
   const [selection, setSelection] = useState<Selection | null>(
     alimentInitial ? { aliment: alimentInitial, quantiteG: quantiteParDefaut(alimentInitial.portionG, null) } : null,
   );
-  const [enCours, demarrer] = useTransition();
-
-  const executer = (action: () => Promise<{ ok: boolean; error?: string }>, succes?: string) =>
-    demarrer(async () => {
-      const r = await action();
-      if (!r.ok) toast.error(r.error ?? "Échec");
-      else if (succes) toast.success(succes);
-    });
+  const [libre, setLibre] = useState(false);
+  const { executer, ajouterLibre: ecrireLibre, ...lignes } = useLignesJournal(journee.jour);
 
   const choisir = (aliment: Aliment) => {
     const derniere = estRecent(aliment) ? aliment.derniereQuantiteG : null;
@@ -49,7 +37,18 @@ export function useJournal(journee: Journee, alimentInitial: Aliment | null) {
     executer(() => ajouterLigneAction(saisie));
   };
 
+  const ajouterLibre = (saisie: RepasLibreEnvoye) => {
+    setLibre(false);
+    setRepas(saisie.repas);
+    ecrireLibre(saisie);
+  };
+
   return {
+    ...lignes,
+    libre,
+    ouvrirLibre: () => setLibre(true),
+    fermerLibre: () => setLibre(false),
+    ajouterLibre,
     repas,
     setRepas,
     selection,
@@ -57,11 +56,6 @@ export function useJournal(journee: Journee, alimentInitial: Aliment | null) {
     choisir,
     annuler: () => setSelection(null),
     ajouter,
-    enCours,
-    modifier: (id: string, quantiteG: number) => executer(() => modifierQuantiteAction(id, quantiteG)),
-    supprimer: (id: string) => executer(() => supprimerLigneAction(id)),
-    copierHier: (r: Repas | null) => executer(() => copierHierAction(journee.jour, r)),
-    basculerFavori: (a: Aliment) => executer(() => basculerFavoriAction(a.source, a.ref)),
   };
 }
 

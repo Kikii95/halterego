@@ -42,3 +42,35 @@ export interface Cibles {
   etapes: Etape[];
   alertes: string[];
 }
+
+// Les trois réglages nullables du profil (ADR-0005 § 3). Tout à null = cible calculée, sans bonus.
+export interface ReglageCible {
+  kcalManuelle: number | null;
+  proteinesManuellesG: number | null;
+  bonusSeanceKcal: number | null;
+}
+
+export type SourceCible = "calculee" | "manuelle";
+
+export interface CibleDuJour extends Cibles {
+  source: SourceCible;
+  bonusKcal: number;
+  cibleCalculeeKcal: number;
+}
+
+// Produit du stock (db/schema/stock.ts) : kcal et protéines pour 100 g, ou par unité si `unite` est posée.
+export interface ProduitStock {
+  nom: string;
+  kcal: number;
+  proteines: number;
+  unite: string | null;
+}
+
+// Ligne de repas libre issue du stock : glucides et lipides restent absents, le stock ne les connaît pas.
+export interface LigneRepasStock {
+  nom: string;
+  kcal: number;
+  proteinesG: number;
+  glucidesG: number | null;
+  lipidesG: number | null;
+}

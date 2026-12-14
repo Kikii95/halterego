@@ -3,7 +3,11 @@ import { CONNECTEUR } from "@/core/constants";
 import { logger } from "@/core/logger";
 import { settings } from "@/core/settings";
 import pkg from "@/package.json";
-import { origineAnthropic, verifierJeton } from "@/lib/server/services/connecteur.service";
+import { origineAnthropic, verifierJeton, type VerdictJeton } from "@/lib/server/services/connecteur.service";
+import { enregistrerEcritureProgrammes } from "./outils/ecriture-programmes";
+import { enregistrerEcritureEntrainement, enregistrerEcritureJournal } from "./outils/ecriture";
+import { enregistrerLectureEntrainement, enregistrerLectureJournal } from "./outils/lecture";
+import { enregistrerLectureProgrammes } from "./outils/lecture-programmes";
 import { enregistrerPing } from "./outils/ping";
 
 type Appel = { methode: string | null; outil: string | null };
@@ -11,6 +15,12 @@ type Appel = { methode: string | null; outil: string | null };
 const handlerMcp = createMcpHandler(
   (server) => {
     enregistrerPing(server);
+    enregistrerLectureJournal(server);
+    enregistrerLectureEntrainement(server);
+    enregistrerLectureProgrammes(server);
+    enregistrerEcritureJournal(server);
+    enregistrerEcritureEntrainement(server);
+    enregistrerEcritureProgrammes(server);
   },
   { serverInfo: { name: CONNECTEUR.NOM_SERVEUR, version: pkg.version } },
 );
@@ -37,7 +47,8 @@ function adresseDistante(req: Request): string | null {
   return req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || null;
 }
 
-function journaliser(req: Request, appel: Appel, statut: number, debut: number): void {
+// Sur un refus, `verdict` dit si la clé manquait (`absent`) ou était fausse (`refuse`) : jamais le jeton ni son empreinte.
+function journaliser(req: Request, appel: Appel, statut: number, debut: number, verdict?: VerdictJeton): void {
   logger.info("mcp", {
     evt: "mcp",
     methode: appel.methode,
@@ -45,6 +56,7 @@ function journaliser(req: Request, appel: Appel, statut: number, debut: number):
     statut,
     dureeMs: Date.now() - debut,
     origineAnthropic: origineAnthropic(adresseDistante(req)),
+    ...(verdict ? { verdict } : {}),
   });
 }
 
@@ -60,7 +72,7 @@ export async function traiterMcp(req: Request): Promise<Response> {
     return json(CONNECTEUR.STATUT_DESACTIVE, { error: "connecteur désactivé" });
   }
   if (verdict !== "accepte") {
-    journaliser(req, { methode: null, outil: null }, CONNECTEUR.STATUT_NON_AUTORISE, debut);
+    journaliser(req, { methode: null, outil: null }, CONNECTEUR.STATUT_NON_AUTORISE, debut, verdict);
     return json(
       CONNECTEUR.STATUT_NON_AUTORISE,
       { error: "non autorisé" },

@@ -1,4 +1,4 @@
-import { and, asc, between, count, desc, eq, exists, inArray, gte, isNull, lt, max, ne, sql } from "drizzle-orm";
+import { and, asc, between, count, desc, eq, exists, inArray, gte, isNull, lt, max, ne, or, sql } from "drizzle-orm";
 import { ENTRAINEMENT } from "@/core/constants";
 import {
   programmeActif,
@@ -36,6 +36,19 @@ export async function ouvrirSeance(input: NewSeance, database: DB = defaultDb): 
   await database.insert(seance).values(input).onConflictDoNothing({ target: seance.id });
 }
 
+// Import : une séance ou une série déjà dans HaltèrEgo n'est jamais réécrite. Rendent le nombre de lignes créées.
+export async function ajouterSeances(seances: readonly NewSeance[], database: DB = defaultDb): Promise<number> {
+  if (seances.length === 0) return 0;
+  const rows = await database.insert(seance).values([...seances]).onConflictDoNothing({ target: seance.id }).returning({ id: seance.id });
+  return rows.length;
+}
+
+export async function ajouterSeries(series: readonly NewSerie[], database: DB = defaultDb): Promise<number> {
+  if (series.length === 0) return 0;
+  const rows = await database.insert(serie).values([...series]).onConflictDoNothing({ target: serie.id }).returning({ id: serie.id });
+  return rows.length;
+}
+
 export async function terminerSeance(id: string, accountId: string, finA: Date, database: DB = defaultDb): Promise<void> {
   await database
     .update(seance)
@@ -57,6 +70,43 @@ export async function enregistrerSerie(input: NewSerie, database: DB = defaultDb
 
 export async function supprimerSerie(id: string, accountId: string, database: DB = defaultDb): Promise<void> {
   await database.delete(serie).where(and(eq(serie.id, id), eq(serie.accountId, accountId)));
+}
+
+// Notes libres de la séance : dernière écriture gagne ; `null` les efface. Vrai si la séance du compte existe.
+export async function ecrireNotes(id: string, accountId: string, notes: string | null, database: DB = defaultDb): Promise<boolean> {
+  const rows = await database
+    .update(seance)
+    .set({ notes })
+    .where(and(eq(seance.id, id), eq(seance.accountId, accountId)))
+    .returning({ id: seance.id });
+  return rows.length > 0;
+}
+
+export interface SeanceComplete {
+  seance: SeanceRecord;
+  series: SerieRecord[];
+}
+
+// Suppression réelle (ADR-0005 §6) : rend la séance et ses séries, de quoi la recréer telle quelle par `restaurerSeance`.
+export async function supprimerSeance(id: string, accountId: string, database: DB = defaultDb): Promise<SeanceComplete | null> {
+  return database.transaction(async (tx) => {
+    // Même cast que transaction.repo.ts : la transaction Drizzle offre l'API de requête de DB sans en être le type.
+    const series = await seriesDeSeance(id, accountId, tx as unknown as DB);
+    const [supprimee] = await tx
+      .delete(seance)
+      .where(and(eq(seance.id, id), eq(seance.accountId, accountId)))
+      .returning();
+    return supprimee ? { seance: supprimee, series } : null;
+  });
+}
+
+// Réécrit une séance supprimée avec ses identifiants : rejouable, sans doublon. Vrai si la séance a été recréée.
+export async function restaurerSeance(paquet: SeanceComplete, database: DB = defaultDb): Promise<boolean> {
+  return database.transaction(async (tx) => {
+    const creees = await tx.insert(seance).values(paquet.seance).onConflictDoNothing({ target: seance.id }).returning({ id: seance.id });
+    if (paquet.series.length > 0) await tx.insert(serie).values(paquet.series).onConflictDoNothing({ target: serie.id });
+    return creees.length > 0;
+  });
 }
 
 // La dernière séance où au moins une série a été notée (rotation du programme, reprise d'une séance en cours).
@@ -126,7 +176,22 @@ export interface ResumeSeance {
   derniereSerieA: Date | null;
 }
 
-export async function listerSeances(accountId: string, limite: number, database: DB = defaultDb): Promise<ResumeSeance[]> {
+// Position d'une séance dans l'historique (plus récentes d'abord, l'id départage deux débuts identiques).
+export interface PositionSeance {
+  debutA: Date;
+  id: string;
+}
+
+// `apres` : ne rend que les séances qui suivent cette position dans l'ordre de l'historique.
+export async function listerSeances(
+  accountId: string,
+  limite: number,
+  apres: PositionSeance | null = null,
+  database: DB = defaultDb,
+): Promise<ResumeSeance[]> {
+  const suite = apres
+    ? or(lt(seance.debutA, apres.debutA), and(eq(seance.debutA, apres.debutA), lt(seance.id, apres.id)))
+    : undefined;
   const rows = await database
     .select({
       seance,
@@ -136,9 +201,9 @@ export async function listerSeances(accountId: string, limite: number, database:
     })
     .from(seance)
     .innerJoin(serie, eq(serie.seanceId, seance.id))
-    .where(eq(seance.accountId, accountId))
+    .where(and(eq(seance.accountId, accountId), suite))
     .groupBy(seance.id)
-    .orderBy(desc(seance.debutA))
+    .orderBy(desc(seance.debutA), desc(seance.id))
     .limit(limite);
   return rows;
 }
@@ -152,6 +217,21 @@ export async function debutsDepuis(accountId: string, depuis: Date, database: DB
   return rows.map((r) => r.debutA);
 }
 
+export interface SeanceDeLaPeriode {
+  id: string;
+  debutA: Date;
+  finA: Date | null;
+}
+
+// Les séances commencées dans [depuis, avant[ : la bande de la semaine (faite, en cours) se calcule dessus.
+export async function seancesEntre(accountId: string, depuis: Date, avant: Date, database: DB = defaultDb): Promise<SeanceDeLaPeriode[]> {
+  return database
+    .select({ id: seance.id, debutA: seance.debutA, finA: seance.finA })
+    .from(seance)
+    .where(and(eq(seance.accountId, accountId), gte(seance.debutA, depuis), lt(seance.debutA, avant)))
+    .orderBy(asc(seance.debutA));
+}
+
 export async function toutPourExport(accountId: string, database: DB = defaultDb) {
   const [programme, seances, series] = await Promise.all([
     findProgramme(accountId, database),
@@ -161,15 +241,37 @@ export async function toutPourExport(accountId: string, database: DB = defaultDb
   return { programme, seances, series };
 }
 
+// Les séances d'un programme commencées dans [depuis, avant[, les plus récentes d'abord : le jour du compte se juge dans le service.
+export async function seancesDuProgrammeEntre(
+  accountId: string,
+  programmeId: string,
+  depuis: Date,
+  avant: Date,
+  database: DB = defaultDb,
+): Promise<SeanceRecord[]> {
+  return database
+    .select()
+    .from(seance)
+    .where(and(eq(seance.accountId, accountId), eq(seance.programmeId, programmeId), gte(seance.debutA, depuis), lt(seance.debutA, avant)))
+    .orderBy(desc(seance.debutA), desc(seance.id));
+}
+
 export const seanceRepository = {
   debutsDepuis,
+  seancesEntre,
+  seancesDuProgrammeEntre,
   findProgramme,
   choisirProgramme,
   findSeance,
   ouvrirSeance,
+  ajouterSeances,
+  ajouterSeries,
   terminerSeance,
   enregistrerSerie,
   supprimerSerie,
+  ecrireNotes,
+  supprimerSeance,
+  restaurerSeance,
   derniereSeance,
   seriesDeSeance,
   seriesPassees,
