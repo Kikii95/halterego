@@ -41,6 +41,7 @@ const TRACES = {
       <path d="M8 8l8 8" />
     </>
   ),
+  externe: <path d="M14 4h6v6M20 4l-9 9M18 14v4.5a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 4 18.5v-11A1.5 1.5 0 0 1 5.5 6H10" />,
   chevron: <path d="M9 5l7 7-7 7" />,
   bas: <path d="M5 9l7 7 7-7" />,
   haut: <path d="M5 15l7-7 7 7" />,

@@ -142,3 +142,16 @@ export const IMPORT_CARNET_CONVERSION = {
   CRENEAUX_REPAS: { "Petit-déj": "matin", Midi: "midi", Collation: "collation", Soir: "soir" },
   MS_PAR_S: 1000,
 } as const;
+
+// Écran des études et repères (L23) : routes des écrans où se règlent les valeurs de « Pour toi », préfixe des ancres
+// des sources, décimales des rapports en g/kg.
+export const ETUDES_ECRAN = {
+  ROUTE: "/reperes",
+  ROUTE_PROFIL: "/profil",
+  ROUTE_PROGRAMME: "/seance/programme",
+  ROUTE_SEANCE: "/seance",
+  PREFIXE_ANCRE_SOURCE: "source-",
+  DECIMALES_G_PAR_KG: 1,
+  DECIMALES_POIDS_KG: 1,
+  SEUIL_PLURIEL: 2,
+} as const;

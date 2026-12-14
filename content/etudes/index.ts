@@ -10,3 +10,4 @@ export const SECTIONS_ETUDES: readonly SectionEtudes[] = [
 export { SOURCES } from "./sources";
 export * from "./dossier";
 export type * from "./types";
+export * from "./calculs";
