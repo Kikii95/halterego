@@ -12,6 +12,7 @@
 @import "./styles/instrument.css";
 @import "./styles/panneaux.css";
 @import "./styles/propositions.css";
+@import "./styles/import.css";
 
 /* Direction artistique : docs/direction-artistique.md (« l'instrument »). Un seul thème, sombre neutre ; les variables
    shadcn ci-dessous sont réécrites aux tokens de la DA. Le signal est la seule couleur, le rouge ne dit que l'erreur. */
