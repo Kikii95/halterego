@@ -1,4 +1,5 @@
 import Link from "next/link";
+import type { ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { PROPOSITIONS_ECRAN } from "@/core/constants";
 import { nombre } from "@/lib/nutrition";
@@ -16,6 +17,8 @@ interface AvantSeanceProps {
   date: string;
   aujourdHui: string;
   onCommencer: () => void;
+  // La bande de la semaine, sous le titre.
+  bande?: ReactNode;
 }
 
 // La fiche de la séance (DA v2) : séries, durée et volume prévus, lus avant de commencer.
@@ -31,7 +34,7 @@ function FicheSeance({ exercices, dureeMin }: { exercices: ExercicePlan[]; duree
   );
 }
 
-export function AvantSeance({ titre, programmeNom, dureeMin, exercices, date, aujourdHui, onCommencer }: AvantSeanceProps) {
+export function AvantSeance({ titre, programmeNom, dureeMin, exercices, date, aujourdHui, onCommencer, bande }: AvantSeanceProps) {
   return (
     <div className="avant cascade">
       <header className="avant__tete entete-ecran">
@@ -47,6 +50,7 @@ export function AvantSeance({ titre, programmeNom, dureeMin, exercices, date, au
         </nav>
         </div>
         <hr className="filet entete-ecran__filet" />
+        {bande}
         <ChoixDate date={date} aujourdHui={aujourdHui} />
       </header>
       <ol className="surface avant__liste" data-lueur>

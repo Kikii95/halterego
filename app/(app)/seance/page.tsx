@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
+import { BandeSemaine } from "@/components/seance/BandeSemaine";
 import { Carnet } from "@/components/seance/Carnet";
 import { isAppError } from "@/core/errors";
 import { jourCalendaire } from "@/lib/nutrition";
 import { jourChoisiValide } from "@/lib/training";
 import { getAccountTimezone, requireAccountId } from "@/lib/server/current-user";
+import { vueDeLaSemaine } from "@/lib/server/services/planning.service";
 import { getEtatSeance } from "@/lib/server/services/seance.service";
 
 export const metadata: Metadata = { title: "Séance" };
@@ -30,5 +32,8 @@ export default async function SeancePage({ searchParams }: { searchParams: Promi
     exercices: etat.exercices,
     enCours: etat.enCours,
   };
-  return <Carnet init={init} titre={etat.jour.nom} programmeNom={etat.semaineAllegee ? `${etat.programme.nom} · semaine allégée` : etat.programme.nom} dureeMin={etat.dureeMin} />;
+  const vue = await vueDeLaSemaine(accountId);
+  const bande = vue ? <BandeSemaine bande={vue.bande} programmeId={vue.programmeId} journees={vue.jours} aujourdHui={vue.aujourdHui} jourAffiche={etat.date} /> : null;
+  const programmeNom = etat.semaineAllegee ? `${etat.programme.nom} · semaine allégée` : etat.programme.nom;
+  return <Carnet init={init} titre={etat.jour.nom} programmeNom={programmeNom} dureeMin={etat.dureeMin} bande={bande} />;
 }

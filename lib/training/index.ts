@@ -41,6 +41,18 @@ export {
   type PlanningSemaine,
   type SeanceDuJour,
 } from "./semaine";
+export {
+  JOURS_DE_SEMAINE,
+  MOT_ETAT,
+  gestesDuJour,
+  initialeJour,
+  libelleJour,
+  majuscule,
+  nomDeJournee,
+  nomJourSemaine,
+  numeroDuJour,
+  type GestesDuJour,
+} from "./bande";
 export { bilanSeance, decrireBilan, dureeMin, type Bilan, type DescriptionLigne, type LigneBilan, type SerieBilan } from "./bilan";
 export { decalageJourPasseMs, jourChoisiValide, plusAncienJourChoisi } from "./jour-passe";
 export { lienGeste } from "./geste";

@@ -1,5 +1,6 @@
 "use client";
 
+import type { ReactNode } from "react";
 import { useWakeLock } from "@/lib/use-wake-lock";
 import { bilanSeance } from "@/lib/training";
 import { AvantSeance } from "./AvantSeance";
@@ -16,9 +17,10 @@ interface CarnetProps {
   titre: string;
   programmeNom: string;
   dureeMin: number;
+  bande?: ReactNode;
 }
 
-export function Carnet({ init, titre, programmeNom, dureeMin }: CarnetProps) {
+export function Carnet({ init, titre, programmeNom, dureeMin, bande }: CarnetProps) {
   const c = useCarnet(init);
   const { etat } = c;
   useWakeLock(!!etat.seanceId && !etat.terminee);
@@ -34,6 +36,7 @@ export function Carnet({ init, titre, programmeNom, dureeMin }: CarnetProps) {
         date={init.date}
         aujourdHui={init.aujourdHui}
         onCommencer={c.commencer}
+        bande={bande}
       />
     );
   }
