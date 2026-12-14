@@ -14,9 +14,10 @@ export async function lignesDuJour(accountId: string, jour: string, database: DB
 }
 
 // Rejouable : la même ligne envoyée deux fois (double tap, réseau capricieux) n'en crée qu'une.
-export async function ajouterLignes(lignes: readonly NewLigneRepas[], database: DB = defaultDb): Promise<void> {
-  if (lignes.length === 0) return;
-  await database.insert(ligneRepas).values([...lignes]).onConflictDoNothing({ target: ligneRepas.id });
+export async function ajouterLignes(lignes: readonly NewLigneRepas[], database: DB = defaultDb): Promise<number> {
+  if (lignes.length === 0) return 0;
+  const rows = await database.insert(ligneRepas).values([...lignes]).onConflictDoNothing({ target: ligneRepas.id }).returning({ id: ligneRepas.id });
+  return rows.length;
 }
 
 export async function findLigne(id: string, database: DB = defaultDb): Promise<LigneRepasRecord | null> {
@@ -91,6 +92,13 @@ export async function enregistrerPesee(accountId: string, jour: string, poidsKg:
     .onConflictDoUpdate({ target: [pesee.accountId, pesee.jour], set: { poidsKg, updatedAt: new Date() } });
 }
 
+// Import : une pesée déjà notée ce jour-là est gardée. Rend le nombre de pesées créées.
+export async function ajouterPesees(pesees: readonly (typeof pesee.$inferInsert)[], database: DB = defaultDb): Promise<number> {
+  if (pesees.length === 0) return 0;
+  const rows = await database.insert(pesee).values([...pesees]).onConflictDoNothing({ target: [pesee.accountId, pesee.jour] }).returning({ jour: pesee.jour });
+  return rows.length;
+}
+
 export async function peseeDuJour(accountId: string, jour: string, database: DB = defaultDb): Promise<PeseeRecord | null> {
   const [row] = await database.select().from(pesee).where(and(eq(pesee.accountId, accountId), eq(pesee.jour, jour))).limit(1);
   return row ?? null;
@@ -145,6 +153,7 @@ export const journalRepository = {
   ajouterFavori,
   retirerFavori,
   enregistrerPesee,
+  ajouterPesees,
   peseeDuJour,
   dernierePesee,
   premierePesee,

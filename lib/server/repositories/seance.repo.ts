@@ -36,6 +36,19 @@ export async function ouvrirSeance(input: NewSeance, database: DB = defaultDb): 
   await database.insert(seance).values(input).onConflictDoNothing({ target: seance.id });
 }
 
+// Import : une séance ou une série déjà dans HaltèrEgo n'est jamais réécrite. Rendent le nombre de lignes créées.
+export async function ajouterSeances(seances: readonly NewSeance[], database: DB = defaultDb): Promise<number> {
+  if (seances.length === 0) return 0;
+  const rows = await database.insert(seance).values([...seances]).onConflictDoNothing({ target: seance.id }).returning({ id: seance.id });
+  return rows.length;
+}
+
+export async function ajouterSeries(series: readonly NewSerie[], database: DB = defaultDb): Promise<number> {
+  if (series.length === 0) return 0;
+  const rows = await database.insert(serie).values([...series]).onConflictDoNothing({ target: serie.id }).returning({ id: serie.id });
+  return rows.length;
+}
+
 export async function terminerSeance(id: string, accountId: string, finA: Date, database: DB = defaultDb): Promise<void> {
   await database
     .update(seance)
@@ -219,6 +232,8 @@ export const seanceRepository = {
   choisirProgramme,
   findSeance,
   ouvrirSeance,
+  ajouterSeances,
+  ajouterSeries,
   terminerSeance,
   enregistrerSerie,
   supprimerSerie,
