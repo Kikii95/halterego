@@ -19,6 +19,20 @@ export const PROGRAMME_PERSO = {
   REPOS_MAX_S: 600,
 } as const;
 
+// Éditeur de programme personnel (L22) : ce que porte un créneau ou une journée neufs avant que l'utilisateur ne les règle.
+export const EDITEUR_PROGRAMME = {
+  SERIES_DEFAUT: 3,
+  REPS_MIN_DEFAUT: 8,
+  REPS_MAX_DEFAUT: 12,
+  // Un exercice en secondes (gainage) : une tenue de 30 à 60 s.
+  SECONDES_MIN_DEFAUT: 30,
+  SECONDES_MAX_DEFAUT: 60,
+  // Une case à cocher : une seule « série », sans répétitions (le schéma en exige au moins 1).
+  CASE_A_COCHER: { SERIES: 1, REPS: 1 },
+  // Racine de l'identifiant quand le nom ne donne aucun caractère utilisable (« !!! »).
+  SLUG_REPLI: "sans-nom",
+} as const;
+
 // Planning : jour de semaine ISO, 1 = lundi … 7 = dimanche (ADR-0005 § 2).
 export const PLANNING = {
   LUNDI: 1,
