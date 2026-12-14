@@ -98,7 +98,8 @@
 .etude-texte { display: grid; gap: 0.625rem; }
 .etude-texte .libelle { margin: 0; }
 .etude-texte p:not(.libelle):not(.note-etude) { margin: 0; max-width: 68ch; color: var(--texte-2); line-height: 1.65; }
-.renvoi { display: inline-block; min-width: 1.5rem; padding-inline: 0.125rem; color: var(--signal-texte); font-family: var(--font-chiffre); font-size: 0.8125rem; text-decoration: none; }
+/* Cible tactile de 2,75 rem sans élargir la ligne de texte : les marges négatives rendent la hauteur en trop. */
+.renvoi { display: inline-flex; align-items: center; justify-content: center; min-block-size: 2.75rem; min-inline-size: 2.75rem; margin-block: -1rem; vertical-align: middle; color: var(--signal-texte); font-family: var(--font-chiffre); font-size: 0.8125rem; text-decoration: none; }
 .renvoi:hover { text-decoration: underline; text-underline-offset: 0.25em; }
 
 /* ---------- Repères chiffrés : tableau dès 48 em, cartes en dessous ---------- */
