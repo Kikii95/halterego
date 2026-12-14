@@ -17,6 +17,12 @@ export const lectureKcal = (j: Pick<JourRepas, "saisi" | "kcal">): string => (j.
 export const lectureProteines = (j: Pick<JourRepas, "saisi" | "proteinesG">): string =>
   j.saisi && j.proteinesG != null ? `${arrondi(j.proteinesG)} g` : "–";
 
+// Glucides et lipides du jour : complets, « ≥ notés » quand une ligne libre n'en donne pas, un tiret sans saisie.
+export function lectureMacros(j: Pick<JourRepas, "saisi" | "macrosPartielles">): string {
+  if (!j.saisi) return "–";
+  return j.macrosPartielles ? `${MARQUE_PARTIEL} notés` : "complets";
+}
+
 export function lectureMoyenne(valeur: number | null, unite: string): string {
   return valeur == null ? "–" : `${arrondi(valeur)} ${unite}`;
 }

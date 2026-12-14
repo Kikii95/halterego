@@ -5,6 +5,7 @@ import {
   libelleMois,
   lectureJoursSaisis,
   lectureKcal,
+  lectureMacros,
   lectureMoyenne,
   lecturePartiels,
   lectureProteines,
@@ -34,6 +35,12 @@ describe("jour non saisi", () => {
   it("écrit les kcal arrondies, avec l'espace des milliers", () => {
     expect(lectureKcal(saisi("2026-12-08", 2140.4))).toBe("2 140");
     expect(lectureProteines(saisi("2026-12-08", 2000, 151.6))).toBe("152 g");
+  });
+
+  it("marque « ≥ » les macros d'un jour partiel, jamais celles d'un jour complet ou non saisi", () => {
+    expect(lectureMacros(saisi("2026-12-08", 2000, 100, true))).toBe("≥ notés");
+    expect(lectureMacros(saisi("2026-12-08", 2000))).toBe("complets");
+    expect(lectureMacros(vide("2026-12-08"))).toBe("–");
   });
 
   it("distingue un jour saisi à zéro d'un jour non saisi", () => {
