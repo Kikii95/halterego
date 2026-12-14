@@ -74,7 +74,8 @@ export const SUIVI_REPAS = {
 } as const;
 
 // Le bloc du réglage manuel de la cible, sur l'écran Profil : l'accueil y renvoie par cette ancre.
+const ID_REGLAGE_CIBLE = "cible-reglage";
 export const REGLAGE_CIBLE = {
-  ID: "cible-reglage",
-  ROUTE: "/profil#cible-reglage",
+  ID: ID_REGLAGE_CIBLE,
+  ROUTE: `/profil#${ID_REGLAGE_CIBLE}`,
 } as const;

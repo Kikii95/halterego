@@ -51,7 +51,7 @@ export function verifierRepasLibre(b: BrouillonLibre): Verification {
 
 export function brouillonDepuisLigne(ligne: LigneJournal): BrouillonLibre {
   const p = ligne.pour100;
-  const macro = (g: number, inconnu: boolean | undefined) => (inconnu ? "" : String(Math.round(g)));
+  const macro = (g: number, inconnu: boolean | undefined) => (inconnu ? "" : String(g));
   return {
     nom: ligne.nom,
     kcal: String(Math.round(p.kcal)),
@@ -67,4 +67,4 @@ export const BROUILLON_VIDE = (repas: Repas): BrouillonLibre => ({ nom: "", kcal
 // Glucides et lipides d'un total : un minimum dès qu'une ligne libre ne les donne pas.
 export const lectureMacro = (grammes: number, minimum: boolean): string => (minimum ? `≥ ${grammes}` : String(grammes));
 
-export const MENTION_MACROS_PARTIELLES = "Glucides et lipides : au moins ces valeurs, un repas libre ne les donne pas.";
+export const MENTION_MACROS_PARTIELLES = "Glucides et lipides : au moins ces valeurs, un repas libre n'a pas toujours les deux.";

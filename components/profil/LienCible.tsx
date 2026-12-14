@@ -8,7 +8,7 @@ interface LienCibleProps {
 export function LienCible({ manuelle }: LienCibleProps) {
   return (
     <Link href={REGLAGE_CIBLE.ROUTE} className="import-lien">
-      {manuelle ? "Modifier" : "Régler ma cible"}
+      {manuelle ? "Modifier ma cible" : "Régler ma cible"}
     </Link>
   );
 }

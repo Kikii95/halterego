@@ -46,9 +46,9 @@ describe("verifierRepasLibre", () => {
     expect(verifierRepasLibre({ ...base, lipides: "-1" })).toEqual({ ok: false, erreur: "Lipides négatifs" });
     expect(verifierRepasLibre({ ...base, glucides: String(REPAS_LIBRE.GLUCIDES_MAX_G + 1) })).toMatchObject({ ok: false });
   });
-  it("relit une ligne : champ vide si inconnu, valeur sinon", () => {
+  it("relit une ligne : champ vide si inconnu, valeur décimale gardée sinon", () => {
     const b = brouillonDepuisLigne({ ...LIGNE, pour100: { ...LIGNE.pour100, glucides: 62.4 }, inconnus: { glucides: false, lipides: true } });
-    expect([b.glucides, b.lipides]).toEqual(["62", ""]);
+    expect([b.glucides, b.lipides]).toEqual(["62.4", ""]);
   });
   it("refuse un champ vide en le nommant", () => {
     expect(verifierRepasLibre({ ...base, kcal: "" })).toEqual({ ok: false, erreur: "Indique les kcal du repas" });

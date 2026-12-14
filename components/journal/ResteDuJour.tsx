@@ -10,7 +10,7 @@ import { nombre, type CibleDuJour } from "@/lib/nutrition";
 // Le chiffre de l'écran Aujourd'hui (HANDOFF) : les kcal restantes dans le cadran du jour, les macros portées par ses
 // anneaux intérieurs (chaque anneau a sa légende au même trait), puis tout le calcul depuis le profil.
 // Réglée à la main, la cible le dit, et le calcul déplié garde la cible calculée à côté, non appliquée.
-// `partiel` : une ligne libre ne donne ni glucides ni lipides, leurs totaux sont des minimums.
+// `partiel` : une ligne libre sans glucides ou sans lipides, les deux totaux sont des minimums.
 
 interface ResteDuJourProps {
   cibles: CibleDuJour;

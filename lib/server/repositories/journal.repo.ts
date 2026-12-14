@@ -46,23 +46,23 @@ export async function remplacerLigne(id: string, accountId: string, champs: Cham
 const SOURCE_LIBRE = REPAS_LIBRE.SOURCE;
 const REF_LIBRE = REPAS_LIBRE.REF;
 
-export type RepasLibre = Pick<LigneRepasRecord, "id" | "accountId" | "jour" | "repas" | "nom" | "kcal" | "proteines"> & Partial<Pick<LigneRepasRecord, "glucides" | "lipides">> & { createdAt?: Date };
+export type RepasLibre = Pick<LigneRepasRecord, "id" | "accountId" | "jour" | "repas" | "nom" | "kcal" | "proteines" | "glucides" | "lipides"> & { createdAt?: Date };
 
 // Rejouable comme `ajouterLignes` : même id = même repas, jamais réécrit.
 export async function ajouterRepasLibre(repas: RepasLibre, database: DB = defaultDb): Promise<void> {
   await ajouterLignes(
-    [{ ...repas, glucides: repas.glucides ?? null, lipides: repas.lipides ?? null, source: SOURCE_LIBRE, ref: REF_LIBRE, quantiteG: REPAS_LIBRE.QUANTITE_CONVENTION_G }],
+    [{ ...repas, source: SOURCE_LIBRE, ref: REF_LIBRE, quantiteG: REPAS_LIBRE.QUANTITE_CONVENTION_G }],
     database,
   );
 }
 
-export type ChampsRepasLibre = Pick<LigneRepasRecord, "nom" | "kcal" | "proteines" | "repas"> & Partial<Pick<LigneRepasRecord, "glucides" | "lipides">>;
+export type ChampsRepasLibre = Pick<LigneRepasRecord, "nom" | "kcal" | "proteines" | "glucides" | "lipides" | "repas">;
 
 // Jamais la quantité ni une ligne d'une autre source : rend la ligne modifiée, ou null.
 export async function modifierLibre(id: string, accountId: string, champs: ChampsRepasLibre, database: DB = defaultDb): Promise<LigneRepasRecord | null> {
   const [row] = await database
     .update(ligneRepas)
-    .set({ ...champs, glucides: champs.glucides ?? null, lipides: champs.lipides ?? null })
+    .set(champs)
     .where(and(eq(ligneRepas.id, id), eq(ligneRepas.accountId, accountId), eq(ligneRepas.source, SOURCE_LIBRE)))
     .returning();
   return row ?? null;

@@ -21,7 +21,7 @@ let moi: string;
 
 beforeAll(async () => {
   moi = (await accountRepository.create({ email: "aliments-libre@example.com", passwordHash: "x" })).id;
-  await journalRepository.ajouterRepasLibre({ id: id(1), accountId: moi, jour: JOUR, repas: "midi", nom: "Zorglub du chef", kcal: 800, proteines: 40 });
+  await journalRepository.ajouterRepasLibre({ id: id(1), accountId: moi, jour: JOUR, repas: "midi", nom: "Zorglub du chef", kcal: 800, proteines: 40, glucides: null, lipides: null });
   await journalRepository.ajouterLignes([
     { id: id(2), accountId: moi, jour: JOUR, repas: "midi", source: "perso", ref: id(9), nom: "Zorglub maison", quantiteG: 100, kcal: 100, proteines: 5, glucides: 10, lipides: 2 },
   ]);

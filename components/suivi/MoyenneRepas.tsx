@@ -24,7 +24,7 @@ export function MoyenneRepas({ moyenne }: { moyenne: Moyenne }) {
       </dl>
       {moyenne.joursPartiels > 0 ? (
         <p className="suivi-note">
-          <span className="chiffre">{MARQUE_PARTIEL}</span> marque un jour à macros partielles ({lecturePartiels(moyenne.joursPartiels)}) : une ligne libre sans glucides ni lipides. Les kcal et les protéines restent exactes, les glucides et lipides de ce jour sont au moins ceux notés.
+          <span className="chiffre">{MARQUE_PARTIEL}</span> marque un jour à macros partielles ({lecturePartiels(moyenne.joursPartiels)}) : une ligne libre dont les glucides ou les lipides manquent. Les kcal et les protéines restent exactes, les glucides et lipides de ce jour sont au moins ceux notés.
         </p>
       ) : null}
     </section>
