@@ -148,6 +148,24 @@ describe("lireExport : bornes et erreurs typées", () => {
     expect((e as Error).message).toContain("stock");
   });
 
+  it("programme : champs d'exercice et de variante lus un à un, valeurs illisibles écartées", () => {
+    const lu = lireExport({
+      programmes: [
+        {
+          id: "p",
+          name: "P",
+          ex: [
+            { id: "a", n: "A", s: 3, lo: 8, kg: -2, rest: "x", g: "dos", unit: "s", chk: 1, ss: "B", ss2: 1, alt: { id: "a2", kg: 20, q: "q", lo: "z" } },
+            { id: "b", n: "B", alt: 7 },
+          ],
+        },
+      ],
+    });
+    expect(lu.programmes[0]?.ex[0]).toEqual({ id: "a", n: "A", s: 3, lo: 8, g: "dos", unit: "s", chk: true, ss: "B", alt: { id: "a2", kg: 20, q: "q" } });
+    expect(lu.programmes[0]?.ex[1]).toEqual({ id: "b", n: "B" });
+    expect(lu.ecarts.variantesIllisibles).toBe(1);
+  });
+
   it("trop de programmes ou trop d'exercices dans un programme : refusé", () => {
     const programmes = Array.from(
       { length: IMPORT_CARNET.LIMITES_CRENEAUX.JOURNEES_MAX + 1 },

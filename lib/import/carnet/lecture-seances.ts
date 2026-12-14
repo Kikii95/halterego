@@ -1,3 +1,4 @@
+import { IMPORT_CARNET_CONVERSION } from "@/core/constants";
 import {
   estObjet,
   identifiant,
@@ -81,8 +82,7 @@ export function lireLogs(brut: unknown, ecarts: Ecarts): LogLu[] {
   return logs.sort((a, b) => a.date.localeCompare(b.date) || a.id.localeCompare(b.id));
 }
 
-const PREMIER_JOUR_CARNET = 0;
-const DERNIER_JOUR_CARNET = 6;
+const { DIMANCHE_CARNET: PREMIER_JOUR_CARNET, SAMEDI_CARNET: DERNIER_JOUR_CARNET } = IMPORT_CARNET_CONVERSION;
 
 // `plan.days` : { jour (0 = dimanche … 6) : clé de programme }. Une entrée illisible est écartée et comptée.
 export function lirePlan(brut: unknown, ecarts: Ecarts): Record<number, string> {

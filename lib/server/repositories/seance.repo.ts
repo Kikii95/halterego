@@ -90,6 +90,7 @@ export interface SeanceComplete {
 // Suppression réelle (ADR-0005 §6) : rend la séance et ses séries, de quoi la recréer telle quelle par `restaurerSeance`.
 export async function supprimerSeance(id: string, accountId: string, database: DB = defaultDb): Promise<SeanceComplete | null> {
   return database.transaction(async (tx) => {
+    // Même cast que transaction.repo.ts : la transaction Drizzle offre l'API de requête de DB sans en être le type.
     const series = await seriesDeSeance(id, accountId, tx as unknown as DB);
     const [supprimee] = await tx
       .delete(seance)

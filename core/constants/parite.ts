@@ -139,6 +139,11 @@ export const IMPORT_CARNET_CONVERSION = {
   NOM_REPAS_DEFAUT: "Repas",
   // Le carnet compte les jours de semaine de 0 (dimanche) à 6 ; HaltèrEgo de 1 (lundi) à 7 (dimanche).
   DIMANCHE_CARNET: 0,
+  SAMEDI_CARNET: 6,
+  // Date ISO « AAAA-MM-JJ » ; heure et minutes sur deux chiffres ; version 5 des UUID (RFC 4122 § 4.3).
+  LONGUEUR_DATE_ISO: 10,
+  CHIFFRES_HEURE: 2,
+  UUID_VERSION_5: 0x50,
   CRENEAUX_REPAS: { "Petit-déj": "matin", Midi: "midi", Collation: "collation", Soir: "soir" },
   MS_PAR_S: 1000,
 } as const;

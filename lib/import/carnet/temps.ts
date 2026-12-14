@@ -2,8 +2,7 @@ import { APP, IMPORT_CARNET_CONVERSION } from "@/core/constants";
 
 // Instants à l'heure de Paris, sans dépendance de date.
 
-const { MS_PAR_S } = IMPORT_CARNET_CONVERSION;
-const DEUX_CHIFFRES = 2;
+const { MS_PAR_S, CHIFFRES_HEURE } = IMPORT_CARNET_CONVERSION;
 
 function decalageMs(instantMs: number): number {
   const parts = new Intl.DateTimeFormat("en-GB", {
@@ -30,7 +29,7 @@ function decalageMs(instantMs: number): number {
 
 // `jour` « AAAA-MM-JJ », `heure` entière (0 à 23) : l'instant correspondant à Paris.
 export function instantParis(jour: string, heure: number): Date {
-  const devine = Date.parse(`${jour}T${String(heure).padStart(DEUX_CHIFFRES, "0")}:00:00Z`);
+  const devine = Date.parse(`${jour}T${String(heure).padStart(CHIFFRES_HEURE, "0")}:00:00Z`);
   return new Date(devine - decalageMs(devine));
 }
 

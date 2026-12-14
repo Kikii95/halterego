@@ -52,19 +52,32 @@ interface Retenue {
   glucidesG: number;
 }
 
-function etapesManuelles(r: Reglees, retenue: Retenue, proteinesReglees: boolean): Etape[] {
+const ETAPE_CIBLE = "Cible du jour";
+
+// Kcal calculées (seules les protéines sont réglées) : les étapes du calcul restent, jusqu'à la cible ; seule la répartition suit le réglage.
+function etapesBase(calculee: Cibles, kcal: number, bonus: number, kcalReglees: boolean): Etape[] {
+  if (kcalReglees) {
+    const base = kcal - bonus;
+    const etapes: Etape[] = [{ nom: "Base réglée à la main", formule: "valeur saisie", resultat: `${nombre(base)} kcal` }];
+    if (bonus > 0) etapes.push({ nom: "Bonus jour de séance", formule: `${nombre(base)} ${signe(bonus)}`, resultat: `${nombre(kcal)} kcal` });
+    return [...etapes, { nom: ETAPE_CIBLE, formule: `${nombre(kcal)} kcal`, resultat: `${nombre(kcal)} kcal` }];
+  }
+  const fin = calculee.etapes.findIndex((e) => e.nom === ETAPE_CIBLE);
+  return fin < 0 ? calculee.etapes : calculee.etapes.slice(0, fin + 1);
+}
+
+function etapesManuelles(calculee: Cibles, r: Reglees, retenue: Retenue, reglages: { kcal: boolean; proteines: boolean }): Etape[] {
   const { kcal, proteinesG, lipidesG, glucidesG } = retenue;
-  const etapes: Etape[] = [{ nom: "Base réglée à la main", formule: "valeur saisie", resultat: `${nombre(r.base)} kcal` }];
-  if (r.bonus > 0) etapes.push({ nom: "Bonus jour de séance", formule: `${nombre(r.base)} ${signe(r.bonus)}`, resultat: `${nombre(kcal)} kcal` });
-  etapes.push({ nom: "Cible du jour", formule: `${nombre(kcal)} kcal`, resultat: `${nombre(kcal)} kcal` });
-  etapes.push({ nom: "Protéines", formule: proteinesReglees ? "réglées à la main" : "calculées", resultat: `${proteinesG} g` });
-  etapes.push({ nom: "Lipides", formule: `recalculés sur ${nombre(kcal)} kcal`, resultat: `${lipidesG} g` });
-  etapes.push({
-    nom: "Glucides",
-    formule: `(${nombre(kcal)} − ${proteinesG} × ${KCAL_PAR_G.PROTEINES} − ${lipidesG} × ${KCAL_PAR_G.LIPIDES}) ÷ ${KCAL_PAR_G.GLUCIDES}`,
-    resultat: `${glucidesG} g`,
-  });
-  return etapes;
+  return [
+    ...etapesBase(calculee, kcal, r.bonus, reglages.kcal),
+    { nom: "Protéines", formule: reglages.proteines ? "réglées à la main" : "calculées", resultat: `${proteinesG} g` },
+    { nom: "Lipides", formule: `recalculés sur ${nombre(kcal)} kcal`, resultat: `${lipidesG} g` },
+    {
+      nom: "Glucides",
+      formule: `(${nombre(kcal)} − ${proteinesG} × ${KCAL_PAR_G.PROTEINES} − ${lipidesG} × ${KCAL_PAR_G.LIPIDES}) ÷ ${KCAL_PAR_G.GLUCIDES}`,
+      resultat: `${glucidesG} g`,
+    },
+  ];
 }
 
 export function cibleDuJour(calculee: Cibles, reglage: ReglageCible, jourDeSeance: boolean, entree: EntreeNutrition): CibleDuJour {
@@ -82,7 +95,7 @@ export function cibleDuJour(calculee: Cibles, reglage: ReglageCible, jourDeSeanc
   return {
     ...calculee,
     ...retenue,
-    etapes: etapesManuelles(r, retenue, reglage.proteinesManuellesG != null),
+    etapes: etapesManuelles(calculee, r, retenue, { kcal: reglage.kcalManuelle != null, proteines: reglage.proteinesManuellesG != null }),
     alertes,
     source: "manuelle",
     bonusKcal: r.bonus,

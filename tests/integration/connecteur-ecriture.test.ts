@@ -135,6 +135,7 @@ describe("sans consentement", () => {
 describe("avec consentement", () => {
   beforeAll(async () => {
     await setConsent(moi, "claude_connector", true);
+    await setConsent(moi, "store_health_data", true);
   });
 
   it("noter_pesee : la pesée se relit par lire_pesees, rejouée elle remplace sans doublon", async () => {

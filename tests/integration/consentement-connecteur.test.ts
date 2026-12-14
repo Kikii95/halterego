@@ -13,7 +13,7 @@ vi.mock("@/db/client", async () => {
 
 const { setConsent, getConsentState } = await import("@/lib/server/services/consent.service");
 const { outilDeDonnees } = await import("@/lib/server/mcp/outil-de-donnees");
-const { MESSAGE_CONSENTEMENT_REQUIS } = await import("@/core/constants");
+const { MESSAGE_CONSENTEMENT_REQUIS, MESSAGE_CONSENTEMENT_SANTE_REQUIS } = await import("@/core/constants");
 const { enregistrerPing } = await import("@/lib/server/mcp/outils/ping");
 
 let moi: string;
@@ -24,6 +24,7 @@ beforeAll(async () => {
     .values({ email: "consentement-connecteur@example.com" })
     .returning({ id: userAccount.id });
   moi = (ligne as { id: string }).id;
+  await setConsent(moi, "store_health_data", true);
 });
 
 afterAll(async () => {
@@ -69,6 +70,22 @@ describe("consentement du connecteur Claude", () => {
     const res = await outil({ n: 1 });
     expect(res.isError).toBe(true);
     expect(res.content[0]?.text).toBe(MESSAGE_CONSENTEMENT_REQUIS);
+  });
+
+  it("refuse l'outil de données si le consentement santé est retiré, ping reste permis", async () => {
+    await setConsent(moi, "claude_connector", true);
+    await setConsent(moi, "store_health_data", true);
+    expect((await outil({ n: 3 })).isError).toBeUndefined();
+    await setConsent(moi, "store_health_data", false);
+    executer.mockClear();
+    const res = await outil({ n: 3 });
+    expect(res.isError).toBe(true);
+    expect(res.content[0]?.text).toBe(MESSAGE_CONSENTEMENT_SANTE_REQUIS);
+    expect(executer).not.toHaveBeenCalled();
+    let appel: (() => Promise<{ content: { text: string }[] }>) | undefined;
+    enregistrerPing({ registerTool: (_n: string, _c: unknown, fn: typeof appel) => { appel = fn; } } as never);
+    expect((await (appel as NonNullable<typeof appel>)()).content[0]?.text).toMatch(/^pong/);
+    await setConsent(moi, "store_health_data", true);
   });
 
   it("traduit une erreur inattendue sans trace brute", async () => {

@@ -1,5 +1,8 @@
+import { IMPORT_CARNET_CONVERSION } from "@/core/constants";
 import type { CollectionCarnet, Ecarts } from "./types";
 import { COLLECTIONS_CARNET } from "./types";
+
+const { LONGUEUR_DATE_ISO } = IMPORT_CARNET_CONVERSION;
 
 // Briques de la lecture tolérante : rien ne lève, l'illisible est rendu null et compté par l'appelant.
 
@@ -34,7 +37,7 @@ export function positifOuNull(v: unknown): number | null {
 export function jourValide(j: unknown): j is string {
   if (typeof j !== "string" || !JOUR_ISO.test(j)) return false;
   const d = new Date(`${j}T12:00:00Z`);
-  return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === j;
+  return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, LONGUEUR_DATE_ISO) === j;
 }
 
 // Un identifiant du carnet : un texte non vide, ou un nombre.

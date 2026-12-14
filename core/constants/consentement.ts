@@ -17,3 +17,6 @@ export const CONSENT_CONNECTEUR: ConsentPurpose = "claude_connector";
 
 export const MESSAGE_CONSENTEMENT_REQUIS =
   "consentement requis : active-le dans Réglages > Confidentialité";
+
+export const MESSAGE_CONSENTEMENT_SANTE_REQUIS =
+  "consentement requis : active le stockage des données de santé dans Réglages > Confidentialité";
