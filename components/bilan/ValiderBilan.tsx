@@ -14,12 +14,14 @@ import { proposerSemaineAllegee } from "@/lib/training";
 interface ValiderBilanProps {
   jour: string;
   kcal: number;
+  // Cible réglée à la main : valider fige la dépense et la cible calculée, la cible de l'écran ne bouge pas.
+  reglee?: boolean;
   plateaux: number;
   semainesSansAllegement: number;
   allegementEnCours: boolean;
 }
 
-export function ValiderBilan({ jour, kcal, plateaux, semainesSansAllegement, allegementEnCours }: ValiderBilanProps) {
+export function ValiderBilan({ jour, kcal, reglee = false, plateaux, semainesSansAllegement, allegementEnCours }: ValiderBilanProps) {
   const [fatigue, setFatigue] = useState(false);
   const [refus, setRefus] = useState(false);
   const [enCours, demarrer] = useTransition();
@@ -53,7 +55,7 @@ export function ValiderBilan({ jour, kcal, plateaux, semainesSansAllegement, all
         </label>
       ) : null}
       <Button size="lg" className="min-h-touch w-full" disabled={enCours} onClick={valider}>
-        {enCours ? "Application…" : `Appliquer · ${nombre(kcal)} kcal par jour`}
+        {enCours ? "Application…" : reglee ? "Valider le bilan" : `Appliquer · ${nombre(kcal)} kcal par jour`}
       </Button>
     </div>
   );
