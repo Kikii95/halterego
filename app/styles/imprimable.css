@@ -40,9 +40,11 @@
 .feuille__question + .feuille__question { margin-top: 0.5rem; }
 .feuille h1, .feuille h2, .feuille h3 { break-after: avoid; }
 
-@page { size: A4; margin: 15mm; }
+@page { size: A4; margin: 15mm; background: #fff; }
 @media print {
-  body:has(.feuille) { background: #fff; }
+  :root:has(.feuille) { color-scheme: light; }
+  html:has(.feuille), body.fond:has(.feuille) { background: #fff; }
+  .imprimer.cascade > * { animation: none; }
   body.fond:has(.feuille)::before, body.fond:has(.feuille)::after { display: none; }
   body:has(.feuille) .entete-app, body:has(.feuille) .nav-app, body:has(.feuille) .imprimer__barre { display: none; }
   body:has(.feuille) .cadre-app { display: block; min-height: 0; }
