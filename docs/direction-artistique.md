@@ -75,6 +75,7 @@ Zéro valeur absolue de mise en page (`valeurs-absolues.py`).
 | Alerte `#ff6b5e` | une erreur, une suppression. En texte et filet, jamais en fond |
 | Inverse `#e4e4e6` | le bouton principal (clair sur noir), jamais coloré |
 | Gris `--texte` / `-2` / `-3` | tout le reste ; les macros se distinguent par la luminosité du trait (protéines clair, glucides moyen, lipides sombre) |
+| Impression | la feuille de l'écran « imprimer » est un aperçu du papier : fond blanc `#fff`, encre noire `#000`, gris `#3a3a3a` pour les mesures et étiquettes, filets `#bdbdbd`, posée sur le fond sombre de l'app. Seule exception au thème unique, voulue ; aucun signal, aucun rouge. À l'impression, la feuille seule (`app/styles/imprimable.css`) |
 
 ### 3.2 Tokens
 
