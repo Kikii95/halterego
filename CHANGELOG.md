@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.6.0 — 2026-12-14
+
+Ce qui manquait après le premier vrai usage : corriger une séance passée et saisir toutes les macros à la main. Aucune migration.
+
+**Séance**
+- Une séance terminée se modifie : « Modifier la séance » sur son détail permet de corriger charge et répétitions, retirer
+  la dernière série, ajouter une série ou un exercice prévu ce jour-là, corriger les notes ; le bilan suit.
+- Une série ajoutée après coup reste dans la durée de la séance ; numéros continus ; double appui sans effet.
+- L'historique a un lien « Ajouter une séance passée ».
+
+**Nutrition**
+- Le repas libre prend aussi glucides et lipides (facultatifs, décimales gardées) ; laissés vides, les totaux les comptent
+  « au moins ». Le connecteur (`ajouter_repas_libre`) accepte les mêmes champs.
+- L'accueil mène au réglage de la cible : « Régler ma cible » ou « Modifier ma cible ».
+
 ## 0.5.0 — 2026-12-14
 
 HaltèrEgo relève le carnet « Carnet Muscu » : toutes ses fonctions sont là, un connecteur permet de piloter l'appli depuis
