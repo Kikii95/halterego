@@ -42,6 +42,8 @@ export const REPAS_LIBRE = {
   // Bornes de saisie d'un repas : un repas, pas une journée (la journée la plus lourde de CIBLE_MANUELLE reste hors de portée).
   KCAL_MAX: 5000,
   PROTEINES_MAX_G: 500,
+  GLUCIDES_MAX_G: 1000,
+  LIPIDES_MAX_G: 500,
 } as const;
 
 // Stock d'aliments (ADR-0005 § 5) : catégories et défaut du carnet (calculs-nutrition.js:93-94).

@@ -34,5 +34,6 @@ export function alimentDeLigne(r: LigneRepasRecord): Aliment {
 }
 
 export function ligneJournal(r: LigneRepasRecord): LigneJournal {
-  return { id: r.id, repas: r.repas, source: r.source, ref: r.ref, nom: r.nom, quantiteG: r.quantiteG, pour100: nutriments(r) };
+  const base = { id: r.id, repas: r.repas, source: r.source, ref: r.ref, nom: r.nom, quantiteG: r.quantiteG, pour100: nutriments(r) };
+  return r.glucides === null || r.lipides === null ? { ...base, inconnus: { glucides: r.glucides === null, lipides: r.lipides === null } } : base;
 }

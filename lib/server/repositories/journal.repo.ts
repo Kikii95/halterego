@@ -42,27 +42,27 @@ export async function remplacerLigne(id: string, accountId: string, champs: Cham
   return rows.length > 0;
 }
 
-// Repas libre (ADR-0005 §4) : une ligne vaut 100 g d'elle-même, glucides et lipides absents.
+// Repas libre (ADR-0005 §4) : une ligne vaut 100 g d'elle-même, glucides et lipides null quand ils sont inconnus.
 const SOURCE_LIBRE = REPAS_LIBRE.SOURCE;
 const REF_LIBRE = REPAS_LIBRE.REF;
 
-export type RepasLibre = Pick<LigneRepasRecord, "id" | "accountId" | "jour" | "repas" | "nom" | "kcal" | "proteines"> & { createdAt?: Date };
+export type RepasLibre = Pick<LigneRepasRecord, "id" | "accountId" | "jour" | "repas" | "nom" | "kcal" | "proteines"> & Partial<Pick<LigneRepasRecord, "glucides" | "lipides">> & { createdAt?: Date };
 
 // Rejouable comme `ajouterLignes` : même id = même repas, jamais réécrit.
 export async function ajouterRepasLibre(repas: RepasLibre, database: DB = defaultDb): Promise<void> {
   await ajouterLignes(
-    [{ ...repas, source: SOURCE_LIBRE, ref: REF_LIBRE, quantiteG: REPAS_LIBRE.QUANTITE_CONVENTION_G, glucides: null, lipides: null }],
+    [{ ...repas, glucides: repas.glucides ?? null, lipides: repas.lipides ?? null, source: SOURCE_LIBRE, ref: REF_LIBRE, quantiteG: REPAS_LIBRE.QUANTITE_CONVENTION_G }],
     database,
   );
 }
 
-export type ChampsRepasLibre = Pick<LigneRepasRecord, "nom" | "kcal" | "proteines" | "repas">;
+export type ChampsRepasLibre = Pick<LigneRepasRecord, "nom" | "kcal" | "proteines" | "repas"> & Partial<Pick<LigneRepasRecord, "glucides" | "lipides">>;
 
 // Jamais la quantité ni une ligne d'une autre source : rend la ligne modifiée, ou null.
 export async function modifierLibre(id: string, accountId: string, champs: ChampsRepasLibre, database: DB = defaultDb): Promise<LigneRepasRecord | null> {
   const [row] = await database
     .update(ligneRepas)
-    .set(champs)
+    .set({ ...champs, glucides: champs.glucides ?? null, lipides: champs.lipides ?? null })
     .where(and(eq(ligneRepas.id, id), eq(ligneRepas.accountId, accountId), eq(ligneRepas.source, SOURCE_LIBRE)))
     .returning();
   return row ?? null;

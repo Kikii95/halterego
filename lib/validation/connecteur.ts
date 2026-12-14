@@ -66,6 +66,8 @@ export const repasLibreEntreeSchema = z.object({
   nom: ajoutRepasLibreSchema.shape.nom,
   kcal: ajoutRepasLibreSchema.shape.kcal,
   proteinesG: ajoutRepasLibreSchema.shape.proteines,
+  glucidesG: ajoutRepasLibreSchema.shape.glucides,
+  lipidesG: ajoutRepasLibreSchema.shape.lipides,
 });
 
 const entete = seanceEnteteSchema.omit({ id: true });

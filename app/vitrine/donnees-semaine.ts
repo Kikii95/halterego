@@ -34,7 +34,8 @@ export const LIGNE_LIBRE: LigneJournal = {
   ref: "libre",
   nom: "Plat du traiteur, midi",
   quantiteG: 100,
-  pour100: { kcal: 780, proteines: 38, glucides: 0, lipides: 0 },
+  pour100: { kcal: 780, proteines: 38, glucides: 62, lipides: 0 },
+  inconnus: { glucides: false, lipides: true },
 };
 
 const DATE_FIXE = new Date("2026-12-01T10:00:00Z");

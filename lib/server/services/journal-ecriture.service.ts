@@ -61,7 +61,7 @@ export async function remplacerLigne(accountId: string, saisie: unknown, mainten
   await journalRepository.remplacerLigne(id, accountId, { jour, repas, source, ref, nom, quantiteG, kcal, proteines, glucides, lipides });
 }
 
-// Repas libre : un nom, des kcal et des protéines (100 g d'eux-mêmes). Glucides et lipides restent inconnus.
+// Repas libre : un nom, des kcal et des protéines (100 g d'eux-mêmes). Glucides et lipides facultatifs (absents = inconnus, comptés « au moins »).
 export async function ajouterRepasLibre(accountId: string, saisie: unknown, maintenant: Date = new Date()): Promise<void> {
   const repas = lire(ajoutRepasLibreSchema, saisie);
   await verifierJour(accountId, repas.jour, maintenant);
@@ -70,15 +70,15 @@ export async function ajouterRepasLibre(accountId: string, saisie: unknown, main
 
 // Rejeu d'une clé du connecteur pour un repas libre : jour, créneau, nom, kcal et protéines suivent la dernière saisie.
 export async function remplacerRepasLibre(accountId: string, saisie: unknown, maintenant: Date = new Date()): Promise<void> {
-  const { id, jour, repas, nom, kcal, proteines } = lire(ajoutRepasLibreSchema, saisie);
+  const { id, jour, repas, nom, kcal, proteines, glucides, lipides } = lire(ajoutRepasLibreSchema, saisie);
   await verifierJour(accountId, jour, maintenant);
   const existante = await ligneDuCompte(id, accountId);
   if (existante.source !== REPAS_LIBRE.SOURCE) throw new AppError("validation_error", "Seul un repas libre se remplace ainsi");
-  const fixe = { source: REPAS_LIBRE.SOURCE, ref: REPAS_LIBRE.REF, quantiteG: REPAS_LIBRE.QUANTITE_CONVENTION_G, glucides: null, lipides: null };
-  await journalRepository.remplacerLigne(id, accountId, { jour, repas, nom, kcal, proteines, ...fixe });
+  const fixe = { source: REPAS_LIBRE.SOURCE, ref: REPAS_LIBRE.REF, quantiteG: REPAS_LIBRE.QUANTITE_CONVENTION_G };
+  await journalRepository.remplacerLigne(id, accountId, { jour, repas, nom, kcal, proteines, glucides, lipides, ...fixe });
 }
 
-// Nom, kcal, protéines et créneau : jamais la quantité. Refuse une ligne qui n'est pas un repas libre.
+// Nom, kcal, protéines, glucides, lipides et créneau : jamais la quantité. Refuse une ligne qui n'est pas un repas libre.
 export async function modifierRepasLibre(accountId: string, saisie: unknown): Promise<void> {
   const { id, ...champs } = lire(modifierRepasLibreSchema, saisie);
   const ligne = await ligneDuCompte(id, accountId);

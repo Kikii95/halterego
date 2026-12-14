@@ -31,11 +31,24 @@ describe("verifierRepasLibre", () => {
 
   it("rend la saisie à envoyer, nom nettoyé", () => {
     const v = verifierRepasLibre({ ...base, nom: "  Pizza  " });
-    expect(v).toEqual({ ok: true, saisie: { nom: "Pizza", kcal: 850, proteines: 32.5, repas: "soir" } });
+    expect(v).toEqual({ ok: true, saisie: { nom: "Pizza", kcal: 850, proteines: 32.5, glucides: null, lipides: null, repas: "soir" } });
   });
-  it("n'envoie jamais de glucides ni de lipides", () => {
+  it("envoie null pour des glucides et lipides laissés vides", () => {
     const v = verifierRepasLibre(base);
-    expect(v.ok && Object.keys(v.saisie).sort()).toEqual(["kcal", "nom", "proteines", "repas"]);
+    expect(v.ok && [v.saisie.glucides, v.saisie.lipides]).toEqual([null, null]);
+  });
+  it("envoie les glucides et lipides saisis, virgule acceptée, zéro compris", () => {
+    const v = verifierRepasLibre({ ...base, glucides: "90,5", lipides: "0" });
+    expect(v.ok && [v.saisie.glucides, v.saisie.lipides]).toEqual([90.5, 0]);
+  });
+  it("refuse des glucides illisibles, négatifs ou hors borne", () => {
+    expect(verifierRepasLibre({ ...base, glucides: "beaucoup" })).toMatchObject({ ok: false });
+    expect(verifierRepasLibre({ ...base, lipides: "-1" })).toEqual({ ok: false, erreur: "Lipides négatifs" });
+    expect(verifierRepasLibre({ ...base, glucides: String(REPAS_LIBRE.GLUCIDES_MAX_G + 1) })).toMatchObject({ ok: false });
+  });
+  it("relit une ligne : champ vide si inconnu, valeur sinon", () => {
+    const b = brouillonDepuisLigne({ ...LIGNE, pour100: { ...LIGNE.pour100, glucides: 62.4 }, inconnus: { glucides: false, lipides: true } });
+    expect([b.glucides, b.lipides]).toEqual(["62", ""]);
   });
   it("refuse un champ vide en le nommant", () => {
     expect(verifierRepasLibre({ ...base, kcal: "" })).toEqual({ ok: false, erreur: "Indique les kcal du repas" });
@@ -62,7 +75,7 @@ describe("ligne libre à l'écran", () => {
     expect(estLibre({ ...LIGNE, source: "ciqual" })).toBe(false);
   });
   it("reprend les valeurs de la ligne pour la corriger, kcal et protéines arrondies", () => {
-    expect(brouillonDepuisLigne(LIGNE)).toEqual({ nom: "Plat du traiteur", kcal: "612", proteines: "35", repas: "midi" });
+    expect(brouillonDepuisLigne(LIGNE)).toEqual({ nom: "Plat du traiteur", kcal: "612", proteines: "35", glucides: "0", lipides: "0", repas: "midi" });
   });
   it("marque un minimum seulement quand le total est partiel", () => {
     expect(lectureMacro(80, true)).toBe("≥ 80");

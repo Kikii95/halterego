@@ -1,4 +1,5 @@
 import { sourcesCibles } from "@/components/profil/ApercuCibles";
+import { LienCible } from "@/components/profil/LienCible";
 import { etapesAvecCalculee, lectureCalculee, mentionCible } from "@/components/profil/mention-cible";
 import { MENTION_MACROS_PARTIELLES, lectureMacro } from "@/components/repas/repas-libre";
 import { Cadran } from "@/components/signature/Cadran";
@@ -54,6 +55,7 @@ export function ResteDuJour({ cibles, mange, nbLignes, partiel = false }: ResteD
               Cible {mention} · {lectureCalculee(cibles)}
             </p>
           ) : null}
+          <LienCible manuelle={mention !== null} />
           <dl className="jour__macros">
             {macros.map((x, k) => (
               <div key={x.nom} className={`jour__macro jour__macro--${k + 1}`}>

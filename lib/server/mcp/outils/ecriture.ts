@@ -47,7 +47,7 @@ export function enregistrerEcritureJournal(server: McpServer): void {
       nom: "ajouter_repas_libre",
       titre: "Ajouter un repas libre",
       description:
-        "Ajoute un repas sans aliment connu. Entrées : cle (clé unique, la même clé rejouée ne crée rien), jour, repas, nom, kcal, proteinesG.",
+        "Ajoute un repas sans aliment connu. Entrées : cle (clé unique, la même clé rejouée ne crée rien), jour, repas, nom, kcal, proteinesG ; glucidesG et lipidesG facultatifs (absents = inconnus, les totaux les comptent « au moins »).",
     },
     repasLibreEntreeSchema,
     (accountId, repas) => ajouterRepasLibreParCle(accountId, repas),
