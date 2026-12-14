@@ -5,6 +5,7 @@ export const consentPurposeEnum = pgEnum("consent_purpose", [
   "store_health_data",
   "analytics",
   "push_reminders",
+  "claude_connector",
 ]);
 
 // Profil nutrition (phase 2). Les valeurs sont les clés de lib/nutrition (NUTRITION.ACTIVITE, RYTHME_DEFAUT_PCT).
