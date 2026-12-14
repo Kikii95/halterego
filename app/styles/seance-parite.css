@@ -53,9 +53,11 @@
 /* ---------- Case à cocher ---------- */
 .case { display: grid; gap: 1rem; padding: clamp(1rem, 3vw, 1.5rem); }
 .case__tete { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
-.case__etat { display: inline-flex; align-items: center; gap: 0.5rem; }
 .case__nom { margin: 0; font-size: clamp(1.125rem, 1rem + 0.6vw, 1.5rem); color: var(--texte); overflow-wrap: anywhere; }
-.case__action { min-height: 3.5rem; width: 100%; }
+.case__action { min-height: 3.5rem; width: 100%; justify-content: flex-start; gap: 1rem; padding-inline: 1rem; }
+/* La case se lit comme une case : carré arrondi cerclé, la coche au signal quand c'est fait. */
+.case__boite { display: inline-grid; place-items: center; flex: none; inline-size: 2rem; block-size: 2rem; border: 2px solid currentColor; border-radius: var(--rayon-petit); box-sizing: border-box; }
+.case__boite--faite { color: var(--signal-texte); border-color: var(--signal); box-shadow: var(--lueur); }
 @media (min-width: 64em) { .carnet .case { grid-area: principal; align-self: center; } }
 
 /* ---------- Variante : « Poste pris ? » ---------- */
@@ -88,9 +90,11 @@
 
 /* ---------- Choix du jour ---------- */
 .choix-date { display: grid; gap: 0.375rem; justify-items: start; }
-.choix-date__champ { width: auto; max-width: 100%; color-scheme: dark; font-family: var(--font-chiffre); }
+.choix-date__champ { width: 12.5ch; max-width: 100%; box-sizing: content-box; font-family: var(--font-chiffre); letter-spacing: 0.04em; }
+.choix-date__champ[aria-invalid] { border-color: var(--alerte); }
 .choix-date[aria-busy="true"] { opacity: 0.6; }
 .choix-date__note { margin: 0; font-size: 0.8125rem; color: var(--texte-2); }
+.choix-date__note--erreur { color: var(--alerte); }
 
 /* ---------- Avant la séance : zones et supersets ---------- */
 .avant__etape { display: grid; }
