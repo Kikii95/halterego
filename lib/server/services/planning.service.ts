@@ -50,7 +50,30 @@ async function seancesParJour(accountId: string, lundi: string, timezone: string
   return rangees;
 }
 
-// La bande de la semaine en cours (lundi à dimanche), calculée par le moteur ; sans programme actif, tout est repos.
+export interface VueSemaine {
+  programmeId: string;
+  programmeNom: string;
+  // Les journées du programme actif : ce qu'un jour de semaine peut prévoir.
+  jours: { id: string; nom: string }[];
+  bande: JourDeLaSemaine[];
+  aujourdHui: string;
+}
+
+// La semaine en cours (lundi à dimanche) du programme actif : bande calculée par le moteur et journées à planifier.
+// Sans programme actif, il n'y a rien à planifier : null.
+export async function vueDeLaSemaine(accountId: string, maintenant = new Date()): Promise<VueSemaine | null> {
+  const actif = await seanceRepository.findProgramme(accountId);
+  const prog = actif ? await programmeDuCompte(accountId, actif.programmeId) : null;
+  if (!prog) return null;
+  const timezone = await fuseauDuCompte(accountId);
+  const aujourdHui = jourCalendaire(timezone, maintenant);
+  const lundi = dernierJourSemaine(aujourdHui, PLANNING.LUNDI);
+  const planning = await planningDuProgramme(accountId, prog.id);
+  const bande = semaine(aujourdHui, await seancesParJour(accountId, lundi, timezone), planning);
+  return { programmeId: prog.id, programmeNom: prog.nom, jours: prog.jours.map((j) => ({ id: j.id, nom: j.nom })), bande, aujourdHui };
+}
+
+// La bande de la semaine en cours ; sans programme actif, tout est repos.
 export async function bandeDeLaSemaine(accountId: string, maintenant = new Date()): Promise<JourDeLaSemaine[]> {
   const timezone = await fuseauDuCompte(accountId);
   const aujourdHui = jourCalendaire(timezone, maintenant);
