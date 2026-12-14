@@ -7,7 +7,7 @@ import { creerExercicePersoAction, supprimerExercicePersoAction } from "@/app/(a
 import { EmptyState } from "@/components/shared/EmptyState";
 import { Picto } from "@/components/signature/Picto";
 import { Button } from "@/components/ui/button";
-import { ENTRAINEMENT } from "@/core/constants";
+import { TOAST } from "@/core/constants";
 import type { Exercice, Programme } from "@/lib/training";
 import { EditeurExercice } from "./EditeurExercice";
 import { LigneExercice } from "./LigneExercice";
@@ -51,7 +51,7 @@ export function ListeExercices({ exercices, programmes }: ListeExercicesProps) {
         const action = citant ? { label: "Ouvrir le programme", onClick: () => router.push(`/seance/programme/${citant.id}`) } : undefined;
         return void toast.error(r.error ?? "Échec", { action });
       }
-      toast(`Exercice supprimé : ${exercice.nom}`, { duration: ENTRAINEMENT.ANNULER_SUPPRESSION_MS, action: { label: "Annuler", onClick: () => void retablir(exercice) } });
+      toast(`Exercice supprimé : ${exercice.nom}`, { duration: TOAST.ANNULER_MS, action: { label: "Annuler", onClick: () => void retablir(exercice) } });
       router.refresh();
     });
 

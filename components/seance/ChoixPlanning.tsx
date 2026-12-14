@@ -3,6 +3,7 @@
 import { useTransition } from "react";
 import { toast } from "sonner";
 import { definirPlanningAction } from "@/app/(app)/seance/actions";
+import { TOAST } from "@/core/constants";
 import { nomDeJournee, nomJourSemaine } from "@/lib/training";
 
 // Le choix d'un jour de la semaine : repos, ou une journée du programme actif, chaque semaine. On agit tout de suite ;
@@ -36,7 +37,7 @@ export function ChoixPlanning({ programmeId, jourSemaine, prevu, journees, legen
     demarrer(async () => {
       if (!(await regler(jourId))) return;
       const quoi = nomDeJournee(journees, jourId) ?? "repos";
-      toast(`${nomJourSemaine(jourSemaine)} : ${quoi}`, { action: { label: "Annuler", onClick: () => void regler(prevu) } });
+      toast(`${nomJourSemaine(jourSemaine)} : ${quoi}`, { duration: TOAST.ANNULER_MS, action: { label: "Annuler", onClick: () => void regler(prevu) } });
     });
   };
 

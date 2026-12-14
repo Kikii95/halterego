@@ -25,3 +25,8 @@ export const DB = {
   MAX_CONNECTIONS_SERVERLESS: 3,
   MAX_CONNECTIONS_LOCAL: 10,
 } as const;
+
+// Un geste destructif reste annulable le temps de cette annonce (toast « Annuler »).
+export const TOAST = {
+  ANNULER_MS: 8000,
+} as const;

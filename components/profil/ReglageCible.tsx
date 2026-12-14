@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import { toast } from "sonner";
 import { reglerCibleAction, revenirAuCalculAction } from "@/app/(app)/bilan/actions";
 import { Button } from "@/components/ui/button";
+import { TOAST } from "@/core/constants";
 import { nombre, type ReglageCible } from "@/lib/nutrition";
 import { ChampReglage } from "./ChampReglage";
 import { MENTION_MANUELLE } from "./mention-cible";
@@ -47,7 +48,7 @@ export function ReglageCible({ reglage, cibleCalculeeKcal }: ReglageCibleProps) 
       const r = await revenirAuCalculAction();
       if (!r.ok) return void toast.error(r.error ?? "Échec");
       setOuvert(false);
-      toast("Cible de nouveau calculée", { action: { label: "Annuler", onClick: () => void remettre() } });
+      toast("Cible de nouveau calculée", { duration: TOAST.ANNULER_MS, action: { label: "Annuler", onClick: () => void remettre() } });
     });
 
   return (

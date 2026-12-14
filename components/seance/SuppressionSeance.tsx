@@ -5,7 +5,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { Picto } from "@/components/signature/Picto";
 import { Button } from "@/components/ui/button";
-import { ENTRAINEMENT } from "@/core/constants";
+import { TOAST } from "@/core/constants";
 import { restaurerSeance, supprimerSeance } from "@/lib/seance-client";
 import type { PaquetSeance } from "@/lib/validation/seance";
 
@@ -40,7 +40,7 @@ export function SuppressionSeance({ seanceId, nom, apres, compact }: Suppression
       return;
     }
     toast(`Séance supprimée : ${nom}`, {
-      duration: ENTRAINEMENT.ANNULER_SUPPRESSION_MS,
+      duration: TOAST.ANNULER_MS,
       action: { label: "Annuler", onClick: () => void annuler(r.resultat) },
     });
     if (apres) router.replace(apres);

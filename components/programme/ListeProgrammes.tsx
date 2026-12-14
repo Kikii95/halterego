@@ -7,7 +7,7 @@ import { toast } from "sonner";
 import { choisirProgrammeActifAction, creerProgrammePersoAction, supprimerProgrammePersoAction } from "@/app/(app)/seance/programme/actions";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/shared/EmptyState";
-import { ENTRAINEMENT } from "@/core/constants";
+import { TOAST } from "@/core/constants";
 import { catalogueAvec, type Exercice, type Programme } from "@/lib/training";
 import { CarteProgramme } from "./CarteProgramme";
 import { entreeDepuisProgramme } from "./editeur-forme";
@@ -55,7 +55,7 @@ export function ListeProgrammes({ programmes, exercices, actif }: ListeProgramme
     demarrer(async () => {
       const r = await supprimerProgrammePersoAction(programme.id);
       if (!r.ok) return void toast.error(r.error ?? "Échec", { action: programme.id === actif ? { label: "Utiliser un autre", onClick: allerAuChoix } : undefined });
-      toast(`Programme supprimé : ${programme.nom}`, { duration: ENTRAINEMENT.ANNULER_SUPPRESSION_MS, action: { label: "Annuler", onClick: () => void retablir(programme) } });
+      toast(`Programme supprimé : ${programme.nom}`, { duration: TOAST.ANNULER_MS, action: { label: "Annuler", onClick: () => void retablir(programme) } });
       router.refresh();
     });
 

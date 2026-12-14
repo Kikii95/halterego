@@ -1,5 +1,5 @@
 import { toast } from "sonner";
-import { ENTRAINEMENT } from "@/core/constants";
+import { TOAST } from "@/core/constants";
 import { ChampChoix, ChampLong, ChampTexte, type OptionChoix } from "./Champs";
 import { etiquettesFourchette } from "./libelles";
 import { varianteNeuve, type CreneauForme, type VarianteForme } from "./editeur-forme";
@@ -37,7 +37,7 @@ export function CreneauDetails({ id, creneau, options, secondes, onChange }: Cre
   const variante = creneau.variante;
   const retirerVariante = () => {
     maj({ variante: null });
-    toast("Variante retirée", { duration: ENTRAINEMENT.ANNULER_SUPPRESSION_MS, action: { label: "Annuler", onClick: () => maj({ variante }) } });
+    toast("Variante retirée", { duration: TOAST.ANNULER_MS, action: { label: "Annuler", onClick: () => maj({ variante }) } });
   };
   return (
     <details className="creneau__plus">
