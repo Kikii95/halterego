@@ -1,0 +1,97 @@
+/* Séances à proposer (Repères) : liste, recherche, fiche lisible, copie du texte. Même matière que le reste :
+   gris étagés, filets d'un pixel, le signal seulement en trait et en lumière. Unités fluides uniquement. */
+
+/* ---------- Recherche ---------- */
+.seances-recherche { display: grid; gap: 0.5rem; }
+.seances-recherche__ligne { display: grid; gap: 0.5rem; }
+.seances-recherche__ligne .recherche__champ { min-width: 0; }
+.seances-recherche__lecture { margin: 0; color: var(--texte-3); font-size: 0.8125rem; word-spacing: normal; }
+.seances-recherche__effacer, .fiche__retour {
+  color: var(--texte-2);
+  text-decoration: underline;
+  text-decoration-color: var(--texte-3);
+  text-underline-offset: 0.25em;
+  transition: color 0.2s ease, text-decoration-color 0.2s ease;
+}
+.seances-recherche__effacer { display: inline-flex; align-items: center; min-height: 2.75rem; }
+.seances-recherche__effacer:hover, .fiche__retour:hover { color: var(--signal-texte); text-decoration-color: var(--signal); }
+@media (min-width: 40em) {
+  .seances-recherche__ligne { grid-template-columns: minmax(0, 1fr) auto; }
+}
+.seances-plus { justify-self: start; }
+.seances-note { margin: 0; color: var(--texte-3); font-size: 0.8125rem; max-width: 60ch; }
+
+/* ---------- Liste : une ligne par séance ---------- */
+.proposees { list-style: none; margin: 0; padding: 0; overflow: hidden; }
+.proposees__item + .proposees__item { border-top: 1px solid var(--filet); }
+.proposees__ligne {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: "texte chevron" "comptes chevron";
+  align-items: center;
+  gap: 0.25rem 1rem;
+  min-height: 3.5rem;
+  padding: 0.75rem 1rem;
+  color: var(--texte);
+  transition: background-color 0.2s ease, box-shadow 0.2s ease;
+}
+.proposees__ligne:hover { background: var(--surface-haute); box-shadow: inset 2px 0 0 var(--signal); }
+.proposees__ligne:focus-visible { outline: 1.5px solid var(--signal); outline-offset: -2px; box-shadow: var(--anneau); }
+.proposees__texte { grid-area: texte; display: grid; gap: 0.125rem; min-width: 0; }
+.proposees__titre { overflow-wrap: anywhere; font-weight: 500; }
+.proposees__sous { color: var(--texte-2); font-size: 0.875rem; overflow-wrap: anywhere; }
+.proposees__comptes { grid-area: comptes; color: var(--texte-3); font-size: 0.8125rem; word-spacing: normal; }
+.proposees__chevron { grid-area: chevron; color: var(--texte-3); }
+.proposees__ligne:hover .proposees__chevron { color: var(--signal-texte); }
+@media (min-width: 48em) {
+  .proposees__ligne { grid-template-columns: minmax(0, 1fr) auto auto; grid-template-areas: "texte comptes chevron"; gap: 1.5rem; }
+}
+
+/* ---------- Fiche ---------- */
+.fiche { display: grid; gap: 1rem; }
+.fiche__blocs { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 28rem), 1fr)); align-items: start; }
+.fiche__retour { display: inline-flex; align-items: center; gap: 0.25rem; min-height: 2.75rem; justify-self: start; font-size: 0.875rem; }
+.fiche__retour-picto { width: 1rem; height: 1rem; transform: scaleX(-1); }
+.fiche__chapeau { margin: 0; max-width: 60ch; color: var(--texte-2); line-height: 1.55; overflow-wrap: anywhere; }
+.fiche__note { margin: 0; max-width: 60ch; color: var(--texte-2); line-height: 1.5; overflow-wrap: anywhere; }
+.fiche__note .libelle { margin-right: 0.5rem; }
+
+.copier { display: grid; gap: 0.375rem; justify-items: start; }
+.copier .copier__retour { margin: 0; min-height: 1.25rem; color: var(--texte-2); font-size: 0.8125rem; }
+.copier .copier__retour--ok { color: var(--signal-texte); }
+@media (min-width: 48em) { .copier { justify-items: end; } }
+
+/* Conseil principal : le bloc le plus visible, surface active au filet de signal. */
+.conseil { display: grid; gap: 0.75rem; padding: clamp(1rem, 3vw, 1.5rem); }
+.conseil__titre { margin: 0; font-size: clamp(1.25rem, 1.1rem + 0.8vw, 1.75rem); font-weight: 600; letter-spacing: -0.025em; text-wrap: balance; }
+.conseil__texte { margin: 0; max-width: 60ch; color: var(--texte-2); line-height: 1.55; }
+.conseil__sous-titre { margin: 0.5rem 0 0; font-size: 1rem; font-weight: 600; }
+.conseil__poids { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.625rem; }
+.conseil__ligne { display: grid; gap: 0.375rem; max-width: 60ch; color: var(--texte); line-height: 1.45; }
+.conseil__rail { position: relative; display: block; height: 0.25rem; max-width: 12rem; border-radius: 999px; background: var(--filet); }
+.conseil__repere { position: absolute; top: 50%; left: calc(var(--pos) * 100%); width: 0.625rem; height: 0.625rem; margin: -0.3125rem 0 0 -0.3125rem; border-radius: 50%; background: var(--signal); box-shadow: var(--lueur); }
+.conseil__progresser { margin: 0; max-width: 60ch; color: var(--texte-2); line-height: 1.5; }
+.conseil__progresser .libelle { margin-right: 0.5rem; }
+
+/* Blocs, exercices, règles, questions. */
+.fiche-bloc, .fiche-liste { display: grid; gap: 0.75rem; padding: clamp(1rem, 3vw, 1.5rem); }
+.fiche-bloc__titre { margin: 0; font-size: 1.125rem; font-weight: 600; letter-spacing: -0.02em; overflow-wrap: anywhere; }
+.fiche-bloc--echauffement { background: var(--creux); }
+.fiche-bloc__exos { list-style: none; margin: 0; padding: 0; display: grid; gap: 1rem; }
+.exo { display: grid; gap: 0.375rem; padding-top: 1rem; border-top: 1px solid var(--filet); }
+.exo:first-child { padding-top: 0; border-top: 0; }
+.exo__tete { display: flex; align-items: baseline; gap: 0.75rem; }
+.exo__numero { color: var(--signal-texte); font-size: 0.875rem; }
+.exo__nom { margin: 0; font-size: 1rem; font-weight: 500; overflow-wrap: anywhere; }
+.exo__mesures { margin: 0; color: var(--texte); font-size: 0.9375rem; word-spacing: normal; }
+.exo__ligne { margin: 0; max-width: 60ch; color: var(--texte-2); font-size: 0.9375rem; line-height: 1.5; overflow-wrap: anywhere; }
+.exo__ligne .libelle { margin-right: 0.5rem; }
+.fiche-liste ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.5rem; color: var(--texte-2); line-height: 1.5; max-width: 60ch; }
+.fiche-liste li { position: relative; padding-left: 1.25rem; overflow-wrap: anywhere; }
+.fiche-liste li::before { content: ""; position: absolute; left: 0; top: 0.75em; width: 0.625rem; height: 1px; background: var(--texte-3); }
+.fiche-liste--eviter { border-color: var(--filet); }
+.fiche-questions { display: grid; gap: 0.75rem; }
+.fiche-questions__grille { display: grid; gap: 0.75rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); }
+.question { display: grid; gap: 0.375rem; align-content: start; padding: 1rem 1.125rem; }
+.question__q { margin: 0; font-size: 1rem; font-weight: 500; overflow-wrap: anywhere; }
+.question__r { margin: 0; color: var(--texte-2); line-height: 1.5; overflow-wrap: anywhere; }
