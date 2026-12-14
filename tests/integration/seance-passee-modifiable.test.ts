@@ -16,6 +16,7 @@ const { seanceRepository } = await import("@/lib/server/repositories/seance.repo
 const ecriture = await import("@/lib/server/services/seance-ecriture.service");
 const edition = await import("@/lib/server/services/seance-edition.service");
 const lecture = await import("@/lib/server/services/seance.service");
+const { positionEnPlusSuivante } = await import("@/lib/training");
 
 const MAINTENANT = new Date("2026-10-21T10:00:00.000Z");
 // Bien au-delà de RETARD_MAX_JOURS : le carnet la refuserait.
@@ -128,5 +129,41 @@ describe("rattraper une séance terminée : série manquante et exercice en plus
     expect(e?.premierEnPlus).toBe(position);
     expect(e?.catalogue.some((x) => x.id === "rowing-barre")).toBe(true);
     expect(Date.parse(e?.series.at(-1)?.faiteA ?? "")).toBeLessThanOrEqual(FIN.getTime());
+  });
+});
+
+describe("positions stables des exercices en plus", () => {
+  const STABLE = "eeeeeeee-eeee-4eee-8eee-000000000005";
+  const lire = async () => edition.getEditionSeance(moi, STABLE);
+  const ecrire = (n: number, exerciceId: string, position: number, numero: number) =>
+    ecriture.modifierSerie(moi, { seanceId: STABLE, serie: serie(n, { exerciceId, position, numero }) });
+
+  it("ajouter dips puis rowing, retirer tout le rowing, ajouter une série de dips : un seul dips", async () => {
+    await seanceRepository.ouvrirSeance({ id: STABLE, accountId: moi, programmeId: "full-body-3", jourId: "c", debutA: new Date(DEBUT_ANCIEN) });
+    const premier = (await lire())?.premierEnPlus ?? 0;
+    const dips = positionEnPlusSuivante(premier, []);
+    await ecrire(60, "dips", dips, 1);
+    const rowing = positionEnPlusSuivante(premier, [dips]);
+    await ecrire(61, "rowing-barre", rowing, 1);
+    await ecrire(62, "rowing-barre", rowing, 2);
+    await ecriture.supprimerSerie(moi, { serieId: id(62) });
+    await ecriture.supprimerSerie(moi, { serieId: id(61) });
+    expect(positionEnPlusSuivante(premier, [dips])).toBe(rowing);
+    await ecrire(63, "dips", dips, 2);
+    const e = await lire();
+    expect(e?.exercices.slice(premier).map((x) => [x.exerciceId, x.position])).toEqual([["dips", dips]]);
+    expect(e?.series.map((s) => [s.exerciceId, s.position, s.numero])).toEqual([["dips", dips, 1], ["dips", dips, 2]]);
+  });
+
+  it("retirer tout le premier exercice ajouté laisse le second à sa place", async () => {
+    const premier = (await lire())?.premierEnPlus ?? 0;
+    const dips = premier;
+    const rowing = positionEnPlusSuivante(premier, [dips]);
+    await ecrire(64, "rowing-barre", rowing, 1);
+    await ecriture.supprimerSerie(moi, { serieId: id(63) });
+    await ecriture.supprimerSerie(moi, { serieId: id(60) });
+    const e = await lire();
+    expect(e?.exercices.slice(premier).map((x) => [x.exerciceId, x.position])).toEqual([["rowing-barre", rowing]]);
+    expect(e?.series.map((s) => s.position)).toEqual([rowing]);
   });
 });

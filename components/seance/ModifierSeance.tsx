@@ -21,7 +21,7 @@ interface ModifierSeanceProps {
 
 export function ModifierSeance({ seanceId, debutA, plan, series, notes, retour }: ModifierSeanceProps) {
   const router = useRouter();
-  const r = useRattrapage({ seanceId, debutA, exercices: plan.exercices, series, notes });
+  const r = useRattrapage({ seanceId, premierEnPlus: plan.premierEnPlus, debutA, exercices: plan.exercices, series, notes });
   const terminer = async () => {
     await r.envoyerNotes();
     router.push(retour);

@@ -26,15 +26,14 @@ export interface EditionSeance {
 export async function getEditionSeance(accountId: string, seanceId: string): Promise<EditionSeance | null> {
   const s = await seanceRepository.findSeance(seanceId);
   if (!s || s.accountId !== accountId) return null;
-  const [series, prog, catalogue, fuseau] = await Promise.all([
+  // Le nombre de séries prévues est celui du jour de la séance (semaine allégée comprise), pas d'aujourd'hui.
+  const [series, prog, catalogue, allegee] = await Promise.all([
     seanceRepository.seriesDeSeance(s.id, accountId),
     programmeDuCompte(accountId, s.programmeId),
     catalogueDuCompte(accountId),
-    fuseauDuCompte(accountId),
+    fuseauDuCompte(accountId).then((fuseau) => semaineAllegeeJusquA(accountId, jourCalendaire(fuseau, s.debutA))),
   ]);
   const jour = prog ? jourDe(prog, s.jourId) : undefined;
-  // Le nombre de séries prévues est celui du jour de la séance (semaine allégée comprise), pas d'aujourd'hui.
-  const allegee = await semaineAllegeeJusquA(accountId, jourCalendaire(fuseau, s.debutA));
   const prevus = jour ? planJour(jour, await historique(accountId, jour, s.id), { catalogue, semaineAllegee: allegee != null }) : [];
   const enPlus = rangerEnPlus(prevus.length, series.map(versCarnet), catalogue);
   return {

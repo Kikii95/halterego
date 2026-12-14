@@ -84,9 +84,7 @@ export {
 export {
   exerciceEnPlus,
   planEnPlus,
-  preremplissage,
+  positionEnPlusSuivante,
   progressionPrevue,
   rangerEnPlus,
-  suiviExercice,
-  type SuiviExercice,
 } from "./rattrapage";

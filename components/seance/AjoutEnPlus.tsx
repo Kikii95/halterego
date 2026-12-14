@@ -11,13 +11,18 @@ interface AjoutEnPlusProps {
   onAjouter: () => void;
 }
 
+const pluriel = (n: number, mot: string): string => (n > 1 ? `${mot}s` : mot);
+
+// « 2 séries sur 3 prévues » pour un exercice prévu, « 1 série notée » pour un exercice ajouté.
+function etatDeLExercice(faites: number, prevues: number): string {
+  if (prevues > 0) return `${faites} ${pluriel(faites, "série")} sur ${prevues} prévues : rien à rattraper.`;
+  return `${faites} ${pluriel(faites, "série")} ${pluriel(faites, "notée")}.`;
+}
+
 export function AjoutEnPlus({ exercice, faites, onAjouter }: AjoutEnPlusProps) {
-  const prevues = exercice.series;
   return (
     <section className="surface en-plus en-plus--serie" aria-label={`Série en plus · ${exercice.nom}`}>
-      <p className="en-plus__etat">
-        {prevues > 0 ? `${faites} série${faites > 1 ? "s" : ""} sur ${prevues} prévues : rien à rattraper.` : `${faites} série${faites > 1 ? "s" : ""} notée${faites > 1 ? "s" : ""}.`}
-      </p>
+      <p className="en-plus__etat">{etatDeLExercice(faites, exercice.series)}</p>
       <Button variant="outline" size="lg" className="en-plus__bouton" onClick={onAjouter}>
         <Picto nom="plus" />
         Ajouter une série
