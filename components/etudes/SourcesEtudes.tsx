@@ -8,7 +8,7 @@ export function SourcesEtudes() {
   return (
     <details id={ANCRE_SOURCES} className="surface etude" aria-labelledby="sources-titre">
       <summary className="etude__resume">
-        <span className="etude__numero chiffre">·</span>
+        <span className="etude__numero chiffre">—</span>
         <span className="etude__titres">
           <h3 id="sources-titre" className="etude__titre">
             Sources

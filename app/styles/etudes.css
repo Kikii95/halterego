@@ -2,11 +2,11 @@
    le reste (gris étagés, filets d'un pixel) ; le signal ne vit qu'en trait et en lumière. Unités fluides uniquement. */
 
 .etudes, .etudes__cote, .etudes__lecture { display: grid; gap: clamp(1rem, 2.5vw, 1.5rem); align-content: start; min-width: 0; }
-.etudes__lecture > * { scroll-margin-top: 1rem; }
+.etudes__lecture > * { scroll-margin-top: 5rem; }
 .note-etude { margin: 0; color: var(--texte-3); font-size: 0.8125rem; line-height: 1.5; max-width: 62ch; }
 @media (min-width: 64em) {
   .etudes { grid-template-columns: minmax(14rem, 0.32fr) minmax(0, 1fr); align-items: start; }
-  .etudes__cote { position: sticky; top: 1rem; }
+  .etudes__cote { position: sticky; top: 1rem; max-height: calc(100dvh - 2rem); overflow-y: auto; }
 }
 
 /* ---------- Sommaire ---------- */
@@ -141,7 +141,7 @@
 .etude-sources { display: grid; gap: 0.25rem; }
 .etude-sources .libelle { margin: 0 0 0.25rem; }
 .sources { list-style: none; margin: 0; padding: 0; display: grid; }
-.source { display: grid; grid-template-columns: 2.25rem minmax(0, 1fr); align-items: center; gap: 0.25rem 0.75rem; padding-block: 0.5rem; border-top: 1px solid var(--filet); font-size: 0.875rem; color: var(--texte-2); scroll-margin-top: 1rem; }
+.source { display: grid; grid-template-columns: 2.25rem minmax(0, 1fr); align-items: center; gap: 0.25rem 0.75rem; padding-block: 0.5rem; border-top: 1px solid var(--filet); font-size: 0.875rem; color: var(--texte-2); scroll-margin-top: 5rem; }
 .source:target { background: var(--surface-haute); box-shadow: inset 2px 0 0 var(--signal); }
 .source__numero { color: var(--texte-3); font-size: 0.8125rem; }
 .source__texte { overflow-wrap: anywhere; line-height: 1.45; }

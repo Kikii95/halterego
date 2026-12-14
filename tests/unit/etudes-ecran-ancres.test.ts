@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { ANCRE_REGLE, ANCRE_REPERES, ANCRE_SEANCES, ANCRE_SOURCES, SECTIONS_ETUDES, SOURCES } from "@/content/etudes";
+import { libelleSource } from "@/lib/etudes/libelle-source";
 import { ancreSource, decouperRenvois, numerosCites } from "@/lib/etudes/renvois";
 import { entreesSommaire } from "@/lib/etudes/sommaire";
 
@@ -76,5 +77,13 @@ describe("renvois et numérotation des sources", () => {
 
   it("ne lie vers l'extérieur que par https", () => {
     for (const s of SOURCES) expect(s.lien.startsWith("https://"), `source ${s.numero}`).toBe(true);
+  });
+
+  it("écrit la référence d'une source sans doubler le point après « et al. »", () => {
+    expect(libelleSource({ numero: 1, auteurs: "Garthe et al.", annee: 2013, titre: "Titre.", editeur: "PubMed", lien: "https://x.org" })).toBe(
+      "Garthe et al. (2013). Titre.",
+    );
+    expect(libelleSource({ numero: 2, auteurs: "Burke et al.", annee: null, titre: "Titre.", editeur: "RGU", lien: "https://x.org" })).toBe("Burke et al. Titre.");
+    for (const s of SOURCES) expect(libelleSource(s), `source ${s.numero}`).not.toContain("..");
   });
 });
