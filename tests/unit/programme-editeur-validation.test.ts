@@ -71,3 +71,11 @@ describe("éditeur de programme : conseil sur les supersets", () => {
     expect(avertissementSuperset([rang("")], 0)).toBeNull();
   });
 });
+
+describe("éditeur de programme : variante « poste pris »", () => {
+  it("une variante sans exercice est signalée comme telle, pas comme l'exercice du créneau", () => {
+    const forme = valide();
+    forme.jours[0]!.creneaux[0]!.variante = { exerciceId: "", repsMin: "", repsMax: "", chargeDepartKg: "", consigne: "", geste: "" };
+    expect(erreurs(forme)).toEqual([{ lieu: "Journée 1, créneau 1 · variante, exercice", message: "à remplir" }]);
+  });
+});

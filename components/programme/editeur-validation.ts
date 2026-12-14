@@ -49,13 +49,16 @@ export interface ErreurSaisie {
 function lieu(chemin: readonly PropertyKey[]): string {
   const morceaux: string[] = [];
   let champ = "";
+  let variante = false;
   for (let i = 0; i < chemin.length; i += 1) {
     const cle = chemin[i];
     const suivant = chemin[i + 1];
     if (cle === "jours" && typeof suivant === "number") { morceaux.push(`Journée ${suivant + 1}`); i += 1; }
     else if (cle === "creneaux" && typeof suivant === "number") { morceaux.push(`créneau ${suivant + 1}`); i += 1; }
+    else if (cle === "variante") variante = true;
     else if (typeof cle === "string") champ = NOMS_CHAMPS[cle] ?? cle;
   }
+  if (variante) champ = `variante, ${champ || "valeur"}`;
   const endroit = morceaux.join(", ");
   return [endroit, champ].filter(Boolean).join(" · ") || "Saisie";
 }

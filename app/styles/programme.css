@@ -28,7 +28,9 @@ a.pastille-quantite[aria-current="page"] { color: var(--signal-texte); border-co
 .creneau__nombres { display: grid; gap: 0.75rem; align-items: end; grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .creneau__ligne { display: grid; gap: 0.75rem; align-items: start; grid-template-columns: minmax(0, 1fr) auto; }
 .creneau__rangs { display: flex; gap: 0.5rem; }
-.creneau__rangs .pastille-quantite { padding-inline: 0.875rem; }
+.creneau__rangs .pastille-quantite { padding-inline: 0.875rem; min-width: 2.75rem; }
+/* Sans unité dans le champ, pas de place réservée à droite : « 10 » ne se coupe plus. */
+.champ__saisie:not(:has(.unite)) input { padding-right: 0.75rem; }
 .creneau__plus > summary { display: flex; align-items: center; min-height: 2.75rem; cursor: pointer; color: var(--texte-2); font-size: 0.9375rem; list-style-position: inside; }
 .creneau__plus > summary:hover { color: var(--texte); }
 .creneau__plus > summary:focus-visible { outline: 1.5px solid var(--signal); outline-offset: 2px; border-radius: var(--rayon-petit); }
