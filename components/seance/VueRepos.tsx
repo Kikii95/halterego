@@ -3,7 +3,7 @@ import { PlanDeCharge } from "@/components/signature/PlanDeCharge";
 import { Button } from "@/components/ui/button";
 import { ENTRAINEMENT } from "@/core/constants";
 import { nombre } from "@/lib/nutrition";
-import { disquesParCote, type ExercicePlan } from "@/lib/training";
+import { disquesParCote, uniteFourchette, type ExercicePlan } from "@/lib/training";
 
 // Le repos entre deux séries (HANDOFF « Séance — repos ») : l'anneau qui se consume et quoi charger ensuite. La légende
 // donne le total (repos prévu de l'exercice qu'on vient de finir, plus les « +30 s ») : l'arc se lit contre lui.
@@ -27,11 +27,16 @@ export function VueRepos({ restant, total, suivant, change, onAllonger, onPasser
       </section>
       {suivant ? (
         <section className="surface seance__suite" data-lueur aria-label="Prochaine série">
-          <span className="libelle">{change ? "Ensuite" : "Prochaine série"}</span>
-          <p className="charge-geante seance__suite-charge m-0">
-            {nombre(suivant.chargeKg, 2)}<span className="unite">kg</span>
-            <span className="charge-geante__fois">×</span>{suivant.reps}
-          </p>
+          <span className="libelle">{change ? "Ensuite" : "Prochaine série"} · {suivant.exercice.nom}</span>
+          {suivant.exercice.aCocher ? (
+            <p className="charge-geante seance__suite-charge m-0">À cocher</p>
+          ) : (
+            <p className="charge-geante seance__suite-charge m-0">
+              {suivant.exercice.unite === "s" && !suivant.chargeKg ? null : <>{nombre(suivant.chargeKg, 2)}<span className="unite">kg</span><span className="charge-geante__fois">×</span></>}
+              {suivant.reps}
+              {suivant.exercice.unite === "s" ? <span className="unite">{uniteFourchette("s").trim()}</span> : null}
+            </p>
+          )}
           {barre ? (
             <>
               <PlanDeCharge charge={suivant.chargeKg} />

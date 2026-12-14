@@ -1,11 +1,15 @@
 import { formatChrono } from "@/components/signature/AnneauRepos";
 import { Picto } from "@/components/signature/Picto";
 import { Reglet } from "@/components/signature/Reglet";
-import type { ExercicePlan } from "@/lib/training";
+import { uniteFourchette, type EtapeSeance, type ExercicePlan } from "@/lib/training";
+import { Consigne } from "./Consigne";
 
-// La tête de l'écran : l'exercice, son rang, sa consigne ; flèches pour passer d'un exercice à l'autre.
+// La tête de l'écran : la zone de la salle, l'étape (un exercice ou un superset), sa consigne et le lien du geste ;
+// flèches pour passer d'une étape à l'autre.
 
 interface EnteteExerciceProps {
+  etape: EtapeSeance;
+  // L'exercice dont c'est le tour : sa fourchette, son repos et sa consigne.
   exercice: ExercicePlan;
   index: number;
   total: number;
@@ -15,26 +19,34 @@ interface EnteteExerciceProps {
   prevues: number;
 }
 
-export function EnteteExercice({ exercice, index, total, onAller, faites, prevues }: EnteteExerciceProps) {
+function reglage(e: ExercicePlan): string {
+  if (e.aCocher) return "à cocher";
+  const repos = e.reposS > 0 ? `repos ${formatChrono(e.reposS)}` : "enchaîne";
+  return `${e.series} × ${e.repsMin}–${e.repsMax}${uniteFourchette(e.unite)} · ${repos}`;
+}
+
+export function EnteteExercice({ etape, exercice, index, total, onAller, faites, prevues }: EnteteExerciceProps) {
+  const noms = etape.exercices.map((e) => e.exercice.nom).join(" + ");
   return (
     <header className="carnet__tete entete-ecran">
       <div className="entete-ecran__ligne">
-      <div className="grid gap-1.5">
-        <span className="libelle">Exo {index + 1} sur {total}</span>
-        <h1 className="titre-ecran">{exercice.nom}</h1>
-        <span className="carnet__consigne chiffre">
-          {exercice.series} × {exercice.repsMin}–{exercice.repsMax} · repos {formatChrono(exercice.reposS)}
-        </span>
+        <div className="grid gap-1.5">
+          <span className="libelle">
+            {etape.zone ? `${etape.zone} · ` : ""}Étape {index + 1} sur {total}
+          </span>
+          <h1 className="titre-ecran">{noms}</h1>
+          <span className="carnet__consigne chiffre">{reglage(exercice)}</span>
+        </div>
+        <nav className="carnet__fleches" aria-label="Étapes">
+          <button type="button" className="carnet__fleche" disabled={index === 0} onClick={() => onAller(index - 1)} aria-label="Étape précédente">
+            <Picto nom="chevron" className="carnet__fleche--retour" />
+          </button>
+          <button type="button" className="carnet__fleche" disabled={index >= total - 1} onClick={() => onAller(index + 1)} aria-label="Étape suivante">
+            <Picto nom="chevron" />
+          </button>
+        </nav>
       </div>
-      <nav className="carnet__fleches" aria-label="Exercices">
-        <button type="button" className="carnet__fleche" disabled={index === 0} onClick={() => onAller(index - 1)} aria-label="Exercice précédent">
-          <Picto nom="chevron" className="carnet__fleche--retour" />
-        </button>
-        <button type="button" className="carnet__fleche" disabled={index >= total - 1} onClick={() => onAller(index + 1)} aria-label="Exercice suivant">
-          <Picto nom="chevron" />
-        </button>
-      </nav>
-      </div>
+      <Consigne exercice={exercice} />
       <Reglet part={prevues ? faites / prevues : 0} etiquette={`séance · ${faites} / ${prevues} séries`} />
     </header>
   );
