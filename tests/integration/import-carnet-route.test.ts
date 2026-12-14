@@ -60,6 +60,19 @@ describe("POST /api/import/carnet", () => {
     expect((await decompter(BD(), moi)).seances).toBe(corpsApercu.resultat.rapport.comptes.seances);
   });
 
+  it("corps au-delà de la borne : 413 sans analyse, par content-length comme à la lecture", async () => {
+    testDb.session = moi;
+    const { IMPORT_CARNET } = await import("@/core/constants");
+    const gros = " ".repeat(IMPORT_CARNET.TAILLE_MAX_OCTETS + 1);
+    const parse = vi.spyOn(JSON, "parse");
+    const annonce = new Request(URL_IMPORT, { method: "POST", body: gros, headers: { "content-length": String(gros.length) } });
+    expect((await POST(annonce)).status).toBe(413);
+    const sansEntete = new Request(URL_IMPORT, { method: "POST", body: new Blob([gros]).stream(), duplex: "half" } as RequestInit);
+    expect((await POST(sansEntete)).status).toBe(413);
+    expect(parse.mock.calls.some(([texte]) => typeof texte === "string" && texte.length > IMPORT_CARNET.TAILLE_MAX_OCTETS)).toBe(false);
+    parse.mockRestore();
+  });
+
   it("corps illisible ou enveloppe invalide : 400, jamais une trace", async () => {
     testDb.session = moi;
     expect((await POST(requete("{pas du json"))).status).toBe(400);
