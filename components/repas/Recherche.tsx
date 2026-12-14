@@ -14,9 +14,10 @@ interface RechercheProps {
   recents: AlimentRecent[];
   favoris: Aliment[];
   onChoisir: (a: Aliment) => void;
+  onLibre: () => void;
 }
 
-export function Recherche({ recents, favoris, onChoisir }: RechercheProps) {
+export function Recherche({ recents, favoris, onChoisir, onLibre }: RechercheProps) {
   const r = useRecherche();
   return (
     <div className="recherche">
@@ -40,6 +41,9 @@ export function Recherche({ recents, favoris, onChoisir }: RechercheProps) {
         />
         {r.enCours ? <span className="recherche__veille" aria-hidden /> : null}
       </form>
+      <Button type="button" variant="outline" size="lg" className="w-full" onClick={onLibre}>
+        <Picto nom="plus" /> Repas libre : kcal et protéines
+      </Button>
       {r.erreur ? (
         <p className="recherche__erreur" role="alert">
           {r.erreur}

@@ -5,7 +5,8 @@ import { Picto } from "@/components/signature/Picto";
 import { LIBELLE_REPAS, apportsLigne, somme, type LigneJournal, type Repas } from "@/lib/foods";
 import { nombre } from "@/lib/nutrition";
 import type { ApercuHier } from "@/lib/server/services/journal.service";
-import { EditeurLigne } from "./EditeurLigne";
+import { LigneRepas } from "./LigneRepas";
+import type { RepasLibreEnvoye } from "./repas-libre";
 
 // Un repas de la journée : ses lignes « nom — g — kcal », touchables pour corriger ; vide, il propose « comme hier ».
 // Chaque ligne porte en fond sa part des kcal du repas (un trait qui se remplit), pour voir d'un coup d'œil ce qui pèse.
@@ -18,10 +19,11 @@ interface BlocRepasProps {
   onActiver: () => void;
   onCopierHier: () => void;
   onModifier: (id: string, quantiteG: number) => void;
-  onSupprimer: (id: string) => void;
+  onModifierLibre: (id: string, saisie: RepasLibreEnvoye) => void;
+  onSupprimer: (ligne: LigneJournal) => void;
 }
 
-export function BlocRepas({ repas, lignes, hier, actif, onActiver, onCopierHier, onModifier, onSupprimer }: BlocRepasProps) {
+export function BlocRepas({ repas, lignes, hier, actif, onActiver, onCopierHier, onModifier, onModifierLibre, onSupprimer }: BlocRepasProps) {
   const [edition, setEdition] = useState<string | null>(null);
   const kcal = somme(lignes.map(apportsLigne)).kcal;
   return (
@@ -34,35 +36,20 @@ export function BlocRepas({ repas, lignes, hier, actif, onActiver, onCopierHier,
       </button>
       {lignes.length > 0 ? (
         <ul className="bloc-repas__lignes">
-          {lignes.map((l) =>
-            edition === l.id ? (
-              <li key={l.id}>
-                <EditeurLigne
-                  ligne={l}
-                  onEnregistrer={(q) => onModifier(l.id, q)}
-                  onRetirer={() => {
-                    setEdition(null);
-                    onSupprimer(l.id);
-                  }}
-                  onFermer={() => setEdition(null)}
-                />
-              </li>
-            ) : (
-              <li key={l.id}>
-                <button
-                  type="button"
-                  className="ligne-repas"
-                  onClick={() => setEdition(l.id)}
-                  aria-label={`Corriger ${l.nom}`}
-                  style={{ "--part": apportsLigne(l).kcal / Math.max(1, kcal) } as React.CSSProperties}
-                >
-                  <span className="ligne-repas__nom">{l.nom}</span>
-                  <span className="chiffre ligne-repas__g">{nombre(l.quantiteG)} g</span>
-                  <span className="chiffre ligne-repas__kcal">{nombre(apportsLigne(l).kcal)}</span>
-                </button>
-              </li>
-            ),
-          )}
+          {lignes.map((l) => (
+            <li key={l.id}>
+              <LigneRepas
+                ligne={l}
+                kcalRepas={kcal}
+                edition={edition === l.id}
+                onOuvrir={() => setEdition(l.id)}
+                onFermer={() => setEdition(null)}
+                onModifier={onModifier}
+                onModifierLibre={onModifierLibre}
+                onSupprimer={onSupprimer}
+              />
+            </li>
+          ))}
         </ul>
       ) : hier.nb > 0 ? (
         <button type="button" className="comme-hier" onClick={onCopierHier}>

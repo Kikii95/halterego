@@ -127,3 +127,7 @@ a.calcul__bouton { text-decoration: none; display: inline-flex; align-items: cen
 .apercu__macro .libelle::before { content: ""; width: 0.75rem; height: 2px; border-radius: 1px; background: var(--ton-macro); }
 .champ__saisie--date input { padding-right: 0.875rem; }
 @media (prefers-reduced-motion: reduce) { .repartition__part { animation: none; } }
+
+/* Une saisie refusée dit pourquoi, en alerte (texte seulement) ; la cible dit d'où elle vient (réglée à la main). */
+.champ__erreur { margin: 0; color: var(--alerte); font-size: 0.875rem; }
+.mention-cible { margin: 0; padding-left: 0.625rem; border-left: 2px solid var(--contour-champ); color: var(--texte-2); font-size: 0.875rem; line-height: 1.4; }
