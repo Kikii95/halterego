@@ -1,0 +1,30 @@
+/* Stock d'aliments (L16) : la liste par catégorie, une ligne par produit, ses gestes au pouce.
+   Même langage que le journal : surfaces étagées, filets d'un pixel, le signal seulement dans les formulaires ouverts. */
+
+.stock { display: grid; gap: 1.5rem; min-width: 0; }
+.stock[aria-busy="true"] .stock__categorie { opacity: 0.7; transition: opacity 0.2s; }
+.stock__outils { display: grid; gap: 0.75rem; }
+.stock__categorie { display: grid; gap: 0.5rem; min-width: 0; }
+.stock__aucun { display: grid; gap: 0.75rem; justify-items: start; }
+.stock__apercu { margin: 0; min-height: 1.5rem; color: var(--texte-2); }
+
+.produits { list-style: none; margin: 0; padding: 0; display: grid; overflow: hidden; }
+.produits > li { animation: arrive 0.32s var(--courbe-sortie) both; }
+.produits > li + li { border-top: 1px solid var(--filet); }
+.produit { display: grid; gap: 0.75rem; padding: 0.875rem 1rem; }
+.produit__texte { display: grid; gap: 0.25rem; min-width: 0; }
+.produit__nom { color: var(--texte); font-size: 1.0625rem; line-height: 1.3; overflow-wrap: anywhere; }
+.produit__quantite { color: var(--texte-2); font-size: 0.9375rem; overflow-wrap: anywhere; }
+.produit__valeurs { color: var(--texte-3); font-size: 0.8125rem; }
+.produit__actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+
+@media (min-width: 40em) {
+  .stock__outils { grid-template-columns: minmax(0, 1fr) auto; align-items: start; }
+  .produit { grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 1.5rem; }
+  .produit__actions { justify-content: flex-end; }
+}
+
+@media (prefers-reduced-motion: reduce) { .produits > li { animation: none; } .stock[aria-busy="true"] .stock__categorie { transition: none; } }
+
+/* Entrée du stock depuis Repas : le bouton et les flèches de jour sur la ligne du titre. */
+.entete-ecran__gestes { display: flex; align-items: center; gap: 0.5rem; }

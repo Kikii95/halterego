@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { libelleJour, NavJour } from "@/components/repas/NavJour";
 import { JournalRepas } from "@/components/repas/JournalRepas";
 import { PageHeader } from "@/components/shared/PageHeader";
+import { Button } from "@/components/ui/button";
 import { requireAccountId } from "@/lib/server/current-user";
 import { resoudreAliment } from "@/lib/server/services/aliments.service";
 import { getJournee } from "@/lib/server/services/journal.service";
@@ -26,7 +28,18 @@ export default async function RepasPage({ searchParams }: { searchParams: Promis
   const [journee, initial] = await Promise.all([getJournee(accountId, jour), alimentDemande(accountId, aliment)]);
   return (
     <div className="grid gap-6 cascade">
-      <PageHeader title="Repas" description={libelleJour(journee.jour, journee.aujourdHui)} action={<NavJour precedent={journee.precedent} suivant={journee.suivant} />} />
+      <PageHeader
+        title="Repas"
+        description={libelleJour(journee.jour, journee.aujourdHui)}
+        action={
+          <div className="entete-ecran__gestes">
+            <Button asChild variant="outline" size="lg">
+              <Link href="/repas/stock">Stock</Link>
+            </Button>
+            <NavJour precedent={journee.precedent} suivant={journee.suivant} />
+          </div>
+        }
+      />
       <JournalRepas key={journee.jour} journee={journee} alimentInitial={initial} />
     </div>
   );
