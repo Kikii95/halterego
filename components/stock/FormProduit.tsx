@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { STOCK } from "@/core/constants";
-import type { ProduitStockRecord } from "@/db/schema";
+import type { ProduitStock } from "@/lib/server/services/stock.service";
 import {
   BROUILLON_PRODUIT_VIDE,
   brouillonDepuisProduit,
@@ -20,7 +20,7 @@ import {
 // ou par unité quand on en nomme une (un œuf, un pot) : le libellé des champs suit.
 
 interface FormProduitProps {
-  produit?: ProduitStockRecord;
+  produit?: ProduitStock;
   enCours: boolean;
   onEnregistrer: (saisie: ProduitEnvoye) => void;
   onAbandonner: () => void;

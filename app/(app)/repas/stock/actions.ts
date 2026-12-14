@@ -1,11 +1,11 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import type { ProduitStockRecord } from "@/db/schema";
 import { runAction, runActionWith, type ActionResult, type ActionState } from "@/lib/action-result";
 import { requireAccountId } from "@/lib/server/current-user";
 import * as journal from "@/lib/server/services/journal-ecriture.service";
 import * as stock from "@/lib/server/services/stock.service";
+import type { ProduitStock } from "@/lib/server/services/stock.service";
 
 // Le stock d'aliments : chaque action délègue au service puis rafraîchit le stock, Repas et Aujourd'hui.
 
@@ -19,13 +19,13 @@ export async function ajouterProduitAction(saisie: unknown): Promise<ActionState
   return rafraichir(await runAction(() => stock.ajouterProduit(accountId, saisie)));
 }
 
-export async function modifierProduitAction(saisie: unknown): Promise<ActionResult<ProduitStockRecord>> {
+export async function modifierProduitAction(saisie: unknown): Promise<ActionResult<ProduitStock>> {
   const accountId = await requireAccountId();
   return rafraichir(await runActionWith(() => stock.modifierProduit(accountId, saisie)));
 }
 
 // Rend la ligne retirée : l'écran la garde pour « Annuler » (remettreProduitAction).
-export async function retirerProduitAction(id: string): Promise<ActionResult<ProduitStockRecord>> {
+export async function retirerProduitAction(id: string): Promise<ActionResult<ProduitStock>> {
   const accountId = await requireAccountId();
   return rafraichir(await runActionWith(() => stock.retirerProduit(accountId, { id })));
 }

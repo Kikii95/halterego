@@ -1,7 +1,7 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
-import type { ProduitStockRecord } from "@/db/schema";
+import type { ProduitStock } from "@/lib/server/services/stock.service";
 import type { Repas } from "@/lib/foods";
 import { FormProduit } from "./FormProduit";
 import { FormRepasProduit } from "./FormRepasProduit";
@@ -12,7 +12,7 @@ import type { StockEtat } from "./useStock";
 // sous la ligne ; retirer agit tout de suite et l'annonce propose « Annuler ».
 
 interface LigneProduitProps {
-  produit: ProduitStockRecord;
+  produit: ProduitStock;
   stock: StockEtat;
   repasPropose: Repas;
 }

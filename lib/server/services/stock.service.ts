@@ -24,6 +24,8 @@ function lire<S extends z.ZodType>(schema: S, saisie: unknown): z.infer<S> {
   return parsed.data;
 }
 
+export type ProduitStock = ProduitStockRecord;
+
 export interface GroupeStock {
   categorie: string;
   produits: ProduitStockRecord[];
