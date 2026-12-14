@@ -32,4 +32,13 @@ export async function ajouterPropositions(fiches: readonly NewSeanceAProposer[],
   return rows.length;
 }
 
-export const propositionRepository = { listerPropositions, findProposition, ajouterPropositions };
+// Création ou mise à jour d'une fiche par son id ; la date de création n'est reprise que si elle est fournie.
+export async function ecrireProposition(fiche: NewSeanceAProposer, database: DB = defaultDb): Promise<void> {
+  const miseAJour = { titre: fiche.titre, contenu: fiche.contenu, updatedAt: new Date(), ...(fiche.creeA ? { creeA: fiche.creeA } : {}) };
+  await database
+    .insert(seanceAProposer)
+    .values(fiche)
+    .onConflictDoUpdate({ target: [seanceAProposer.accountId, seanceAProposer.id], set: miseAJour });
+}
+
+export const propositionRepository = { listerPropositions, findProposition, ajouterPropositions, ecrireProposition };
