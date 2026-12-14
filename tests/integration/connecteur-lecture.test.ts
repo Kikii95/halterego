@@ -118,7 +118,7 @@ beforeEach(() => {
 });
 
 describe("tools/list", () => {
-  it("contient ping et les dix outils de lecture, tous en lecture seule", async () => {
+  it("contient ping et les dix outils de lecture, tous en lecture seule (les écritures sont dans connecteur-ecriture)", async () => {
     const r = await POST(
       new Request("http://localhost:3000/api/mcp", {
         method: "POST",
@@ -129,8 +129,8 @@ describe("tools/list", () => {
     const brut = await r.text();
     const data = brut.split("\n").find((l) => l.startsWith("data:"));
     const { result } = JSON.parse(data ? data.slice("data:".length) : brut) as { result: { tools: { name: string; annotations?: { readOnlyHint?: boolean } }[] } };
-    expect(result.tools.map((t) => t.name).sort()).toEqual(["ping", ...OUTILS_LECTURE].sort());
-    expect(result.tools.every((t) => t.annotations?.readOnlyHint === true)).toBe(true);
+    const lectures = result.tools.filter((t) => t.annotations?.readOnlyHint === true);
+    expect(lectures.map((t) => t.name).sort()).toEqual(["ping", ...OUTILS_LECTURE].sort());
   });
 });
 

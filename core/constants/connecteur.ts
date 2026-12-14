@@ -27,3 +27,23 @@ export const CONNECTEUR = {
   MESSAGE_COMPTE_INTROUVABLE: "compte introuvable",
   MESSAGE_REPONSE_TROP_LONGUE: "réponse trop volumineuse : réduis la période ou la limite",
 } as const;
+
+// Outils d'écriture (ADR-0004 § 4) : la clé choisie par Claude donne l'uuid de la ligne, jamais un uuid de Claude.
+// `ESPACE_*` entre dans le sha256 de l'uuid : le changer romprait l'idempotence des clés déjà jouées.
+export const CONNECTEUR_ECRITURE = {
+  CLE_FORME: "^[a-z0-9-]+$",
+  CLE_MESSAGE: "Clé : 1 à 64 caractères, minuscules, chiffres, tirets",
+  SEPARATEUR_CLE: "|",
+  OUTIL_SEANCE: "seance",
+  OUTIL_SERIE: "noter_serie",
+  OUTIL_REPAS: "ajouter_repas",
+  OUTIL_REPAS_LIBRE: "ajouter_repas_libre",
+  UUID_VERSION_8: 0x80,
+  UUID_VARIANTE_RFC: 0x80,
+  MASQUE_BAS_OCTET: 0x0f,
+  MASQUE_VARIANTE: 0x3f,
+  OCTET_VERSION: 6,
+  OCTET_VARIANTE: 8,
+  OCTETS_UUID: 16,
+  COUPES_UUID: [8, 12, 16, 20],
+} as const;

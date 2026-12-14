@@ -1,6 +1,10 @@
 import { z } from "zod";
-import { CONNECTEUR, PROPOSITION_ECRITURE } from "@/core/constants";
+import { CONNECTEUR, CONNECTEUR_ECRITURE, PROPOSITION_ECRITURE, SAISIE_SEANCE } from "@/core/constants";
 import { decalerJour } from "@/lib/nutrition/jours";
+import { ajoutLigneSchema, ajoutRepasLibreSchema, peseeSchema } from "./journal";
+import { programmePersoSchema } from "./programme";
+import { propositionEcritureSchema } from "./proposition";
+import { seanceEnteteSchema, serieSchema, terminerSchema } from "./seance";
 
 // Entrées des outils du connecteur Claude (ADR-0004 § 4) : jamais d'identifiant de compte, bornes explicites.
 
@@ -43,3 +47,48 @@ export const propositionEntreeSchema = z.object({
 
 export type HistoriqueEntree = z.infer<typeof historiqueEntreeSchema>;
 export type PeseesEntree = z.infer<typeof peseesEntreeSchema>;
+
+// Écriture (ADR-0004 § 4) : `cle` choisie par Claude, 1 à 64 caractères [a-z0-9-] ; l'uuid de la ligne s'en dérive.
+const cle = z
+  .string()
+  .min(1, CONNECTEUR_ECRITURE.CLE_MESSAGE)
+  .max(CONNECTEUR.CLE_MAX, CONNECTEUR_ECRITURE.CLE_MESSAGE)
+  .regex(new RegExp(CONNECTEUR_ECRITURE.CLE_FORME), CONNECTEUR_ECRITURE.CLE_MESSAGE);
+
+export const peseeEntreeSchema = peseeSchema;
+
+export const repasEntreeSchema = ajoutLigneSchema.omit({ id: true }).extend({ cle });
+
+export const repasLibreEntreeSchema = z.object({
+  cle,
+  jour: ajoutRepasLibreSchema.shape.jour,
+  repas: ajoutRepasLibreSchema.shape.repas,
+  nom: ajoutRepasLibreSchema.shape.nom,
+  kcal: ajoutRepasLibreSchema.shape.kcal,
+  proteinesG: ajoutRepasLibreSchema.shape.proteines,
+});
+
+const entete = seanceEnteteSchema.omit({ id: true });
+const detailSerie = serieSchema.shape.serie.omit({ id: true });
+
+export const serieEntreeSchema = z.object({ cle_seance: cle, cle_serie: cle, ...entete.shape, ...detailSerie.shape });
+
+export const terminerEntreeSchema = z.object({ cle_seance: cle, finA: terminerSchema.shape.finA });
+
+const texteNote = z.string().trim().min(1, "Note vide").max(SAISIE_SEANCE.NOTES_MAX_CARACTERES, "Notes trop longues");
+
+export const noteSeanceEntreeSchema = z
+  .object({ cle_seance: cle.optional(), id: z.uuid({ message: "Identifiant de séance invalide" }).optional(), texte: texteNote })
+  .refine((n) => (n.cle_seance === undefined) !== (n.id === undefined), "Donne cle_seance ou id, pas les deux");
+
+export const programmeEntreeSchema = programmePersoSchema;
+
+export const propositionAEcrireSchema = propositionEcritureSchema.omit({ creeA: true });
+
+export type PeseeEntree = z.infer<typeof peseeEntreeSchema>;
+export type RepasEntree = z.infer<typeof repasEntreeSchema>;
+export type RepasLibreEntree = z.infer<typeof repasLibreEntreeSchema>;
+export type SerieEntree = z.infer<typeof serieEntreeSchema>;
+export type TerminerEntree = z.infer<typeof terminerEntreeSchema>;
+export type NoteSeanceEntree = z.infer<typeof noteSeanceEntreeSchema>;
+export type PropositionAEcrire = z.infer<typeof propositionAEcrireSchema>;
