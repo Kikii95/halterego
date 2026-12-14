@@ -152,7 +152,9 @@ describe("sans consentement", () => {
 describe("avec consentement", () => {
   beforeAll(async () => {
     await setConsent(moi, "claude_connector", true);
+    await setConsent(moi, "store_health_data", true);
     await setConsent(autre, "claude_connector", true);
+    await setConsent(autre, "store_health_data", true);
   });
 
   it("lire_journee : mes repas du jour demandé, jamais ceux de l'autre compte", async () => {
