@@ -1,11 +1,17 @@
 import type { McpServer } from "@modelcontextprotocol/server";
 import { ecrireProgrammePerso } from "@/lib/server/services/programmes.service";
+import { choisirProgrammeActif, ecrireExercicePerso } from "@/lib/server/services/programmes-edition.service";
 import { ecrireProposition } from "@/lib/server/services/propositions.service";
-import { programmeEntreeSchema, propositionAEcrireSchema } from "@/lib/validation/connecteur";
+import {
+  choisirProgrammeEntreeSchema,
+  exercicePersoEntreeSchema,
+  programmeEntreeSchema,
+  propositionAEcrireSchema,
+} from "@/lib/validation/connecteur";
 import { enregistrerEcriture } from "./definir";
 
-// Outils d'écriture des programmes personnels et des séances à proposer (ADR-0004 § 4, ADR-0005 points 1 et 7).
-// L'identifiant de la ligne est sa clé : le même identifiant rejoué ne crée rien de plus.
+// Outils d'écriture des programmes et exercices personnels, du programme actif et des séances à proposer (ADR-0004 § 4,
+// ADR-0005 points 1 et 7). L'identifiant de la ligne est sa clé : le même identifiant rejoué ne crée rien de plus.
 
 export function enregistrerEcritureProgrammes(server: McpServer): void {
   enregistrerEcriture(
@@ -18,6 +24,31 @@ export function enregistrerEcritureProgrammes(server: McpServer): void {
     },
     programmeEntreeSchema,
     async (accountId, programme) => ({ id: programme.id, creee: await ecrireProgrammePerso(accountId, programme) }),
+  );
+  enregistrerEcriture(
+    server,
+    {
+      nom: "ecrire_exercice_perso",
+      titre: "Écrire un exercice personnel",
+      description:
+        "Crée un exercice personnel, ou remplace sa fiche s'il existe (id perso-… ; le même id rejoué donne le même état final, sans doublon). Entrées : id, nom, primaires (muscles), secondaires, materiel, polyarticulaire, unite (reps ou s), aCocher.",
+    },
+    exercicePersoEntreeSchema,
+    async (accountId, exercice) => ({ id: exercice.id, creee: await ecrireExercicePerso(accountId, exercice) }),
+  );
+  enregistrerEcriture(
+    server,
+    {
+      nom: "choisir_programme",
+      titre: "Choisir le programme actif",
+      description:
+        "Fait de ce programme le programme suivi (un programme du code ou un programme personnel, vu par lire_programmes). Le rejouer ne change rien. Entrée : programmeId.",
+    },
+    choisirProgrammeEntreeSchema,
+    async (accountId, { programmeId }) => {
+      await choisirProgrammeActif(accountId, programmeId);
+      return { programmeId };
+    },
   );
   enregistrerEcriture(
     server,

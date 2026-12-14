@@ -293,7 +293,7 @@ prouve rien du téléphone. Le reste des outils (§ 4) ne démarre qu'après ce 
 
 ## Outils livrés (14/12/2026)
 
-Dix-neuf outils sur `/api/mcp`, tous derrière la garde de consentement `claude_connector` (sauf `ping`) ; l'accès est journalisé
+Vingt et un outils sur `/api/mcp`, tous derrière la garde de consentement `claude_connector` (sauf `ping`) ; l'accès est journalisé
 sans argument ni résultat. Sur un refus 401, la ligne `evt: "mcp"` porte `verdict` : `absent` (pas d'en-tête) ou `refuse`
 (jeton faux) ; jamais le jeton ni son empreinte, sans accès à la base.
 
@@ -305,17 +305,19 @@ sans argument ni résultat. Sur un refus 401, la ligne `evt: "mcp"` porte `verdi
 | Outil | Entrées | Rejeu |
 |---|---|---|
 | `noter_pesee` | `jour`, `poidsKg` | une pesée par jour : la nouvelle remplace |
-| `ajouter_repas` | `cle`, `jour`, `repas`, `source`, `ref`, `quantiteG` | même clé = aucune ligne, réponse `creee: false` |
-| `ajouter_repas_libre` | `cle`, `jour`, `repas`, `nom`, `kcal`, `proteinesG` | idem |
+| `ajouter_repas` | `cle`, `jour`, `repas`, `source`, `ref`, `quantiteG` | même clé = aucune ligne de plus, la ligne prend la dernière saisie (jour, créneau, quantité ; l'aliment déjà figé le reste), réponse `creee: false` |
+| `ajouter_repas_libre` | `cle`, `jour`, `repas`, `nom`, `kcal`, `proteinesG` | idem : jour, créneau, nom, kcal et protéines suivent la dernière saisie |
 | `noter_serie` | `cle_seance`, `cle_serie`, `programmeId` (code ou personnel), `jourId`, `debutA`, `exerciceId`, `position`, `numero`, `chargeKg`, `reps`, `faiteA` | même `cle_serie` = la série est corrigée, pas dupliquée ; la première série ouvre la séance |
 | `terminer_seance` | `cle_seance`, `finA` | une séance déjà terminée garde sa fin |
 | `noter_note_seance` | `cle_seance` ou `id`, `texte` | remplace les notes (dernière écriture gagne) |
 | `ecrire_programme` | `id` (`perso-…`), `nom`, `description`, `seancesParSemaine`, `jours` | même `id` = jamais réécrit, `creee: false` |
+| `ecrire_exercice_perso` | `id` (`perso-…`), `nom`, `primaires`, `secondaires`, `materiel`, `polyarticulaire`, `unite`, `aCocher` | même `id` = la fiche est remplacée (même état final), `creee: false` ; jamais d'exercice du code |
+| `choisir_programme` | `programmeId` (du code ou personnel, voir `lire_programmes`) | le rejouer ne change rien ; un programme inconnu est refusé |
 | `ecrire_seance_a_proposer` | `id`, `titre`, `contenu` | même `id` = fiche mise à jour, sans doublon |
 
 Dérivation des uuid : sha256(`accountId|outil|cle`) mis au format v8, `z.uuid()` de Zod 4 l'accepte (test
 `tests/unit/connecteur-cle.test.ts`). `outil` vaut `ajouter_repas`, `ajouter_repas_libre`, `noter_serie` pour une série, et `seance` pour
-`cle_seance` : `noter_serie`, `terminer_seance` et `noter_note_seance` désignent ainsi la même séance. `ecrire_programme` et
-`ecrire_seance_a_proposer` n'ont pas de `cle` : leur `id` en tient lieu.
+`cle_seance` : `noter_serie`, `terminer_seance` et `noter_note_seance` désignent ainsi la même séance. `ecrire_programme`,
+`ecrire_exercice_perso` et `ecrire_seance_a_proposer` n'ont pas de `cle` : leur `id` en tient lieu.
 
-**Dans claude.ai, régler les huit outils d'écriture en « Needs approval »** (jamais « Always allow »).
+**Dans claude.ai, régler les dix outils d'écriture en « Needs approval »** (jamais « Always allow »).

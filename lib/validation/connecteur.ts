@@ -2,9 +2,9 @@ import { z } from "zod";
 import { CONNECTEUR, CONNECTEUR_ECRITURE, PROPOSITION_ECRITURE, SAISIE_SEANCE } from "@/core/constants";
 import { decalerJour } from "@/lib/nutrition/jours";
 import { ajoutLigneSchema, ajoutRepasLibreSchema, peseeSchema } from "./journal";
-import { programmePersoSchema } from "./programme";
+import { exercicePersoSchema, programmePersoSchema } from "./programme";
 import { propositionEcritureSchema } from "./proposition";
-import { seanceEnteteSchema, serieSchema, terminerSchema } from "./seance";
+import { choixProgrammeSchema, seanceEnteteSchema, serieSchema, terminerSchema } from "./seance";
 
 // Entrées des outils du connecteur Claude (ADR-0004 § 4) : jamais d'identifiant de compte, bornes explicites.
 
@@ -82,6 +82,11 @@ export const noteSeanceEntreeSchema = z
   .refine((n) => (n.cle_seance === undefined) !== (n.id === undefined), "Donne cle_seance ou id, pas les deux");
 
 export const programmeEntreeSchema = programmePersoSchema;
+
+// L'identifiant (perso-… ou carnet-…) tient lieu de clé : le même identifiant remplace la fiche, sans doublon.
+export const exercicePersoEntreeSchema = exercicePersoSchema;
+
+export const choisirProgrammeEntreeSchema = choixProgrammeSchema;
 
 export const propositionAEcrireSchema = propositionEcritureSchema.omit({ creeA: true });
 

@@ -29,6 +29,18 @@ export async function modifierQuantite(id: string, accountId: string, quantiteG:
   await database.update(ligneRepas).set({ quantiteG }).where(and(eq(ligneRepas.id, id), eq(ligneRepas.accountId, accountId)));
 }
 
+export type ChampsLigne = Omit<NewLigneRepas, "id" | "accountId" | "createdAt">;
+
+// Rejeu d'une clé du connecteur : la ligne prend tous les champs de la dernière saisie ; sa date de création reste.
+export async function remplacerLigne(id: string, accountId: string, champs: ChampsLigne, database: DB = defaultDb): Promise<boolean> {
+  const rows = await database
+    .update(ligneRepas)
+    .set(champs)
+    .where(and(eq(ligneRepas.id, id), eq(ligneRepas.accountId, accountId)))
+    .returning({ id: ligneRepas.id });
+  return rows.length > 0;
+}
+
 // Repas libre (ADR-0005 §4) : une ligne vaut 100 g d'elle-même, glucides et lipides absents.
 const SOURCE_LIBRE = REPAS_LIBRE.SOURCE;
 const REF_LIBRE = REPAS_LIBRE.REF;
@@ -145,6 +157,7 @@ export const journalRepository = {
   ajouterLignes,
   findLigne,
   modifierQuantite,
+  remplacerLigne,
   ajouterRepasLibre,
   modifierLibre,
   supprimerLigne,
