@@ -37,10 +37,10 @@ describe("jour non saisi", () => {
     expect(lectureProteines(saisi("2026-12-08", 2000, 151.6))).toBe("152 g");
   });
 
-  it("marque « ≥ » les macros d'un jour partiel, jamais celles d'un jour complet ou non saisi", () => {
-    expect(lectureMacros(saisi("2026-12-08", 2000, 100, true))).toBe("≥ notés");
-    expect(lectureMacros(saisi("2026-12-08", 2000))).toBe("complets");
-    expect(lectureMacros(vide("2026-12-08"))).toBe("–");
+  it("marque « ≥ » les macros d'un jour partiel, rien pour un jour complet ou non saisi", () => {
+    expect(lectureMacros(saisi("2026-12-08", 2000, 100, true))).toBe("≥ macros notées");
+    expect(lectureMacros(saisi("2026-12-08", 2000))).toBeNull();
+    expect(lectureMacros(vide("2026-12-08"))).toBeNull();
   });
 
   it("distingue un jour saisi à zéro d'un jour non saisi", () => {
@@ -64,7 +64,7 @@ describe("moyenne", () => {
     expect(lectureJoursSaisis({ joursSaisis: 5, joursTotal: 7 })).toBe("5 jours saisis sur 7");
     expect(lectureJoursSaisis({ joursSaisis: 1, joursTotal: 1 })).toBe("1 jour saisi sur 1");
     expect(lectureJoursSaisis({ joursSaisis: 0, joursTotal: 7 })).toBe("0 jour saisi sur 7");
-    expect(lecturePartiels(2)).toBe("2 jours à macros partielles");
+    expect(lecturePartiels(2)).toBe("2 jours cette période");
   });
 });
 

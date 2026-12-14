@@ -17,10 +17,9 @@ export const lectureKcal = (j: Pick<JourRepas, "saisi" | "kcal">): string => (j.
 export const lectureProteines = (j: Pick<JourRepas, "saisi" | "proteinesG">): string =>
   j.saisi && j.proteinesG != null ? `${arrondi(j.proteinesG)} g` : "–";
 
-// Glucides et lipides du jour : complets, « ≥ notés » quand une ligne libre n'en donne pas, un tiret sans saisie.
-export function lectureMacros(j: Pick<JourRepas, "saisi" | "macrosPartielles">): string {
-  if (!j.saisi) return "–";
-  return j.macrosPartielles ? `${MARQUE_PARTIEL} notés` : "complets";
+// Glucides et lipides d'un jour dont une ligne libre n'en donne pas : au moins ceux notés. Rien à dire pour les autres jours.
+export function lectureMacros(j: Pick<JourRepas, "saisi" | "macrosPartielles">): string | null {
+  return j.saisi && j.macrosPartielles ? `${MARQUE_PARTIEL} macros notées` : null;
 }
 
 export function lectureMoyenne(valeur: number | null, unite: string): string {
@@ -32,7 +31,7 @@ export function lectureJoursSaisis(m: Pick<MoyenneRepas, "joursSaisis" | "joursT
   return `${m.joursSaisis} jour${m.joursSaisis > 1 ? "s" : ""} saisi${m.joursSaisis > 1 ? "s" : ""} sur ${m.joursTotal}`;
 }
 
-export const lecturePartiels = (n: number): string => `${n} jour${n > 1 ? "s" : ""} à macros partielles`;
+export const lecturePartiels = (n: number): string => `${n} jour${n > 1 ? "s" : ""} cette période`;
 
 export const moisDe = (jour: string): string => jour.slice(0, SUIVI_REPAS.LONGUEUR_MOIS);
 

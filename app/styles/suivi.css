@@ -112,7 +112,7 @@
 .suivi-defile { overflow-x: auto; max-width: 100%; border-radius: var(--rayon-petit); }
 .suivi-table { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
 .suivi-table th, .suivi-table td { padding: 0.625rem 0.5rem; text-align: right; font-weight: 400; border-bottom: 1px solid var(--filet); white-space: nowrap; vertical-align: middle; }
-.suivi-table thead th { font-family: var(--font-chiffre); font-size: 0.6875rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--texte-3); }
+.suivi-table thead th { white-space: normal; vertical-align: bottom; font-family: var(--font-chiffre); font-size: 0.6875rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--texte-3); }
 .suivi-table th:first-child, .suivi-table td:first-child { text-align: left; padding-left: 0; }
 .suivi-table tbody th { color: var(--texte-2); }
 .suivi-table tbody tr:last-child > * { border-bottom: 0; }
@@ -128,7 +128,7 @@
 
 /* ---------- Progression d'un exercice ---------- */
 .suivi-form { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 0.75rem; }
-.suivi-form__champ { display: grid; gap: 0.5rem; flex: 1 1 14rem; min-width: 0; }
+.suivi-form__champ { display: grid; gap: 0.5rem; flex: 1 1 14rem; max-width: 36rem; min-width: 0; }
 .suivi-form__select {
   min-height: 2.75rem;
   width: 100%;
@@ -156,10 +156,12 @@
 .suivi-form__bouton:hover { box-shadow: 0 0 0 1px rgb(198 242 78 / 0.45), 0 0 1.125rem -0.2rem rgb(198 242 78 / 0.4); }
 .courbe__puce--record { inline-size: 0.5rem; block-size: 0.5rem; border-radius: 50%; background: var(--signal); box-shadow: var(--lueur); }
 .courbe__puce--moyenne { background: none; border-top: 1px dashed var(--contour-champ); block-size: 0; }
-.prog-ligne__trace { display: inline-block; width: 100%; min-width: 4rem; margin-top: 0.375rem; vertical-align: middle; }
-.prog-ligne td:nth-child(3) { text-align: left; min-width: 8rem; }
-.prog-ligne__record { display: block; font-family: var(--font-chiffre); font-size: 0.6875rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--signal-texte); margin-top: 0.25rem; }
+.prog-ligne td:last-child { text-align: left; min-width: 9rem; }
+.prog-ligne__ecart { margin-left: 0.75rem; font-size: 0.8125rem; color: var(--texte-3); }
+.prog-ligne__trace { display: block; width: 100%; margin-top: 0.5rem; }
+.prog-ligne__record { display: block; font-family: var(--font-chiffre); font-size: 0.6875rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--signal-texte); margin-top: 0.375rem; }
 .prog-ligne--record { box-shadow: inset 2px 0 0 var(--signal); }
+.suivi-table .prog-ligne--record > :first-child { padding-left: 0.875rem; }
 .prog-ligne--record .trace__part { background: var(--signal); box-shadow: var(--lueur); }
 
 /* ---------- Repas : jours saisis en barres, jours sans saisie en repère creux ---------- */
@@ -167,5 +169,6 @@
 .barre-vide { fill: none; stroke: var(--contour-champ); stroke-width: 1; stroke-dasharray: 2 2; }
 .repas-ligne--vide th, .repas-ligne--vide td { color: var(--texte-3); }
 .repas-ligne__trace { display: block; width: 100%; min-width: 5rem; margin-top: 0.375rem; }
-.suivi-table--repas td:nth-child(2) { min-width: 7rem; text-align: left; }
+.repas-ligne__partiel { display: block; margin-top: 0.375rem; font-family: var(--font-chiffre); font-size: 0.6875rem; letter-spacing: 0.04em; color: var(--texte-3); }
+.suivi-table--repas td:nth-child(2) { min-width: 8rem; text-align: left; }
 .suivi-table--repas thead th:nth-child(2) { text-align: left; }
