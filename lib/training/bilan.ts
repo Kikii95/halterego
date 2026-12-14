@@ -1,7 +1,7 @@
 import { TIME } from "@/core/constants";
 import { exercice } from "./catalogue";
 import { estRecord, meilleureE1rm } from "./e1rm";
-import type { SerieNotee } from "./types";
+import type { SerieNotee, Unite } from "./types";
 
 // Le bilan d'une séance : durée, séries, charge totale soulevée et records d'e1RM battus.
 
@@ -17,6 +17,17 @@ export interface LigneBilan {
   series: SerieBilan[];
   meilleureE1rm: number;
   record: boolean;
+  unite: Unite;
+  aCocher: boolean;
+  superset: "A" | "B" | null;
+}
+
+// Ce que l'écran doit savoir d'une ligne : son nom, son unité, si c'est une case à cocher, son rôle dans un superset.
+export interface DescriptionLigne {
+  nom: string;
+  unite: Unite;
+  aCocher: boolean;
+  superset: "A" | "B" | null;
 }
 
 export interface Bilan {
@@ -53,6 +64,9 @@ export function bilanSeance(
         series: [...groupe].sort((a, b) => a.faiteA.localeCompare(b.faiteA)),
         meilleureE1rm: meilleureE1rm(groupe),
         record: groupe.some((s) => estRecord(s, passe)),
+        unite: "reps",
+        aCocher: false,
+        superset: null,
       };
     });
   return {
@@ -62,4 +76,15 @@ export function bilanSeance(
     lignes,
     records: lignes.filter((l) => l.record).length,
   };
+}
+
+// Les lignes décrites par ce que l'on sait des exercices (catalogue du compte, plan du jour) : une case à cocher ou une
+// durée n'a ni répétitions à comparer ni record.
+export function decrireBilan(bilan: Bilan, descriptions: ReadonlyMap<string, DescriptionLigne>): Bilan {
+  const lignes = bilan.lignes.map((l) => {
+    const d = descriptions.get(l.exerciceId);
+    if (!d) return l;
+    return { ...l, ...d, record: d.aCocher || d.unite === "s" ? false : l.record };
+  });
+  return { ...bilan, lignes, records: lignes.filter((l) => l.record).length };
 }

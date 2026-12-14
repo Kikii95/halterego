@@ -41,7 +41,10 @@ export {
   type PlanningSemaine,
   type SeanceDuJour,
 } from "./semaine";
-export { bilanSeance, dureeMin, type Bilan, type LigneBilan, type SerieBilan } from "./bilan";
+export { bilanSeance, decrireBilan, dureeMin, type Bilan, type DescriptionLigne, type LigneBilan, type SerieBilan } from "./bilan";
+export { decalageJourPasseMs, jourChoisiValide, plusAncienJourChoisi } from "./jour-passe";
+export { lienGeste } from "./geste";
+export { lectureSerie, uniteFourchette } from "./lecture";
 export { disquesParCote, type Chargement } from "./disques";
 export type * from "./types";
 export {

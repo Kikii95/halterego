@@ -44,6 +44,7 @@ export function reposApresSerie(exercice: ExercicePlan, faites: number): number 
 
 export interface SerieAFaire {
   exerciceId: string;
+  position: number;
   // Rang de la série dans son exercice, à partir de 1.
   rang: number;
   reposApresS: number;
@@ -57,6 +58,6 @@ export function deroulerEtape(etape: EtapeSeance): SerieAFaire[] {
   return rangs.flatMap((rang) =>
     etape.exercices
       .filter((e) => rang <= e.exercice.series)
-      .map((e) => ({ exerciceId: e.exercice.exerciceId, rang, reposApresS: reposApresSerie(e.exercice, rang) })),
+      .map((e) => ({ exerciceId: e.exercice.exerciceId, position: e.exercice.position, rang, reposApresS: reposApresSerie(e.exercice, rang) })),
   );
 }

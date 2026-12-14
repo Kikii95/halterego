@@ -24,6 +24,8 @@ export const ENTRAINEMENT = {
   HISTORIQUE_SERIES_MAX: 500,
   HISTORIQUE_SEANCES_PAGE: 30,
   VIBRATION_FIN_REPOS_MS: 30,
+  // Une séance supprimée reste annulable le temps de l'annonce.
+  ANNULER_SUPPRESSION_MS: 8000,
   // Plateau (règle maison, réglable) : séances d'affilée sans gain de charge, de reps ni d'e1RM.
   PLATEAU_SEANCES: 3,
   // Séance allégée après un plateau : charge × 0,9 arrondie au pas, puis la double progression reprend.
@@ -50,6 +52,11 @@ export const SAISIE_SEANCE = {
   RETARD_MAX_JOURS: 14,
   AVANCE_MAX_MS: 5 * 60 * 1000,
   NOTES_MAX_CARACTERES: 2000,
+  // Une durée tenue (gainage, en secondes) est notée dans le champ des répétitions : 10 minutes au plus.
+  DUREE_MAX_S: 600,
+  // Séance d'un jour passé : la saisie remonte de RETARD_MAX_JOURS moins cette marge, pour qu'une file rejouée
+  // un jour plus tard ne tombe pas hors de la plage acceptée (refus définitif, saisie perdue).
+  JOUR_PASSE_MARGE_JOURS: 2,
   // Une séance supprimée puis restaurée : au plus toutes les positions, toutes les séries.
   PAQUET_SERIES_MAX: 600,
 } as const;
