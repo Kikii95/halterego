@@ -102,3 +102,31 @@ describe("une série ajoutée à une séance terminée reste avant sa fin", () =
     expect(lues.map((s) => s.faiteA).sort()).toEqual(["2026-08-01T15:59:30.000Z", FIN.toISOString()]);
   });
 });
+
+describe("rattraper une séance terminée : série manquante et exercice en plus", () => {
+  const RATTRAPEE = "eeeeeeee-eeee-4eee-8eee-000000000004";
+  const FIN = new Date("2026-08-01T16:00:00.000Z");
+  const lire = async () => edition.getEditionSeance(moi, RATTRAPEE);
+
+  it("une série manquante validée rejoint l'exercice prévu, sans être en plus", async () => {
+    await seanceRepository.ouvrirSeance({ id: RATTRAPEE, accountId: moi, programmeId: "full-body-3", jourId: "c", debutA: new Date(DEBUT_ANCIEN) });
+    await seanceRepository.enregistrerSerie({ ...serie(40, { numero: 1 }), seanceId: RATTRAPEE, accountId: moi, faiteA: new Date("2026-08-01T15:05:00.000Z") });
+    await seanceRepository.terminerSeance(RATTRAPEE, moi, FIN);
+    await ecriture.modifierSerie(moi, { seanceId: RATTRAPEE, serie: serie(41, { numero: 2 }) });
+    const e = await lire();
+    expect(e?.series.map((s) => [s.position, s.numero])).toEqual([[0, 1], [0, 2]]);
+    expect(e?.exercices).toHaveLength(e?.premierEnPlus ?? -1);
+  });
+
+  it("un exercice ajouté hors programme est relu comme en plus, après les créneaux de la journée", async () => {
+    const avant = await lire();
+    const position = avant?.premierEnPlus ?? 0;
+    await ecriture.modifierSerie(moi, { seanceId: RATTRAPEE, serie: serie(42, { exerciceId: "rowing-barre", position, numero: 1 }) });
+    const e = await lire();
+    expect(e?.exercices).toHaveLength(position + 1);
+    expect(e?.exercices.at(-1)).toMatchObject({ exerciceId: "rowing-barre", position, series: 0 });
+    expect(e?.premierEnPlus).toBe(position);
+    expect(e?.catalogue.some((x) => x.id === "rowing-barre")).toBe(true);
+    expect(Date.parse(e?.series.at(-1)?.faiteA ?? "")).toBeLessThanOrEqual(FIN.getTime());
+  });
+});

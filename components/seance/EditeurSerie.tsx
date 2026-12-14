@@ -6,7 +6,7 @@ import { PlanDeCharge } from "@/components/signature/PlanDeCharge";
 import { Button } from "@/components/ui/button";
 import { MinuterieDuree } from "./MinuterieDuree";
 import { Pas } from "./Pas";
-import { ENTRAINEMENT, SAISIE_SEANCE } from "@/core/constants";
+import { ENTRAINEMENT, RATTRAPAGE, SAISIE_SEANCE } from "@/core/constants";
 import { nombre } from "@/lib/nutrition";
 import { LIBELLE_CHARGE, SOURCE_PROGRESSION, disquesParCote, type ExercicePlan } from "@/lib/training";
 
@@ -17,26 +17,29 @@ interface EditeurSerieProps {
   exercice: ExercicePlan;
   numero: number;
   initial: { chargeKg: number; reps: number };
-  correction: boolean;
+  // Une série à noter, une série déjà notée qu'on corrige, ou une série en plus des séries prévues (rattrapage).
+  mode: "serie" | "correction" | "en-plus";
   // Dans un superset, l'éditeur nomme l'exercice dont c'est le tour.
   nomme?: boolean;
   onValider: (chargeKg: number, reps: number) => void;
   onAnnuler: () => void;
 }
 
-export function EditeurSerie({ exercice, numero, initial, correction, nomme = false, onValider, onAnnuler }: EditeurSerieProps) {
+export function EditeurSerie({ exercice, numero, initial, mode, nomme = false, onValider, onAnnuler }: EditeurSerieProps) {
   const [charge, setCharge] = useState(initial.chargeKg);
   const [reps, setReps] = useState(initial.reps);
   const barre = exercice.materiel === "barre";
   const { parCote } = disquesParCote(charge);
   const p = exercice.proposition;
   const duree = exercice.unite === "s";
+  const correction = mode === "correction";
+  const enPlus = mode === "en-plus";
   return (
-    <section className="surface editeur" data-lueur aria-label={correction ? `Corriger la série ${numero}` : `Série ${numero}`}>
+    <section className={enPlus ? "surface editeur editeur--en-plus" : "surface editeur"} data-lueur aria-label={correction ? `Corriger la série ${numero}` : `Série ${numero}`}>
       <div className="editeur__tete">
         <span className="libelle">
           {nomme ? `${exercice.nom} · ` : ""}
-          {correction ? `Correction · série ${numero}` : `Série ${numero} sur ${exercice.series}`}
+          {correction ? `Correction · série ${numero}` : enPlus ? `${RATTRAPAGE.ETIQUETTE_EN_PLUS} · série ${numero}` : `Série ${numero} sur ${exercice.series}`}
         </span>
         <span className="libelle">{LIBELLE_CHARGE[exercice.materiel]}</span>
       </div>

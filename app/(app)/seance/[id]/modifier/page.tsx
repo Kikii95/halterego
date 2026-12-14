@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { ModifierSeance } from "@/components/seance/ModifierSeance";
-import { PageHeader } from "@/components/shared/PageHeader";
 import { requireAccountId } from "@/lib/server/current-user";
 import { getEditionSeance } from "@/lib/server/services/seance-edition.service";
 
@@ -18,9 +17,16 @@ export default async function ModifierSeancePage({ params }: { params: Promise<{
   // Sa journée n'existe plus dans le programme : rien à lister, le détail reste en lecture.
   if (edition.exercices.length === 0) redirect(retour);
   return (
-    <div className="grid gap-6 cascade">
-      <PageHeader title="Modifier la séance" description={edition.nom} />
-      <ModifierSeance seanceId={id} exercices={edition.exercices} series={edition.series} notes={edition.notes ?? ""} retour={retour} />
+    <div className="grid gap-4 cascade">
+      <p className="libelle m-0" role="note">Rattrapage · {edition.nom}</p>
+      <ModifierSeance
+        seanceId={id}
+        debutA={edition.debutA}
+        plan={{ exercices: edition.exercices, premierEnPlus: edition.premierEnPlus, catalogue: edition.catalogue }}
+        series={edition.series}
+        notes={edition.notes ?? ""}
+        retour={retour}
+      />
     </div>
   );
 }

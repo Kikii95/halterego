@@ -42,6 +42,7 @@ export type ActionCarnet =
   | { type: "supprimer"; id: string }
   | { type: "aller"; index: number }
   | { type: "variante"; position: number }
+  | { type: "ajouterExercice"; exercice: ExercicePlan }
   | { type: "allongerRepos"; secondes: number }
   | { type: "finRepos" }
   | { type: "fusionner"; series: readonly SerieCarnet[]; retirees: readonly string[] }
@@ -126,12 +127,14 @@ export function serieAFaire(etat: EtatCarnet): ProchaineSerie | null {
   if (!etape) return null;
   const suite = deroulerEtape(etape);
   const due = suite.find((s) => seriesDe(etat, s.position).length < s.rang) ?? suite[0];
-  const ex = due && etape.exercices.find((e) => e.exercice.position === due.position)?.exercice;
-  if (!due || !ex) return null;
-  const faites = seriesDe(etat, due.position);
+  // Un exercice ajouté hors programme n'a aucune série prévue : la prochaine est une série de plus.
+  const position = due?.position ?? etape.exercices[0]?.exercice.position;
+  const ex = etape.exercices.find((e) => e.exercice.position === position)?.exercice;
+  if (position === undefined || !ex) return null;
+  const faites = seriesDe(etat, position);
   return {
     exercice: ex,
-    position: due.position,
+    position,
     numero: faites.length + 1,
     chargeKg: faites.at(-1)?.chargeKg ?? ex.proposition.chargeKg ?? 0,
     reps: ex.proposition.repsCible,
@@ -158,11 +161,19 @@ function valider(etat: EtatCarnet, serie: SerieCarnet, maintenant: number): Etat
   const etapes = etapesDe(suite);
   const rang = etapes.findIndex((e) => e.exercices.some((x) => x.exercice.position === serie.position));
   const etape = etapes[rang];
-  const courant = etape && etapeComplete(suite, etape) ? premierIncomplet(suite, rang + 1) : Math.max(0, rang);
   const ex = exercicesEffectifs(suite)[serie.position];
+  // Une série au-delà des séries prévues reste sur son exercice : on n'enchaîne pas sur la suite.
+  const enPlus = serie.numero > (ex?.series ?? 0);
+  const courant = etape && !enPlus && etapeComplete(suite, etape) ? premierIncomplet(suite, rang + 1) : Math.max(0, rang);
   const reposS = ex ? reposApresSerie(ex, seriesDe(suite, serie.position).length) : 0;
   const repos = seanceComplete(suite) || reposS <= 0 ? null : { finA: maintenant + reposS * TIME.MS_PER_SECOND, totalS: reposS };
   return { ...suite, courant, repos };
+}
+
+// Un exercice ajouté hors programme prend la place suivante, et son étape s'affiche aussitôt.
+function ajouterExercice(etat: EtatCarnet, exercice: ExercicePlan): EtatCarnet {
+  const exercices = [...etat.exercices, exercice];
+  return { ...etat, exercices, courant: etapesDe({ exercices, variantes: etat.variantes }).length - 1, edition: null };
 }
 
 // Seule la dernière série d'un exercice se supprime : les numéros restent continus.
@@ -209,6 +220,8 @@ export function carnet(etat: EtatCarnet, action: ActionCarnet): EtatCarnet {
       return { ...etat, courant: Math.max(0, Math.min(action.index, etapesDe(etat).length - 1)), edition: null };
     case "variante":
       return basculerVariante(etat, action.position);
+    case "ajouterExercice":
+      return ajouterExercice(etat, action.exercice);
     case "allongerRepos":
       return etat.repos
         ? { ...etat, repos: { finA: etat.repos.finA + action.secondes * TIME.MS_PER_SECOND, totalS: etat.repos.totalS + action.secondes } }

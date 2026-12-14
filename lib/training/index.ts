@@ -81,3 +81,12 @@ export {
   type VolumeMuscle,
   type ZoneVolume,
 } from "./suivi";
+export {
+  exerciceEnPlus,
+  planEnPlus,
+  preremplissage,
+  progressionPrevue,
+  rangerEnPlus,
+  suiviExercice,
+  type SuiviExercice,
+} from "./rattrapage";

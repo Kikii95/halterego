@@ -1,3 +1,4 @@
+import { RATTRAPAGE } from "@/core/constants";
 import { formatChrono } from "@/components/signature/AnneauRepos";
 import { Picto } from "@/components/signature/Picto";
 import { Reglet } from "@/components/signature/Reglet";
@@ -21,6 +22,7 @@ interface EnteteExerciceProps {
 
 function reglage(e: ExercicePlan): string {
   if (e.aCocher) return "à cocher";
+  if (e.series === 0) return RATTRAPAGE.ETIQUETTE_EN_PLUS;
   const repos = e.reposS > 0 ? `repos ${formatChrono(e.reposS)}` : "enchaîne";
   return `${e.series} × ${e.repsMin}–${e.repsMax}${uniteFourchette(e.unite)} · ${repos}`;
 }
