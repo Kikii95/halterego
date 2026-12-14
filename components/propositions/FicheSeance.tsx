@@ -14,9 +14,11 @@ export function FicheSeance({ fiche }: { fiche: Fiche }) {
       {fiche.chapeau ? <p className="fiche__chapeau">{fiche.chapeau}</p> : null}
       <ConseilPrincipal />
       <ListeFiche titre="Règles de cette séance" items={fiche.regles} />
-      {fiche.blocs.map((b, i) => (
-        <BlocFiche key={`${i}-${b.nom ?? ""}`} bloc={b} />
-      ))}
+      <div className="fiche__blocs">
+        {fiche.blocs.map((b, i) => (
+          <BlocFiche key={`${i}-${b.nom ?? ""}`} bloc={b} />
+        ))}
+      </div>
       <QuestionsFiche questions={fiche.questions} />
       <ListeFiche titre="À éviter" items={fiche.eviter} evite />
       {fiche.note ? (
