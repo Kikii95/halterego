@@ -32,7 +32,14 @@ export function useLignesJournal(jour: string) {
   // Une ligne retirée se remet avec son identifiant : un double tap sur « Annuler » ne double rien (clé primaire).
   const remettre = (l: LigneJournal) =>
     estLibre(l)
-      ? ajouterRepasLibreAction(l.id, jour, { nom: l.nom, kcal: l.pour100.kcal, proteines: l.pour100.proteines, repas: l.repas })
+      ? ajouterRepasLibreAction(l.id, jour, {
+          nom: l.nom,
+          kcal: l.pour100.kcal,
+          proteines: l.pour100.proteines,
+          glucides: l.inconnus?.glucides ? null : l.pour100.glucides,
+          lipides: l.inconnus?.lipides ? null : l.pour100.lipides,
+          repas: l.repas,
+        })
       : ajouterLigneAction({ id: l.id, jour, repas: l.repas, source: l.source, ref: l.ref, quantiteG: l.quantiteG });
 
   const supprimer = (l: LigneJournal) =>

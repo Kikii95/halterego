@@ -33,10 +33,10 @@ export async function ajouterRepasParCle(accountId: string, { cle, ...champs }: 
   return { id, creee: !existait };
 }
 
-export async function ajouterRepasLibreParCle(accountId: string, { cle, proteinesG, ...champs }: RepasLibreEntree): Promise<ResultatLigne> {
+export async function ajouterRepasLibreParCle(accountId: string, { cle, proteinesG, glucidesG, lipidesG, ...champs }: RepasLibreEntree): Promise<ResultatLigne> {
   const id = uuidParCle(accountId, C.OUTIL_REPAS_LIBRE, cle);
   const existait = (await journalRepository.findLigne(id)) !== null;
-  await (existait ? remplacerRepasLibre : ajouterRepasLibre)(accountId, { id, ...champs, proteines: proteinesG });
+  await (existait ? remplacerRepasLibre : ajouterRepasLibre)(accountId, { id, ...champs, proteines: proteinesG, glucides: glucidesG, lipides: lipidesG });
   return { id, creee: !existait };
 }
 

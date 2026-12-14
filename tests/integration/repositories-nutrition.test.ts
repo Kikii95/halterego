@@ -10,7 +10,7 @@ let autre: string;
 
 const id = (n: number) => `ffffffff-ffff-4fff-8fff-${String(n).padStart(12, "0")}`;
 const JOUR = "2026-11-10";
-const libre = (accountId: string, n: number) => ({ id: id(n), accountId, jour: JOUR, repas: "midi" as const, nom: "Plat du resto", kcal: 800, proteines: 40 });
+const libre = (accountId: string, n: number) => ({ id: id(n), accountId, jour: JOUR, repas: "midi" as const, nom: "Plat du resto", kcal: 800, proteines: 40, glucides: null, lipides: null });
 
 const PROFIL = {
   sexe: "homme" as const,
@@ -63,7 +63,7 @@ describe("journalRepository : repas libre", () => {
   });
 
   it("modifierLibre change nom, kcal, protéines et créneau, jamais la quantité", async () => {
-    const row = await journalRepository.modifierLibre(id(1), moi, { nom: "Burger", kcal: 950, proteines: 35, repas: "soir" }, ctx.db);
+    const row = await journalRepository.modifierLibre(id(1), moi, { nom: "Burger", kcal: 950, proteines: 35, glucides: null, lipides: null, repas: "soir" }, ctx.db);
     expect(row).toMatchObject({ nom: "Burger", kcal: 950, proteines: 35, repas: "soir", quantiteG: 100, glucides: null });
   });
 
@@ -72,7 +72,7 @@ describe("journalRepository : repas libre", () => {
       [{ id: id(3), accountId: moi, jour: JOUR, repas: "midi", source: "perso", ref: "x", nom: "Riz", quantiteG: 150, kcal: 130, proteines: 3, glucides: 28, lipides: 0.3 }],
       ctx.db,
     );
-    const champs = { nom: "Piraté", kcal: 1, proteines: 1, repas: "matin" as const };
+    const champs = { nom: "Piraté", kcal: 1, proteines: 1, glucides: null, lipides: null, repas: "matin" as const };
     expect(await journalRepository.modifierLibre(id(3), moi, champs, ctx.db)).toBeNull();
     expect(await journalRepository.modifierLibre(id(1), autre, champs, ctx.db)).toBeNull();
     expect(await journalRepository.modifierLibre(id(99), moi, champs, ctx.db)).toBeNull();

@@ -55,6 +55,21 @@ describe("repas libre", () => {
     expect(apres.lignes.find((l) => l.id === libre.id)).toMatchObject({ nom: "Burger", repas: "collation", quantiteG: 100 });
   });
 
+  it("avec glucides et lipides : lignes et totaux les comptent ; vides à la correction, ils redeviennent des minimums", async () => {
+    const complet = { ...libre, id: id(7), glucides: 90, lipides: 25 };
+    const avant = await lecture.getJournee(moi, JOUR, MAINTENANT);
+    await ecriture.ajouterRepasLibre(moi, complet, MAINTENANT);
+    const avec = await lecture.getJournee(moi, JOUR, MAINTENANT);
+    expect(avec.total.glucides).toBeCloseTo(avant.total.glucides + 90);
+    expect(avec.total.lipides).toBeCloseTo(avant.total.lipides + 25);
+    expect(avec.lignes.find((l) => l.id === complet.id)?.inconnus).toBeUndefined();
+    await ecriture.modifierRepasLibre(moi, { id: complet.id, repas: "midi", nom: "Restaurant", kcal: 800, proteines: 40, glucides: 80 });
+    const ligne = (await lecture.getJournee(moi, JOUR, MAINTENANT)).lignes.find((l) => l.id === complet.id);
+    expect(ligne?.pour100).toMatchObject({ glucides: 80, lipides: 0 });
+    expect(ligne?.inconnus).toEqual({ glucides: false, lipides: true });
+    await expect(ecriture.ajouterRepasLibre(moi, { ...libre, id: id(8), glucides: -3 }, MAINTENANT)).rejects.toMatchObject({ code: "validation_error" });
+  });
+
   it("n'entre pas dans les récents, qui ne savent pas le relire", async () => {
     const j = await lecture.getJournee(moi, JOUR, MAINTENANT);
     expect(j.recents.map((r) => r.source)).not.toContain("libre");

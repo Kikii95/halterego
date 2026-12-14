@@ -1,4 +1,5 @@
 import { sourcesCibles } from "@/components/profil/ApercuCibles";
+import { LienCible } from "@/components/profil/LienCible";
 import { etapesAvecCalculee, lectureCalculee, mentionCible } from "@/components/profil/mention-cible";
 import { MENTION_MACROS_PARTIELLES, lectureMacro } from "@/components/repas/repas-libre";
 import { Cadran } from "@/components/signature/Cadran";
@@ -9,7 +10,7 @@ import { nombre, type CibleDuJour } from "@/lib/nutrition";
 // Le chiffre de l'écran Aujourd'hui (HANDOFF) : les kcal restantes dans le cadran du jour, les macros portées par ses
 // anneaux intérieurs (chaque anneau a sa légende au même trait), puis tout le calcul depuis le profil.
 // Réglée à la main, la cible le dit, et le calcul déplié garde la cible calculée à côté, non appliquée.
-// `partiel` : une ligne libre ne donne ni glucides ni lipides, leurs totaux sont des minimums.
+// `partiel` : une ligne libre sans glucides ou sans lipides, les deux totaux sont des minimums.
 
 interface ResteDuJourProps {
   cibles: CibleDuJour;
@@ -54,6 +55,7 @@ export function ResteDuJour({ cibles, mange, nbLignes, partiel = false }: ResteD
               Cible {mention} · {lectureCalculee(cibles)}
             </p>
           ) : null}
+          <LienCible manuelle={mention !== null} />
           <dl className="jour__macros">
             {macros.map((x, k) => (
               <div key={x.nom} className={`jour__macro jour__macro--${k + 1}`}>

@@ -72,3 +72,10 @@ export const SUIVI_REPAS = {
   LONGUEUR_MOIS: 7,
   JOURS_MOIS_MAX: 31,
 } as const;
+
+// Le bloc du réglage manuel de la cible, sur l'écran Profil : l'accueil y renvoie par cette ancre.
+const ID_REGLAGE_CIBLE = "cible-reglage";
+export const REGLAGE_CIBLE = {
+  ID: ID_REGLAGE_CIBLE,
+  ROUTE: `/profil#${ID_REGLAGE_CIBLE}`,
+} as const;

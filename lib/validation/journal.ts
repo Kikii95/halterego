@@ -47,7 +47,21 @@ const proteinesRepas = z
   .number({ message: "Protéines invalides" })
   .min(0, "Protéines négatives")
   .max(REPAS_LIBRE.PROTEINES_MAX_G, `Au plus ${REPAS_LIBRE.PROTEINES_MAX_G} g de protéines pour un repas`);
-const champsRepasLibre = { repas: z.enum(REPAS), nom: nomRepas, kcal: kcalRepas, proteines: proteinesRepas };
+const macroFacultative = (libelle: string, max: number) =>
+  z
+    .number({ message: `${libelle} invalides` })
+    .min(0, `${libelle} négatifs`)
+    .max(max, `Au plus ${max} g de ${libelle.toLowerCase()} pour un repas`)
+    .nullish()
+    .transform((g) => g ?? null);
+const champsRepasLibre = {
+  repas: z.enum(REPAS),
+  nom: nomRepas,
+  kcal: kcalRepas,
+  proteines: proteinesRepas,
+  glucides: macroFacultative("Glucides", REPAS_LIBRE.GLUCIDES_MAX_G),
+  lipides: macroFacultative("Lipides", REPAS_LIBRE.LIPIDES_MAX_G),
+};
 
 export const ajoutRepasLibreSchema = z.object({ id: z.uuid(), jour, ...champsRepasLibre });
 

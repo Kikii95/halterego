@@ -67,6 +67,8 @@ export interface RepasLibreSaisie {
   nom: string;
   kcal: number;
   proteines: number;
+  glucides: number | null;
+  lipides: number | null;
   repas: Repas;
 }
 

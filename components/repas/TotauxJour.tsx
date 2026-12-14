@@ -10,7 +10,7 @@ const POURCENT = 100;
 interface TotauxJourProps {
   total: Nutriments;
   cibles: CibleDuJour | null;
-  // Une ligne libre ne donne ni glucides ni lipides : ces deux totaux sont des minimums.
+  // Une ligne libre sans glucides ou sans lipides : ces deux totaux sont des minimums.
   partiel?: boolean;
   action?: React.ReactNode;
 }

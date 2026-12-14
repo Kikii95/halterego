@@ -59,7 +59,7 @@ export async function remplirCompte(db: DB, email: string, graine: string): Prom
     db,
   );
   await journalRepository.ajouterRepasLibre(
-    { id: uuid(2), accountId: id, jour: "2026-12-01", repas: "midi", nom: "Restaurant", kcal: 800, proteines: 40 },
+    { id: uuid(2), accountId: id, jour: "2026-12-01", repas: "midi", nom: "Restaurant", kcal: 800, proteines: 40, glucides: null, lipides: null },
     db,
   );
   return id;

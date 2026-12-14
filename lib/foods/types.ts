@@ -30,4 +30,6 @@ export interface LigneJournal {
   nom: string;
   quantiteG: number;
   pour100: Nutriments;
+  // Repas libre seulement : un champ laissé vide à la saisie (inconnu, pas 0).
+  inconnus?: { glucides: boolean; lipides: boolean };
 }

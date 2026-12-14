@@ -4,7 +4,7 @@ import { useState, useTransition } from "react";
 import { toast } from "sonner";
 import { reglerCibleAction, revenirAuCalculAction } from "@/app/(app)/bilan/actions";
 import { Button } from "@/components/ui/button";
-import { TOAST } from "@/core/constants";
+import { REGLAGE_CIBLE, TOAST } from "@/core/constants";
 import { nombre, type ReglageCible } from "@/lib/nutrition";
 import { ChampReglage } from "./ChampReglage";
 import { MENTION_MANUELLE } from "./mention-cible";
@@ -52,7 +52,7 @@ export function ReglageCible({ reglage, cibleCalculeeKcal }: ReglageCibleProps) 
     });
 
   return (
-    <section className="surface groupe" data-lueur aria-label="Cible calorique">
+    <section id={REGLAGE_CIBLE.ID} className="surface groupe scroll-mt-4" data-lueur aria-label="Cible calorique">
       <div className="grid gap-2">
         <span className="libelle">Cible calorique</span>
         <p className={manuelle ? "mention-cible" : "m-0 text-texte-2"}>

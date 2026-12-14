@@ -12,7 +12,7 @@ const nutriments = (r: { kcal: number; proteines: number; glucides: number | nul
   lipides: r.lipides ?? 0,
 });
 
-// Un repas libre ne connaît ni ses glucides ni ses lipides : additionnés comme 0, ils donnent un minimum, pas un total.
+// Un repas libre peut ignorer ses glucides ou ses lipides (null) : additionnés comme 0, ils donnent un minimum, pas un total ; un seul inconnu marque les deux totaux.
 export function macrosPartielles(lignes: readonly Pick<LigneRepasRecord, "glucides" | "lipides">[]): boolean {
   return lignes.some((l) => l.glucides === null || l.lipides === null);
 }
@@ -34,5 +34,6 @@ export function alimentDeLigne(r: LigneRepasRecord): Aliment {
 }
 
 export function ligneJournal(r: LigneRepasRecord): LigneJournal {
-  return { id: r.id, repas: r.repas, source: r.source, ref: r.ref, nom: r.nom, quantiteG: r.quantiteG, pour100: nutriments(r) };
+  const base = { id: r.id, repas: r.repas, source: r.source, ref: r.ref, nom: r.nom, quantiteG: r.quantiteG, pour100: nutriments(r) };
+  return r.glucides === null || r.lipides === null ? { ...base, inconnus: { glucides: r.glucides === null, lipides: r.lipides === null } } : base;
 }
