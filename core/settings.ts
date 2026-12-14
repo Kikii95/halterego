@@ -8,7 +8,10 @@ export const settings = {
   databaseUrl: process.env.DATABASE_URL ?? LOCAL_DSN,
   authSecret: process.env.AUTH_SECRET ?? "",
   // Application mono-utilisateur (ADR-0002) : seule cette adresse peut creer le compte.
-  ownerEmail: (process.env.OWNER_EMAIL ?? "").trim().toLowerCase(),
+  // Lue a la demande (comme le jeton du connecteur) : le compte du connecteur en depend (ADR-0004 § 3).
+  get ownerEmail(): string {
+    return (process.env.OWNER_EMAIL ?? "").trim().toLowerCase();
+  },
   vapidPublicKey: process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY ?? "",
   vapidPrivateKey: process.env.VAPID_PRIVATE_KEY ?? "",
   vapidSubject: process.env.VAPID_SUBJECT ?? "mailto:admin@example.com",

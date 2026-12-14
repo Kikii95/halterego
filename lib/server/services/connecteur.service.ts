@@ -1,5 +1,8 @@
 import { createHash, timingSafeEqual } from "node:crypto";
 import { CONNECTEUR } from "@/core/constants";
+import { AppError } from "@/core/errors";
+import { settings } from "@/core/settings";
+import { accountRepository } from "../repositories/account.repo";
 
 export type VerdictJeton = "accepte" | "absent" | "refuse" | "desactive";
 
@@ -47,4 +50,17 @@ export function origineAnthropic(ip: string | null): boolean {
   const entier = ipv4EnEntier(ip.trim());
   if (entier === null) return false;
   return CONNECTEUR.PLAGES_ANTHROPIC.some((plage) => dansPlage(entier, plage));
+}
+
+let enMemoire: { email: string; id: string } | null = null;
+
+// Le compte du connecteur est celui de OWNER_EMAIL (ADR-0004 § 3) ; aucun outil ne reçoit d'identifiant de compte.
+// L'id est gardé en mémoire de l'instance tant que l'adresse ne change pas.
+export async function compteDuConnecteur(): Promise<string> {
+  const email = settings.ownerEmail;
+  if (enMemoire?.email === email && email) return enMemoire.id;
+  const compte = email ? await accountRepository.findByEmail(email) : null;
+  if (!compte) throw new AppError("not_found", CONNECTEUR.MESSAGE_COMPTE_INTROUVABLE);
+  enMemoire = { email, id: compte.id };
+  return compte.id;
 }
