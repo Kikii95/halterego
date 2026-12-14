@@ -65,6 +65,20 @@ export const PROPOSITIONS = {
   RECHERCHE_VIDEO: "https://www.youtube.com/results?search_query=",
 } as const;
 
+// Écrans des séances à proposer (Repères) : routes, paramètres d'URL, pagination côté serveur.
+export const PROPOSITIONS_ECRAN = {
+  ROUTE_LISTE: "/reperes/seances",
+  ROUTE_IMPORT: "/settings/import",
+  PARAM_RECHERCHE: "q",
+  PARAM_AFFICHEES: "n",
+  RECHERCHE_MAX: 120,
+  PAGE: 20,
+  AFFICHEES_MAX: 5000,
+  SEUIL_PLURIEL: 2,
+  // Position du repère sur le rail d'une ligne du conseil (0 = bas de la fourchette, 1 = haut).
+  REPERES_FOURCHETTE: [0.12, 0.36, 0.9],
+} as const;
+
 // Écriture validée d'une séance à proposer (import, connecteur) : bornes des textes et des listes.
 export const PROPOSITION_ECRITURE = {
   ID_MAX: 64,
