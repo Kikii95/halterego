@@ -11,7 +11,7 @@ export function SemaineCourante({ semaine, repere }: { semaine: SemaineSuivi; re
     repere,
   );
   return (
-    <section className="surface suivi-bloc" data-lueur aria-labelledby="suivi-semaine">
+    <section className="surface suivi-bloc suivi-bloc--courante" data-lueur aria-labelledby="suivi-semaine">
       <h2 id="suivi-semaine" className="libelle m-0">
         Cette semaine
       </h2>

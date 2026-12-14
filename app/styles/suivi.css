@@ -8,9 +8,15 @@
 .suivi > * { min-width: 0; }
 @media (min-width: 64em) {
   .suivi { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); column-gap: clamp(1.5rem, 3vw, 4rem); align-items: start; }
+  /* Entraînement : la semaine et le tableau côte à côte, les semaines passées en dessous sur toute la largeur
+     (au lieu d'une colonne de droite vide sous le tableau). */
+  .suivi--entrainement { grid-template-areas: "courante muscles" "passees passees"; }
+  .suivi-bloc--courante { grid-area: courante; }
+  .suivi-bloc--muscles { grid-area: muscles; }
+  .suivi-bloc--passees { grid-area: passees; }
 }
 
-.suivi-bloc { display: grid; gap: 1rem; padding: clamp(1rem, 2.5vw, 1.5rem); min-width: 0; }
+.suivi-bloc { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; padding: clamp(1rem, 2.5vw, 1.5rem); min-width: 0; container-type: inline-size; }
 .suivi-bloc__tete { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.25rem 1rem; }
 .suivi-bloc__lecture { margin: 0; color: var(--texte-2); font-size: 0.9375rem; line-height: 1.45; }
 .suivi-note { margin: 0; font-size: 0.8125rem; line-height: 1.5; color: var(--texte-3); max-width: 62ch; }
@@ -100,7 +106,7 @@
 .semaine-ligne__tonnage { grid-row: 3; color: var(--texte); font-size: 0.9375rem; }
 .semaine-ligne__etat { grid-row: 3; justify-self: end; font-family: var(--font-chiffre); font-size: 0.75rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--texte-3); }
 .semaine-ligne__etat--tenue { color: var(--signal-texte); }
-@media (min-width: 40em) {
+@container (min-width: 40em) {
   .semaine-ligne { grid-template-columns: 8rem 6rem minmax(0, 1fr) 6rem 6rem; gap: 0.75rem 1rem; }
   .semaine-ligne__points { justify-content: flex-start; }
   .semaine-ligne .trace { grid-column: auto; grid-row: auto; }
@@ -109,7 +115,7 @@
 }
 
 /* ---------- Tableaux : les chiffres sont là, le dessin les résume ---------- */
-.suivi-defile { overflow-x: auto; max-width: 100%; border-radius: var(--rayon-petit); }
+.suivi-defile { position: relative; overflow-x: auto; max-width: 100%; border-radius: var(--rayon-petit); }
 .suivi-table { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
 .suivi-table th, .suivi-table td { padding: 0.625rem 0.5rem; text-align: right; font-weight: 400; border-bottom: 1px solid var(--filet); white-space: nowrap; vertical-align: middle; }
 .suivi-table thead th { white-space: normal; vertical-align: bottom; font-family: var(--font-chiffre); font-size: 0.6875rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--texte-3); }

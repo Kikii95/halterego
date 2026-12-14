@@ -51,6 +51,9 @@ export function EditeurProgramme({ initial, exercices, idsPris }: EditeurProgram
 
   return (
     <form className="editeur" noValidate onSubmit={(ev) => { ev.preventDefault(); enregistrer(); }} aria-busy={enCours}>
+      <div className="editeur__annuler">
+        <Button asChild variant="ghost"><Link href={RETOUR}>Annuler</Link></Button>
+      </div>
       <section className="surface groupe" data-lueur>
         <ChampTexte id="prog-nom" label="Nom du programme" value={forme.nom} onChange={(nom) => e.majProgramme({ nom })} saisie={{ required: true, maxLength: PROGRAMME_PERSO.NOM_MAX }} />
         <ChampLong id="prog-description" label="Description" value={forme.description} onChange={(description) => e.majProgramme({ description })} saisie={{ aide: "Facultative : à quoi il sert, pour qui.", maxLength: PROGRAMME_PERSO.DESCRIPTION_MAX }} />
@@ -86,7 +89,6 @@ export function EditeurProgramme({ initial, exercices, idsPris }: EditeurProgram
         </ul>
       ) : null}
       <div className="editeur__pied">
-        <Button asChild variant="outline" size="lg"><Link href={RETOUR}>Annuler</Link></Button>
         <Button type="submit" size="lg" disabled={enCours}>{creation ? "Créer le programme" : "Enregistrer"}</Button>
       </div>
     </form>
