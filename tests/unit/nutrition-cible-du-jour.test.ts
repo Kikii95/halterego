@@ -50,6 +50,28 @@ describe("cibleDuJour", () => {
     expect(c.etapes.map((e) => e.nom)).toContain("Base réglée à la main");
   });
 
+  it("quatre combinaisons : la base ne se dit « réglée à la main » que si les kcal le sont", () => {
+    const noms = (r: ReglageCible) => cibleDuJour(CALCULEE, r, false, ENTREE).etapes.map((e) => e.nom);
+    const etapesCalculees = CALCULEE.etapes.slice(0, CALCULEE.etapes.findIndex((e) => e.nom === "Cible du jour") + 1);
+
+    expect(cibleDuJour(CALCULEE, VIDE, false, ENTREE).etapes).toEqual(CALCULEE.etapes);
+
+    const kcalSeules = noms({ ...VIDE, kcalManuelle: 2800 });
+    expect(kcalSeules).toContain("Base réglée à la main");
+    expect(kcalSeules).not.toContain("Dépense de départ");
+
+    const proteinesSeules = cibleDuJour(CALCULEE, { ...VIDE, proteinesManuellesG: 150 }, false, ENTREE);
+    expect(proteinesSeules.kcal).toBe(CALCULEE.kcal);
+    expect(proteinesSeules.proteinesG).toBe(150);
+    expect(proteinesSeules.etapes.map((e) => e.nom)).not.toContain("Base réglée à la main");
+    expect(proteinesSeules.etapes.slice(0, etapesCalculees.length)).toEqual(etapesCalculees);
+    expect(proteinesSeules.etapes.find((e) => e.nom === "Protéines")?.formule).toBe("réglées à la main");
+
+    const deux = noms({ kcalManuelle: 2800, proteinesManuellesG: 150, bonusSeanceKcal: null });
+    expect(deux).toContain("Base réglée à la main");
+    expect(deux).not.toContain("Dépense de départ");
+  });
+
   it("hors bornes : ramené à la borne avec une alerte (ADR-0005 § Plan des constantes, « bornes de saisie »)", () => {
     const haut = cibleDuJour(CALCULEE, { kcalManuelle: 20000, proteinesManuellesG: 10, bonusSeanceKcal: 5000 }, true, ENTREE);
     expect(haut.proteinesG).toBe(CIBLE_MANUELLE.PROTEINES_MIN_G);
