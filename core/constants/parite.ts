@@ -48,6 +48,16 @@ export const PROPOSITIONS = {
   RECHERCHE_VIDEO: "https://www.youtube.com/results?search_query=",
 } as const;
 
+// Écriture validée d'une séance à proposer (import, connecteur) : bornes des textes et des listes.
+export const PROPOSITION_ECRITURE = {
+  ID_MAX: 64,
+  TITRE_MAX: 120,
+  TEXTE_MAX: 600,
+  LIGNES_MAX: 60,
+  BLOCS_MAX: 30,
+  EXERCICES_MAX: 40,
+} as const;
+
 // Conversion de l'export du carnet en lignes prêtes à écrire (lib/import/carnet).
 export const IMPORT_CARNET_CONVERSION = {
   PROGRAMME_NOM: "Carnet muscu",
