@@ -69,3 +69,15 @@ export {
   type PropositionAllegement,
   type SignauxAllegement,
 } from "./plateau";
+export {
+  MUSCLES_SUIVI,
+  progressionExercice,
+  semainesDuSuivi,
+  seriesParMuscle,
+  type OptionsSemaines,
+  type PointProgression,
+  type SemaineSuivi,
+  type SerieDuSuivi,
+  type VolumeMuscle,
+  type ZoneVolume,
+} from "./suivi";

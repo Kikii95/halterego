@@ -60,3 +60,14 @@ export const SAISIE_SEANCE = {
   // Une séance supprimée puis restaurée : au plus toutes les positions, toutes les séries.
   PAQUET_SERIES_MAX: 600,
 } as const;
+
+// Suivi calculé des séances faites (L21). Repère de 10 à 20 séries par muscle et par semaine : ENTRAINEMENT.VOLUME_CIBLE_SERIES.
+export const SUIVI_ENTRAINEMENT = {
+  // Huit semaines affichées par défaut (carnet, suivi-progression.js:4), un an au plus.
+  SEMAINES_DEFAUT: 8,
+  SEMAINES_MAX: 52,
+  // Garde-fou de lecture : séries relues pour les semaines demandées, et pour la progression d'un exercice.
+  SERIES_SEMAINES_MAX: 20_000,
+  SERIES_EXERCICE_MAX: 2_000,
+  EXERCICES_NOTES_MAX: 500,
+} as const;

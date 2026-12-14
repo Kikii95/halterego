@@ -13,3 +13,4 @@ export { mesurerDepense, pente, type MesureDepense } from "./depense";
 export { tendance, variationTendance, type Pesee, type PointTendance } from "./tendance";
 export { decalerJour, dernierJourSemaine, ecartJours, jourCourt, jourDeLaSemaine, jourLong, joursEntre } from "./jours";
 export type { DepenseRetenue } from "./cibles";
+export { suiviMois, suiviSeptJours, type JourRepas, type LigneSuivi, type MoyenneRepas, type SuiviRepas } from "./semaine-repas";
