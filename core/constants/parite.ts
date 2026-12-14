@@ -79,6 +79,22 @@ export const PROPOSITIONS_ECRAN = {
   REPERES_FOURCHETTE: [0.12, 0.36, 0.9],
 } as const;
 
+// Écran d'import du carnet (L17) : l'appel, les pages à rejoindre pour un prérequis, les clés d'un export lisible.
+export const IMPORT_ECRAN = {
+  ROUTE: "/settings/import",
+  ENDPOINT: "/api/import/carnet",
+  ROUTE_CONSENTEMENT: "/onboarding/consent",
+  ROUTE_PROFIL: "/onboarding/profil",
+  ROUTE_PROGRAMME: "/seance/programme",
+  ROUTE_CONNEXION: "/login",
+  // Un export du carnet porte au moins l'une de ces clés (donnees.js:121-124).
+  CLES_EXPORT: ["logs", "plan", "meals", "stock", "settings", "weights", "programmes", "seances_externes"],
+  OCTETS_PAR_KIO: 1024,
+  SEUIL_PLURIEL: 2,
+  // Statuts de la route qui demandent un geste précis plutôt qu'un message.
+  STATUT: { NON_CONNECTE: 401, SANS_CONSENTEMENT: 403, SANS_PROFIL: 409 },
+} as const;
+
 // Écriture validée d'une séance à proposer (import, connecteur) : bornes des textes et des listes.
 export const PROPOSITION_ECRITURE = {
   ID_MAX: 64,

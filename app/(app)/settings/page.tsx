@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Picto } from "@/components/signature/Picto";
+import { IMPORT_ECRAN } from "@/core/constants";
 import { PageHeader } from "@/components/shared/PageHeader";
 import { Card } from "@/components/ui/card";
 import { NotificationsToggle } from "@/components/settings/NotificationsToggle";
@@ -40,6 +41,16 @@ export default async function SettingsPage() {
             <span>
               <span className="reglages__titre">Confidentialité et données</span>
               <span className="reglages__aide">Consentements, export, effacement (RGPD)</span>
+            </span>
+            <Picto nom="chevron" aria-hidden />
+          </Link>
+        </Card>
+        <Card>
+          <Link href={IMPORT_ECRAN.ROUTE} className="reglages__lien">
+            <Picto nom="telecharger" className="reglages__import" aria-hidden />
+            <span>
+              <span className="reglages__titre">Importer le carnet</span>
+              <span className="reglages__aide">Séances, repas, pesées et programmes du carnet muscu</span>
             </span>
             <Picto nom="chevron" aria-hidden />
           </Link>

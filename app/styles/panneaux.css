@@ -72,6 +72,7 @@
 .reglages__lien { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 1rem; padding: 1.125rem clamp(1.125rem, 2.5vw, 1.5rem); color: var(--texte); text-decoration: none; }
 .reglages__lien .picto { width: 1.375rem; height: 1.375rem; color: var(--texte-2); }
 .reglages__lien:hover .picto:first-child { color: var(--signal); filter: var(--lueur-fine); }
+.reglages__lien .reglages__import { transform: scaleY(-1); }
 .reglages__titre { display: block; font-weight: 600; }
 .reglages__aide { display: block; color: var(--texte-2); font-size: 0.875rem; }
 .reglage { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 1rem; padding-block: 0.875rem; border-top: 1px solid var(--filet); }
