@@ -11,34 +11,39 @@ import type { AltCarnet, Ecarts, ElementCarnet, ExCarnet, ProgrammeCarnet } from
 // Programmes du carnet (`programmes`, un document {name, ordre, ex[]} par clé). Port tolérant de calculs.js:26-34 :
 // un programme est lisible s'il a une clé, un nom et au moins un exercice avec identifiant.
 
-type Champs = Record<string, unknown>;
-
-function posePositif(cible: Champs, cle: string, v: unknown): void {
-  const n = nombreOuNull(v);
-  if (n !== null && n >= 0) cible[cle] = n;
+function positifs<K extends string>(brut: Objet, cles: readonly K[]): Partial<Record<K, number>> {
+  const lus: Partial<Record<K, number>> = {};
+  for (const c of cles) {
+    const n = nombreOuNull(brut[c]);
+    if (n !== null && n >= 0) lus[c] = n;
+  }
+  return lus;
 }
 
-function poseTexte(cible: Champs, cle: string, v: unknown): void {
-  const t = texteOuNull(v);
-  if (t) cible[cle] = t;
+function textes<K extends string>(brut: Objet, cles: readonly K[]): Partial<Record<K, string>> {
+  const lus: Partial<Record<K, string>> = {};
+  for (const c of cles) {
+    const t = texteOuNull(brut[c]);
+    if (t) lus[c] = t;
+  }
+  return lus;
 }
 
 function altLu(brut: unknown): AltCarnet | null {
   if (!estObjet(brut)) return null;
   const id = identifiant(brut.id);
   if (!id) return null;
-  const alt: Champs = { id };
-  for (const c of ["lo", "hi", "kg"]) posePositif(alt, c, brut[c]);
-  for (const c of ["tip", "q", "n"]) poseTexte(alt, c, brut[c]);
-  return alt as unknown as AltCarnet;
+  return { id, ...positifs(brut, ["lo", "hi", "kg"]), ...textes(brut, ["tip", "q", "n"]) };
 }
 
-function champsExercice(brut: Objet, base: Champs): void {
-  for (const c of ["s", "lo", "hi", "kg", "rest"]) posePositif(base, c, brut[c]);
-  for (const c of ["g", "tip", "q", "sub"]) poseTexte(base, c, brut[c]);
-  if (brut.unit === "s") base.unit = "s";
-  if (brut.chk) base.chk = true;
-  if (brut.ss === "A" || brut.ss === "B") base.ss = brut.ss;
+function champsExercice(brut: Objet): Omit<ExCarnet, "id" | "n" | "alt"> {
+  return {
+    ...positifs(brut, ["s", "lo", "hi", "kg", "rest"]),
+    ...textes(brut, ["g", "tip", "q", "sub"]),
+    ...(brut.unit === "s" ? { unit: "s" as const } : {}),
+    ...(brut.chk ? { chk: true } : {}),
+    ...(brut.ss === "A" || brut.ss === "B" ? { ss: brut.ss } : {}),
+  };
 }
 
 // null = élément illisible ; `alt` illisible n'écarte pas l'exercice, la variante seule est perdue (comptée).
@@ -49,14 +54,9 @@ function elementLu(brut: unknown, ecarts: Ecarts): ElementCarnet | null {
   const id = identifiant(brut.id);
   const n = texteOuNull(brut.n);
   if (!id || !n) return null;
-  const ex: Champs = { id, n };
-  champsExercice(brut, ex);
-  if (brut.alt !== undefined) {
-    const alt = altLu(brut.alt);
-    if (alt) ex.alt = alt;
-    else ecarts.variantesIllisibles += 1;
-  }
-  return ex as unknown as ExCarnet;
+  const alt = brut.alt === undefined ? null : altLu(brut.alt);
+  if (brut.alt !== undefined && !alt) ecarts.variantesIllisibles += 1;
+  return { id, n, ...champsExercice(brut), ...(alt ? { alt } : {}) };
 }
 
 const estExercice = (e: ElementCarnet): e is ExCarnet => "id" in e;
