@@ -33,12 +33,10 @@
 - [ ] P6, Killian : essai sur téléphone d'une semaine tenue dans HaltèrEgo seul, conversation comprise (critère de fin de P6)
 - [ ] P6, Killian : trancher la vue d'ouverture, séance ou nutrition
 - [ ] P6 : journal du connecteur : ajouter le verdict du jeton (`absent` ou `refuse`) ; lire la région des fonctions Vercel
-- [ ] P6 : écrans sans vitrine non audités (repas libre, réglage de cible, stock, bande de la semaine, planning, import) :
-      audit visuel à faire sur le build
-- [ ] P6, reliquats de l'audit visuel du 14/12 (non vérifiés corrigés ; la date reste un champ natif `type="date"`,
-      `components/seance/ChoixDate.tsx:26`) : C3 case à cocher illisible, C4 barres fixes de l'éditeur à 390 px,
-      C5 champ « Repos » trop étroit, C6 focus de « Quatre séances : le haut », C7 date au format US, C8 textes
-      « (recommandé) » coupés, C9 bouton « Masquer » sous 44 px, N1 feuille d'impression blanche à valider
+- [x] P6 : audit visuel du 14/12 corrigé (suivi sans débordement, cibles ≥ 2,75 rem, case d'échauffement, date JJ/MM/AAAA,
+      éditeur à 390, focus) et vitrines ajoutées (repas libre, cible, stock, semaine, planning) ; feuille d'impression blanche voulue (DA § 3.1)
+- [ ] P6, petits défauts vus sur les nouvelles vitrines à 390 px : « Retirer » seul sur une 2e ligne dans le stock ;
+      pastilles du planning sur deux lignes ; l'import reste sans vitrine
 - [ ] P6, reliquats de la relecture du 14/12 : 40 fichiers serveur sur 125 relus, plusieurs services et dépôts non relus ;
       fonctions internes de `editeur-forme.ts`, `editeur-validation.ts`, `stock-ecran.ts` non mesurées
 
