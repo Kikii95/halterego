@@ -1,3 +1,4 @@
+import { Picto } from "@/components/signature/Picto";
 import type { EcartRapport } from "@/lib/import/carnet/rapport";
 import { formaterNombre } from "@/lib/import/ecran";
 import { libelleCollection } from "@/lib/import/ecran-rapport";
@@ -9,6 +10,7 @@ export function EcartsCarnet({ ecartes }: { ecartes: EcartRapport[] }) {
     <details className="depli">
       <summary className="depli__titre">
         Écarté ou à noter <span className="chiffre depli__nombre">{ecartes.length}</span>
+        <Picto nom="bas" className="depli__chevron" aria-hidden />
       </summary>
       <ul className="depli__liste">
         {ecartes.map((e) => (

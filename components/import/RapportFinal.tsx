@@ -13,7 +13,7 @@ import { TableComptes } from "./TableComptes";
 export function RapportFinal({ resultat, onRecommencer }: { resultat: ResultatImport; onRecommencer: () => void }) {
   const { rapport, crees, existants, reglages } = resultat;
   return (
-    <Card>
+    <Card className="import-rapport">
       <CardHeader>
         <CardTitle>Import terminé</CardTitle>
       </CardHeader>

@@ -29,7 +29,7 @@ export function ChoixCible({ reglages, reprendre, desactive, onChange }: ChoixCi
       ) : null}
       {tourBrasCm !== null ? (
         <p className="import-aide">
-          Tour de bras du carnet : <span className="chiffre">{tourBrasCm} cm</span>, repris seulement si ton profil n'en a pas encore.
+          Tour de bras du carnet : <span className="chiffre">{tourBrasCm}</span> cm, repris seulement si ton profil n'en a pas encore.
         </p>
       ) : null}
     </div>

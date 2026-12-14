@@ -6,11 +6,12 @@ import { Picto } from "@/components/signature/Picto";
 interface DepotFichierProps {
   fichier: { nom: string; taille: string } | null;
   occupe: boolean;
+  statut?: string;
   onChoisir: (fichier: File) => void;
 }
 
 // Le dépôt du fichier d'export : un champ fichier réel (clavier, lecteur d'écran) habillé en zone, qui accepte aussi le glisser-déposer.
-export function DepotFichier({ fichier, occupe, onChoisir }: DepotFichierProps) {
+export function DepotFichier({ fichier, occupe, statut, onChoisir }: DepotFichierProps) {
   const id = useId();
   const [survol, setSurvol] = useState(false);
 
@@ -44,9 +45,11 @@ export function DepotFichier({ fichier, occupe, onChoisir }: DepotFichierProps) 
       <span className="depot__textes">
         <span className="depot__titre">{fichier ? "Choisir un autre fichier" : "Choisir le fichier d'export du carnet"}</span>
         <span className="depot__aide">
-          {fichier ? (
+          {statut ? (
+            statut
+          ) : fichier ? (
             <>
-              <span className="depot__nom">{fichier.nom}</span> · <span className="chiffre">{fichier.taille}</span>
+              <span className="depot__nom">{fichier.nom}</span> · {fichier.taille}
             </>
           ) : (
             "Un fichier .json, ou dépose-le ici."

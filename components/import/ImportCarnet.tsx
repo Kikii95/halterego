@@ -31,8 +31,8 @@ export function ImportCarnet() {
           <p className="import-aide">
             Choisis l'export enregistré depuis le carnet muscu. Il est lu dans ton navigateur et envoyé tel quel : HaltèrEgo n'en garde pas de copie, seules les données converties sont écrites, et seulement quand tu cliques sur « Importer ».
           </p>
-          <DepotFichier fichier={fichier} occupe={occupe} onChoisir={choisir} />
-          <p className="import-aide" role="status" aria-live="polite">{LECTURE[phase] ?? ""}</p>
+          <DepotFichier fichier={fichier} occupe={occupe} statut={LECTURE[phase]} onChoisir={choisir} />
+          <p className="sr-only" role="status">{LECTURE[phase] ?? ""}</p>
           {erreur && !etat.apercu ? (
             <MessageErreur
               erreur={erreur}

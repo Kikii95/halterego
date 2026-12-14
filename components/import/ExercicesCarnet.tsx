@@ -1,3 +1,4 @@
+import { Picto } from "@/components/signature/Picto";
 import type { RapportImport } from "@/lib/import/carnet/rapport";
 import { pluriel } from "@/lib/import/ecran";
 
@@ -15,6 +16,7 @@ function Liste({ titre, lignes, ouvert }: { titre: string; lignes: Ligne[]; ouve
     <details className="depli" open={ouvert}>
       <summary className="depli__titre">
         {titre} <span className="chiffre depli__nombre">{lignes.length}</span>
+        <Picto nom="bas" className="depli__chevron" aria-hidden />
       </summary>
       <ul className="depli__liste">
         {lignes.map((l) => (
