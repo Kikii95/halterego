@@ -68,6 +68,12 @@ export async function enregistrerSerie(input: NewSerie, database: DB = defaultDb
     });
 }
 
+// Vrai si l'identifiant est déjà pris, tous comptes confondus (pour ne jamais rattacher une série d'ailleurs).
+export async function serieExiste(id: string, database: DB = defaultDb): Promise<boolean> {
+  const rows = await database.select({ id: serie.id }).from(serie).where(eq(serie.id, id)).limit(1);
+  return rows.length > 0;
+}
+
 export async function supprimerSerie(id: string, accountId: string, database: DB = defaultDb): Promise<void> {
   await database.delete(serie).where(and(eq(serie.id, id), eq(serie.accountId, accountId)));
 }
@@ -268,6 +274,7 @@ export const seanceRepository = {
   ajouterSeries,
   terminerSeance,
   enregistrerSerie,
+  serieExiste,
   supprimerSerie,
   ecrireNotes,
   supprimerSeance,

@@ -3,7 +3,7 @@ import Link from "next/link";
 import { EmptyState } from "@/components/shared/EmptyState";
 import { PageHeader } from "@/components/shared/PageHeader";
 import { SuppressionSeance } from "@/components/seance/SuppressionSeance";
-import { nombre } from "@/lib/nutrition";
+import { decalerJour, jourCalendaire, nombre } from "@/lib/nutrition";
 import { getAccountTimezone, requireAccountId } from "@/lib/server/current-user";
 import { getHistorique } from "@/lib/server/services/seance.service";
 
@@ -14,10 +14,13 @@ export default async function HistoriquePage() {
   const [seances, timezone] = await Promise.all([getHistorique(accountId), getAccountTimezone(accountId)]);
   const date = (iso: string) =>
     new Date(iso).toLocaleDateString("fr-FR", { weekday: "short", day: "numeric", month: "short", timeZone: timezone });
+  // Le choix de la date vit sur l'écran de séance : on y arrive la veille, jour passé, date modifiable.
+  const hier = decalerJour(jourCalendaire(timezone), -1);
   const tonnageMax = Math.max(1, ...seances.map((s) => s.tonnageKg));
   return (
     <div className="grid gap-6 cascade">
       <PageHeader title="Historique" description={`${seances.length} séance${seances.length > 1 ? "s" : ""}`} />
+      <Link href={`/seance?date=${hier}`} className="calcul__bouton avant__lien historique__ajout">Ajouter une séance passée</Link>
       {seances.length === 0 ? (
         <EmptyState title="Aucune séance notée" description="Ta première séance apparaîtra ici, avec ses charges et ses records." action={<Link href="/seance" className="calcul__bouton avant__lien">Commencer une séance</Link>} />
       ) : (

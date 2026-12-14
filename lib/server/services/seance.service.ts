@@ -76,7 +76,7 @@ function exercicesDeLaJournee(jour: JourProgramme): string[] {
 }
 
 // Par exercice : les séries de la dernière séance où il a été fait, et la meilleure e1RM de tout l'historique.
-async function historique(
+export async function historique(
   accountId: string,
   jour: JourProgramme,
   exclureSeanceId: string | null,
@@ -187,7 +187,7 @@ export interface ResumeHistorique {
   supersets: number;
 }
 
-function nomSeance(prog: Programme | undefined, jourId: string): string {
+export function nomSeance(prog: Programme | undefined, jourId: string): string {
   const jour = prog ? jourDe(prog, jourId) : undefined;
   return jour && prog ? `${prog.nom} · ${jour.nom}` : "Séance";
 }

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { BilanDetail } from "@/components/seance/BilanFin";
 import { PageHeader } from "@/components/shared/PageHeader";
@@ -22,6 +23,7 @@ export default async function DetailSeancePage({ params }: { params: Promise<{ i
       <PageHeader title={detail.nom} description={`${date} · ${detail.bilan.dureeMin} min`} />
       <BilanDetail bilan={detail.bilan} notes={detail.notes} />
       <div className="seance-detail__actions">
+        <Link href={`/seance/${detail.id}/modifier`} className="calcul__bouton avant__lien">Modifier la séance</Link>
         <SuppressionSeance seanceId={detail.id} nom={detail.nom} apres="/seance/historique" />
       </div>
     </div>
