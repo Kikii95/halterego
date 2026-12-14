@@ -30,7 +30,9 @@
 - [x] P6 : consentement « Connecteur Claude » donné (14/12)
 - [x] P6 : import réel du carnet en prod (14/12) : 125 lignes, cible du carnet reprise (2 700 kcal, 130 g, +200 séance), programme du carnet activé
 - [x] P6 : correspondances vérifiées dans l'aperçu (14/12) : 23 reconnus, 11 gardés à part (`lcurl` compris)
-- [ ] Séance passée : retirer une série du milieu (renumérotation côté serveur) ; les exercices à cocher ne sont pas listés dans l'édition
+- [ ] Séance passée : retirer une série du milieu (renumérotation côté serveur)
+- [ ] Détail et bilan d'une séance : marquer les éléments « en plus » (position ou drapeau dans `LigneBilan`, `bilanSeance`, `getDetailSeance`)
+- [ ] Rattrapage : seule la dernière semaine allégée est connue, une séance d'un allègement plus ancien affiche le prévu plein
 - [ ] P6, Killian : essai sur téléphone d'une semaine tenue dans HaltèrEgo seul, conversation comprise (critère de fin de P6)
 - [ ] P6, Killian : trancher la vue d'ouverture, séance ou nutrition
 - [ ] P6 : journal du connecteur : ajouter le verdict du jeton (`absent` ou `refuse`) ; lire la région des fonctions Vercel

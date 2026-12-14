@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.6.1 — 2026-12-14
+
+« Modifier la séance » devient un rattrapage sur l'écran de séance lui-même. Aucune migration.
+
+- Mêmes étapes, supersets, zones et consignes qu'en salle, avec les séries prévues ; une série oubliée est préremplie
+  (charge et reps proposées) et se valide d'un toucher. Échauffement et cardio se cochent aussi.
+- En plus, mis en avant (pointillé et étiquette « en plus ») : une série au-delà du prévu, un exercice hors programme.
+- En salle, une série au-delà du prévu reste sur son exercice au lieu d'enchaîner, et s'affiche « en plus ».
+
 ## 0.6.0 — 2026-12-14
 
 Ce qui manquait après le premier vrai usage : corriger une séance passée et saisir toutes les macros à la main. Aucune migration.
