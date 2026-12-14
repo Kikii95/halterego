@@ -1,4 +1,4 @@
-import { and, asc, between, count, desc, eq, exists, inArray, gte, isNull, lt, max, ne, sql } from "drizzle-orm";
+import { and, asc, between, count, desc, eq, exists, inArray, gte, isNull, lt, max, ne, or, sql } from "drizzle-orm";
 import { ENTRAINEMENT } from "@/core/constants";
 import {
   programmeActif,
@@ -175,7 +175,22 @@ export interface ResumeSeance {
   derniereSerieA: Date | null;
 }
 
-export async function listerSeances(accountId: string, limite: number, database: DB = defaultDb): Promise<ResumeSeance[]> {
+// Position d'une séance dans l'historique (plus récentes d'abord, l'id départage deux débuts identiques).
+export interface PositionSeance {
+  debutA: Date;
+  id: string;
+}
+
+// `apres` : ne rend que les séances qui suivent cette position dans l'ordre de l'historique.
+export async function listerSeances(
+  accountId: string,
+  limite: number,
+  apres: PositionSeance | null = null,
+  database: DB = defaultDb,
+): Promise<ResumeSeance[]> {
+  const suite = apres
+    ? or(lt(seance.debutA, apres.debutA), and(eq(seance.debutA, apres.debutA), lt(seance.id, apres.id)))
+    : undefined;
   const rows = await database
     .select({
       seance,
@@ -185,9 +200,9 @@ export async function listerSeances(accountId: string, limite: number, database:
     })
     .from(seance)
     .innerJoin(serie, eq(serie.seanceId, seance.id))
-    .where(eq(seance.accountId, accountId))
+    .where(and(eq(seance.accountId, accountId), suite))
     .groupBy(seance.id)
-    .orderBy(desc(seance.debutA))
+    .orderBy(desc(seance.debutA), desc(seance.id))
     .limit(limite);
   return rows;
 }

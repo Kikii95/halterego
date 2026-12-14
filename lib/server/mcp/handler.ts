@@ -4,6 +4,8 @@ import { logger } from "@/core/logger";
 import { settings } from "@/core/settings";
 import pkg from "@/package.json";
 import { origineAnthropic, verifierJeton } from "@/lib/server/services/connecteur.service";
+import { enregistrerLectureEntrainement, enregistrerLectureJournal } from "./outils/lecture";
+import { enregistrerLectureProgrammes } from "./outils/lecture-programmes";
 import { enregistrerPing } from "./outils/ping";
 
 type Appel = { methode: string | null; outil: string | null };
@@ -11,6 +13,9 @@ type Appel = { methode: string | null; outil: string | null };
 const handlerMcp = createMcpHandler(
   (server) => {
     enregistrerPing(server);
+    enregistrerLectureJournal(server);
+    enregistrerLectureEntrainement(server);
+    enregistrerLectureProgrammes(server);
   },
   { serverInfo: { name: CONNECTEUR.NOM_SERVEUR, version: pkg.version } },
 );

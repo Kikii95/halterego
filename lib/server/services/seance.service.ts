@@ -1,4 +1,4 @@
-import { ENTRAINEMENT, SAISIE_SEANCE, TIME } from "@/core/constants";
+import { CONNECTEUR, ENTRAINEMENT, SAISIE_SEANCE, TIME } from "@/core/constants";
 import { AppError } from "@/core/errors";
 import type { SeanceRecord, SerieRecord } from "@/db/schema";
 import {
@@ -20,9 +20,11 @@ import {
   type Programme,
 } from "@/lib/training";
 import type { SerieCarnet } from "@/lib/training/carnet";
+import { historiqueEntreeSchema } from "@/lib/validation/connecteur";
 import { choixJourSchema } from "@/lib/validation/seance";
 import { decalerJour, jourCalendaire } from "@/lib/nutrition";
 import { seanceRepository } from "../repositories/seance.repo";
+import { decoderCurseur, encoderCurseur } from "./curseur";
 import { seancesDeLExercice, semaineAllegeeJusquA } from "./entrainement-suivi.service";
 import { fuseauDuCompte } from "./fuseau";
 import { planningDuProgramme } from "./planning.service";
@@ -177,23 +179,52 @@ function nomSeance(prog: Programme | undefined, jourId: string): string {
   return jour && prog ? `${prog.nom} · ${jour.nom}` : "Séance";
 }
 
+type LigneHistorique = Awaited<ReturnType<typeof seanceRepository.listerSeances>>[number];
+
+function versResume(ligne: LigneHistorique, parId: Map<string, Programme>): ResumeHistorique {
+  const { seance: s, nbSeries, tonnageKg, derniereSerieA } = ligne;
+  const fin = s.finA ?? derniereSerieA;
+  return {
+    id: s.id,
+    debutA: s.debutA.toISOString(),
+    nom: nomSeance(parId.get(s.programmeId), s.jourId),
+    dureeMin: dureeMin(s.debutA.toISOString(), fin ? fin.toISOString() : null, []),
+    nbSeries,
+    tonnageKg,
+  };
+}
+
 export async function getHistorique(accountId: string): Promise<ResumeHistorique[]> {
   const [rows, programmes] = await Promise.all([
     seanceRepository.listerSeances(accountId, ENTRAINEMENT.HISTORIQUE_SEANCES_PAGE),
     programmesDuCompte(accountId),
   ]);
   const parId = new Map(programmes.map((p) => [p.id, p]));
-  return rows.map(({ seance: s, nbSeries, tonnageKg, derniereSerieA }) => {
-    const fin = s.finA ?? derniereSerieA;
-    return {
-      id: s.id,
-      debutA: s.debutA.toISOString(),
-      nom: nomSeance(parId.get(s.programmeId), s.jourId),
-      dureeMin: dureeMin(s.debutA.toISOString(), fin ? fin.toISOString() : null, []),
-      nbSeries,
-      tonnageKg,
-    };
-  });
+  return rows.map((ligne) => versResume(ligne, parId));
+}
+
+export interface PageHistorique {
+  seances: ResumeHistorique[];
+  // Absent sur la dernière page ; à rendre tel quel pour obtenir la suivante.
+  curseurSuivant?: string;
+}
+
+// Une page de l'historique, des plus récentes aux plus anciennes : on lit une séance de plus que demandé pour savoir s'il en reste.
+export async function getHistoriquePage(accountId: string, saisie: unknown): Promise<PageHistorique> {
+  const { curseur, limite = CONNECTEUR.LIMITE_DEFAUT } = lire(historiqueEntreeSchema, saisie);
+  const apres = curseur ? decoderCurseur(curseur) : null;
+  const [rows, programmes] = await Promise.all([
+    seanceRepository.listerSeances(accountId, limite + 1, apres),
+    programmesDuCompte(accountId),
+  ]);
+  const page = rows.slice(0, limite);
+  const parId = new Map(programmes.map((p) => [p.id, p]));
+  const derniere = page[page.length - 1];
+  const reste = rows.length > limite && derniere;
+  return {
+    seances: page.map((ligne) => versResume(ligne, parId)),
+    ...(reste ? { curseurSuivant: encoderCurseur({ debutA: derniere.seance.debutA, id: derniere.seance.id }) } : {}),
+  };
 }
 
 export interface DetailSeance {

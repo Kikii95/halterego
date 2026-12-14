@@ -1,9 +1,18 @@
 import { createHash } from "node:crypto";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("@/db/client", () => {
-  throw new Error("Le connecteur de preuve ne doit jamais ouvrir de connexion a la base.");
-});
+// Les outils de donnees importent les services, donc le client : le module se charge, mais toute utilisation
+// de la base (initialize, tools/list, ping n'y touchent jamais) leve.
+vi.mock("@/db/client", () => ({
+  db: new Proxy(
+    {},
+    {
+      get() {
+        throw new Error("Le connecteur ne doit pas ouvrir de connexion a la base hors outil de donnees.");
+      },
+    },
+  ),
+}));
 
 import { POST } from "@/app/api/mcp/route";
 
@@ -74,11 +83,11 @@ describe("POST /api/mcp (lot de preuve, ADR-0004)", () => {
     expect(r.status).toBe(200);
   });
 
-  it("liste exactement ping", async () => {
+  it("liste ping sans toucher la base", async () => {
     const r = await POST(requete(LISTE, AUTORISE));
     expect(r.status).toBe(200);
     const corps = (await charge(r)) as { result: { tools: { name: string }[] } };
-    expect(corps.result.tools.map((t) => t.name)).toEqual(["ping"]);
+    expect(corps.result.tools.map((t) => t.name)).toContain("ping");
   });
 
   it("repond pong avec le nom, la version et l'heure du serveur", async () => {
