@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
+import { PROPOSITIONS_ECRAN } from "@/core/constants";
 import { nombre } from "@/lib/nutrition";
 import { etapesDeSeance, type ExercicePlan } from "@/lib/training";
 import { ChoixDate } from "./ChoixDate";
@@ -39,9 +40,10 @@ export function AvantSeance({ titre, programmeNom, dureeMin, exercices, date, au
           <span className="libelle">{programmeNom} · environ {dureeMin} min</span>
           <h1 className="titre-ecran">{titre}</h1>
         </div>
-        <nav className="flex gap-2">
+        <nav className="flex flex-wrap gap-2">
           <Link href="/seance/historique" className="calcul__bouton avant__lien">Historique</Link>
           <Link href="/seance/programme" className="calcul__bouton avant__lien">Programme</Link>
+          <Link href={PROPOSITIONS_ECRAN.ROUTE_LISTE} className="calcul__bouton avant__lien">Séances à proposer</Link>
         </nav>
         </div>
         <hr className="filet entete-ecran__filet" />
