@@ -208,10 +208,12 @@ body.fond > * { position: relative; z-index: 1; }
   max-width: 34rem;
   padding: 2rem clamp(1rem, 4vw, 4rem);
 }
-.etat-vide { display: grid; gap: 1.5rem; padding: clamp(1.25rem, 3vw, 2rem); }
-.etat-vide__plan { max-width: 24rem; }
+.etat-vide { display: grid; gap: 1rem; padding: clamp(1.25rem, 3vw, 2rem); }
+/* Au pouce, la barre nue reste un repère : elle ne pousse plus l'action sous le pli. */
+.etat-vide__plan { max-width: 12rem; }
 @media (min-width: 48em) {
-  .etat-vide { grid-template-columns: minmax(0, 22rem) 1fr; align-items: center; }
+  .etat-vide { gap: 1.5rem; grid-template-columns: minmax(0, 22rem) 1fr; align-items: center; }
+  .etat-vide__plan { max-width: 24rem; }
 }
 
 /* ---------- Cascade d'arrivée ---------- */
