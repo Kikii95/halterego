@@ -12,6 +12,6 @@ Plan complet et sources : https://claude.ai/artifact/WdU6kKSLtBEHgyf2CpD7qE
 | 🟡 **P5 Bilan et boucle** (codée le 21/10 ; simulateur ✅, dogfood à faire) | Tendance EMA, dépense adaptative, bilan du dimanche, plateau, deload | Simulateur à ±50 kcal, dogfood sans friction bloquante |
 | ✅ **P6 Relève du carnet** (livrée le 14/12, v0.5.0 ; essai d'une semaine par Killian à faire) | Parité de fonctions avec le carnet Artifact, connecteur MCP distant (21 outils), import unique du carnet | Une semaine complète tenue dans HaltèrEgo seul, conversation comprise |
 
-Suite : mise en production de la 0.5.0, import réel du carnet, essai sur téléphone, bascule (le carnet Artifact est remplacé), puis P3 à P5 à valider en vrai (salle, journée, dimanche).
+Suite (0.5.0 en prod et carnet importé le 14/12) : essai sur téléphone, bascule (le carnet Artifact est remplacé), puis P3 à P5 à valider en vrai (salle, journée, dimanche).
 
 Après le MVP : scan de code-barres, import CSV Hevy / Strong, recettes, pont sommeil, records, poids Apple Santé.

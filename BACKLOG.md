@@ -26,10 +26,10 @@
 - [x] P6 : test fragile `repositories-nutrition.test.ts` stabilisé ; mise à jour et suppression d'un programme ou
       d'un exercice personnel livrées (éditeur L22)
 - [x] P6 : push de `feat/parite` sans risque pour la base : l'aperçu Vercel ne migre pas (`scripts/migrate-deploy.mjs:36`)
-- [ ] P6, Killian : sur claude.ai, régler les 10 outils d'écriture du connecteur sur « Needs approval » (jamais « Always allow »)
-- [ ] P6, Killian : donner le consentement « Connecteur Claude » dans l'appli (il faut aussi le consentement santé)
-- [ ] P6, Killian : lancer l'import réel de l'export du carnet (aperçu, puis import), et relire le rapport
-- [ ] P6, Killian : vérifier les correspondances d'exercices : `squat`, `dips`, `ois`, `dev`, `lcurl` (machine assise ou allongée)
+- [ ] P6, Killian : sur claude.ai, régler les 10 outils d'écriture du connecteur sur « Needs approval » (jamais « Always allow ») ; connecteur reconnecté le 14/12, 21 outils servis, essai d'une lecture par le connecteur à faire
+- [x] P6 : consentement « Connecteur Claude » donné (14/12)
+- [x] P6 : import réel du carnet en prod (14/12) : 125 lignes, cible du carnet reprise (2 700 kcal, 130 g, +200 séance), programme du carnet activé
+- [x] P6 : correspondances vérifiées dans l'aperçu (14/12) : 23 reconnus, 11 gardés à part (`lcurl` compris)
 - [ ] P6, Killian : essai sur téléphone d'une semaine tenue dans HaltèrEgo seul, conversation comprise (critère de fin de P6)
 - [ ] P6, Killian : trancher la vue d'ouverture, séance ou nutrition
 - [ ] P6 : journal du connecteur : ajouter le verdict du jeton (`absent` ou `refuse`) ; lire la région des fonctions Vercel
