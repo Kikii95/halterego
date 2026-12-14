@@ -1,22 +1,35 @@
 import { sourcesCibles } from "@/components/profil/ApercuCibles";
+import { etapesAvecCalculee, lectureCalculee, mentionCible } from "@/components/profil/mention-cible";
+import { MENTION_MACROS_PARTIELLES, lectureMacro } from "@/components/repas/repas-libre";
 import { Cadran } from "@/components/signature/Cadran";
 import { CalculDeplie } from "@/components/signature/CalculDeplie";
 import { arrondi, resteDuJour, type Nutriments } from "@/lib/foods";
-import { nombre, type Cibles } from "@/lib/nutrition";
+import { nombre, type CibleDuJour } from "@/lib/nutrition";
 
 // Le chiffre de l'écran Aujourd'hui (HANDOFF) : les kcal restantes dans le cadran du jour, les macros portées par ses
 // anneaux intérieurs (chaque anneau a sa légende au même trait), puis tout le calcul depuis le profil.
+// Réglée à la main, la cible le dit, et le calcul déplié garde la cible calculée à côté, non appliquée.
+// `partiel` : une ligne libre ne donne ni glucides ni lipides, leurs totaux sont des minimums.
 
-export function ResteDuJour({ cibles, mange, nbLignes }: { cibles: Cibles; mange: Nutriments; nbLignes: number }) {
+interface ResteDuJourProps {
+  cibles: CibleDuJour;
+  mange: Nutriments;
+  nbLignes: number;
+  partiel?: boolean;
+}
+
+export function ResteDuJour({ cibles, mange, nbLignes, partiel = false }: ResteDuJourProps) {
   const reste = resteDuJour(cibles.kcal, mange, nbLignes);
   const m = arrondi(mange);
   // Le calcul de la cible, puis le journal juste après la ligne « Cible du jour » (les macros suivent).
-  const i = cibles.etapes.findIndex((e) => e.nom === "Cible du jour") + 1;
-  const lignes = i > 0 ? [...cibles.etapes.slice(0, i), ...reste.etapes.slice(1), ...cibles.etapes.slice(i)] : reste.etapes;
+  const etapes = etapesAvecCalculee(cibles);
+  const i = etapes.findIndex((e) => e.nom === "Cible du jour") + 1;
+  const lignes = i > 0 ? [...etapes.slice(0, i), ...reste.etapes.slice(1), ...etapes.slice(i)] : reste.etapes;
+  const mention = mentionCible(cibles);
   const macros = [
-    { nom: "Protéines", grammes: m.proteines, cible: cibles.proteinesG },
-    { nom: "Glucides", grammes: m.glucides, cible: cibles.glucidesG },
-    { nom: "Lipides", grammes: m.lipides, cible: cibles.lipidesG },
+    { nom: "Protéines", grammes: m.proteines, cible: cibles.proteinesG, minimum: false },
+    { nom: "Glucides", grammes: m.glucides, cible: cibles.glucidesG, minimum: partiel },
+    { nom: "Lipides", grammes: m.lipides, cible: cibles.lipidesG, minimum: partiel },
   ];
   return (
     <CalculDeplie
@@ -36,14 +49,20 @@ export function ResteDuJour({ cibles, mange, nbLignes }: { cibles: Cibles; mange
             <div className="jour__item jour__item--signal"><dt><span className="jour__repere" aria-hidden />Mangé</dt><dd className="chiffre">{nombre(m.kcal)} <span className="unite">kcal</span></dd></div>
             <div className="jour__item"><dt>Cible</dt><dd className="chiffre">{nombre(cibles.kcal)} <span className="unite">kcal</span></dd></div>
           </dl>
+          {mention ? (
+            <p className="mention-cible">
+              Cible {mention} · {lectureCalculee(cibles)}
+            </p>
+          ) : null}
           <dl className="jour__macros">
             {macros.map((x, k) => (
               <div key={x.nom} className={`jour__macro jour__macro--${k + 1}`}>
                 <dt><span className="jour__repere" aria-hidden />{x.nom}</dt>
-                <dd className="chiffre">{x.grammes} <span className="unite">/ {x.cible} g</span></dd>
+                <dd className="chiffre">{lectureMacro(x.grammes, x.minimum)} <span className="unite">/ {x.cible} g</span></dd>
               </div>
             ))}
           </dl>
+          {partiel ? <p className="champ__aide">{MENTION_MACROS_PARTIELLES}</p> : null}
         </div>
       }
       lignes={lignes}
