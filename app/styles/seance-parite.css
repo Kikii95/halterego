@@ -138,3 +138,12 @@
 /* Le texte courant écrit en mono garde ses espaces (la règle des chiffres ne les ramène à une espace fine que pour les milliers). */
 .carnet__consigne, .avant__consigne, .avant__objectif, .series__valeur, .bilan__barres .chiffre, .superset__fourchette, .bilan__fait { word-spacing: normal; }
 .editeur__tete { flex-wrap: wrap; row-gap: 0.25rem; }
+
+/* ---------- Modifier une séance passée ---------- */
+.edition { display: grid; gap: 1.5rem; }
+.edition__bloc { display: grid; gap: 0.75rem; }
+.edition__titre { margin: 0; font-size: 1.0625rem; font-weight: 600; color: var(--texte); }
+.edition__ajout { justify-self: start; min-height: 2.75rem; }
+.edition__terminer { min-height: 3.5rem; flex: 1 1 14rem; max-width: 24rem; }
+.historique__ajout { justify-self: start; }
+.seance-detail__actions .calcul__bouton { justify-content: center; }

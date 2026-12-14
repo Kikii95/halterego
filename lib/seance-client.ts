@@ -21,3 +21,19 @@ async function poster<T>(endpoint: string, corps: unknown): Promise<Reponse<T>> 
 export const supprimerSeance = (seanceId: string) => poster<PaquetSeance>("/api/seance/supprimer", { seanceId });
 
 export const restaurerSeance = (paquet: PaquetSeance) => poster<{ recree: boolean }>("/api/seance/restaurer", paquet);
+
+// Modifier une séance passée : chaque geste demande le réseau et rend l'erreur à l'écran.
+export interface SerieModifiee {
+  id: string;
+  exerciceId: string;
+  position: number;
+  numero: number;
+  chargeKg: number;
+  reps: number;
+}
+
+export const modifierSerie = (seanceId: string, serie: SerieModifiee) => poster<null>("/api/seance/modifier-serie", { seanceId, serie });
+
+export const retirerSerie = (serieId: string) => poster<null>("/api/seance/serie/supprimer", { serieId });
+
+export const ecrireNotesSeance = (seanceId: string, notes: string) => poster<null>("/api/seance/notes", { seanceId, notes });

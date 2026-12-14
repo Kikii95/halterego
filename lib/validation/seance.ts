@@ -26,6 +26,12 @@ const serieDetailSchema = z.object({
 
 export const serieSchema = z.object({ seance: seanceEnteteSchema, serie: serieDetailSchema });
 
+// Série d'une séance déjà en base (détail d'une séance passée) : l'heure de la série n'est pas rejouée, le serveur la garde.
+export const serieModifieeSchema = z.object({
+  seanceId: z.uuid(),
+  serie: serieDetailSchema.omit({ faiteA: true }),
+});
+
 export const terminerSchema = z.object({ seanceId: z.uuid(), finA: instant });
 
 export const supprimerSerieSchema = z.object({ serieId: z.uuid() });
@@ -66,5 +72,6 @@ export const paquetSeanceSchema = z
   .refine((p) => p.series.every((s) => s.seanceId === p.seance.id), "Une série n'appartient pas à la séance");
 
 export type SerieSaisie = z.infer<typeof serieSchema>;
+export type SerieModifieeSaisie = z.infer<typeof serieModifieeSchema>;
 export type TerminerSaisie = z.infer<typeof terminerSchema>;
 export type PaquetSeance = z.infer<typeof paquetSeanceSchema>;

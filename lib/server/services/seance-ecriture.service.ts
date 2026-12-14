@@ -6,6 +6,7 @@ import {
   choixProgrammeSchema,
   notesSchema,
   paquetSeanceSchema,
+  serieModifieeSchema,
   serieSchema,
   supprimerSeanceSchema,
   supprimerSerieSchema,
@@ -80,6 +81,22 @@ export async function terminerSeance(accountId: string, saisie: unknown, mainten
   const fin = instantPlausible(finA, maintenant);
   await seanceDuCompte(seanceId, accountId);
   await seanceRepository.terminerSeance(seanceId, accountId, fin);
+}
+
+// Corrige ou ajoute une série sur une séance déjà en base, sans la borne de retard des saisies du carnet : le détail d'une
+// séance passée peut dater de plus de RETARD_MAX_JOURS. Même id = même série ; une nouvelle série est datée juste après la dernière,
+// sans jamais dépasser la fin de la séance (la durée du bilan ne change pas) ni l'instant présent.
+export async function modifierSerie(accountId: string, saisie: unknown, maintenant = new Date()): Promise<void> {
+  const { seanceId, serie } = lire(serieModifieeSchema, saisie);
+  const seance = await seanceDuCompte(seanceId, accountId);
+  await verifierExercices(accountId, [serie.exerciceId]);
+  const series = await seanceRepository.seriesDeSeance(seanceId, accountId);
+  const existante = series.find((s) => s.id === serie.id);
+  if (!existante && (await seanceRepository.serieExiste(serie.id))) throw new AppError("conflict", "Série d'une autre séance");
+  const derniereA = series.reduce((max, s) => Math.max(max, s.faiteA.getTime()), seance.debutA.getTime());
+  const bornes = [derniereA + TIME.MS_PER_MINUTE, maintenant.getTime(), ...(seance.finA ? [seance.finA.getTime()] : [])];
+  const faiteA = existante?.faiteA ?? new Date(Math.min(...bornes));
+  await seanceRepository.enregistrerSerie({ ...serie, seanceId, accountId, faiteA });
 }
 
 export async function supprimerSerie(accountId: string, saisie: unknown): Promise<void> {
