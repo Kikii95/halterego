@@ -63,3 +63,12 @@ export const CIBLE_MANUELLE = {
   BONUS_MIN_KCAL: 0,
   BONUS_MAX_KCAL: 1000,
 } as const;
+
+// Suivi des repas (L21) : sept derniers jours et mois civil, lus depuis les lignes du journal.
+export const SUIVI_REPAS = {
+  // Un mois civil : 31 jours de repères au plus, quelques dizaines de lignes par jour.
+  LIGNES_LECTURE_MAX: 5_000,
+  FORMAT_MOIS: /^\d{4}-(0[1-9]|1[0-2])$/,
+  LONGUEUR_MOIS: 7,
+  JOURS_MOIS_MAX: 31,
+} as const;
