@@ -15,6 +15,10 @@ interface CreneauEditeurProps {
   creneaux: readonly CreneauForme[];
   exercices: readonly Exercice[];
   options: readonly OptionChoix[];
+  gestes: GestesCreneau;
+}
+
+export interface GestesCreneau {
   onChange: (patch: Partial<CreneauForme>) => void;
   onDeplacer: (sens: -1 | 1) => void;
   onRetirer: () => void;
@@ -26,8 +30,10 @@ const RANGS: { valeur: Rang; nom: string }[] = [
   { valeur: "B", nom: "B" },
 ];
 
-export function CreneauEditeur({ id, index, creneaux, exercices, options, onChange, onDeplacer, onRetirer }: CreneauEditeurProps) {
-  const creneau = creneaux[index] as CreneauForme;
+export function CreneauEditeur({ id, index, creneaux, exercices, options, gestes }: CreneauEditeurProps) {
+  const { onChange, onDeplacer, onRetirer } = gestes;
+  const creneau = creneaux[index];
+  if (!creneau) return null;
   const exo = exercices.find((e) => e.id === creneau.exerciceId);
   const aCocher = exo?.aCocher === true;
   const secondes = exo?.unite === "s";
@@ -54,13 +60,13 @@ export function CreneauEditeur({ id, index, creneaux, exercices, options, onChan
         <p className="champ__aide">Case à cocher : ni séries, ni répétitions, ni record.</p>
       ) : (
         <div className="creneau__nombres">
-          <ChampTexte id={`${id}-series`} label="Séries" value={creneau.series} onChange={(series) => onChange({ series })} nombre />
-          <ChampTexte id={`${id}-min`} label={bornes.min} value={creneau.repsMin} onChange={(repsMin) => onChange({ repsMin })} nombre />
-          <ChampTexte id={`${id}-max`} label={bornes.max} value={creneau.repsMax} onChange={(repsMax) => onChange({ repsMax })} nombre />
+          <ChampTexte id={`${id}-series`} label="Séries" value={creneau.series} onChange={(series) => onChange({ series })} saisie={{ nombre: true }} />
+          <ChampTexte id={`${id}-min`} label={bornes.min} value={creneau.repsMin} onChange={(repsMin) => onChange({ repsMin })} saisie={{ nombre: true }} />
+          <ChampTexte id={`${id}-max`} label={bornes.max} value={creneau.repsMax} onChange={(repsMax) => onChange({ repsMax })} saisie={{ nombre: true }} />
         </div>
       )}
       <div className="creneau__ligne">
-        <ChampTexte id={`${id}-repos`} label="Repos" value={creneau.reposS} onChange={(reposS) => onChange({ reposS })} nombre unite="s" aide="Vide : calculé." />
+        <ChampTexte id={`${id}-repos`} label="Repos" value={creneau.reposS} onChange={(reposS) => onChange({ reposS })} saisie={{ aide: "Vide : calculé.", unite: "s", nombre: true }} />
         <fieldset className="choix">
           <legend className="libelle">Superset</legend>
           <div className="creneau__rangs">

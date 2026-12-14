@@ -30,3 +30,8 @@ export const DB = {
 export const TOAST = {
   ANNULER_MS: 8000,
 } as const;
+
+// Champs de saisie multilignes : hauteur de départ, en lignes.
+export const SAISIE_UI = {
+  LIGNES_CHAMP_LONG: 2,
+} as const;

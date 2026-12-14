@@ -1,5 +1,6 @@
 import { Picto } from "@/components/signature/Picto";
 import { Button } from "@/components/ui/button";
+import { PROGRAMME_PERSO } from "@/core/constants";
 import type { Exercice } from "@/lib/training";
 import { ChampTexte, type OptionChoix } from "./Champs";
 import { CreneauEditeur } from "./CreneauEditeur";
@@ -35,7 +36,7 @@ export function JourEditeur(p: JourEditeurProps) {
           <Button type="button" variant="ghost" size="icon" disabled={total === 1} onClick={p.onRetirer} aria-label={`Retirer la journée ${index + 1}`}><Picto nom="corbeille" /></Button>
         </div>
       </div>
-      <ChampTexte id={`${id}-nom`} label="Nom de la journée" value={jour.nom} onChange={p.onNom} required maxLength={80} aide="Haut du corps, Jambes, Séance A…" />
+      <ChampTexte id={`${id}-nom`} label="Nom de la journée" value={jour.nom} onChange={p.onNom} saisie={{ aide: "Haut du corps, Jambes, Séance A…", required: true, maxLength: PROGRAMME_PERSO.NOM_MAX }} />
       {jour.creneaux.length === 0 ? (
         <p className="champ__aide">Cette journée n&apos;a pas encore d&apos;exercice.</p>
       ) : (
@@ -48,9 +49,11 @@ export function JourEditeur(p: JourEditeurProps) {
               creneaux={jour.creneaux}
               exercices={p.exercices}
               options={p.options}
-              onChange={(patch) => p.onCreneau(c.cle, patch)}
-              onDeplacer={(sens) => p.onDeplacerCreneau(i, sens)}
-              onRetirer={() => p.onRetirerCreneau(i)}
+              gestes={{
+                onChange: (patch) => p.onCreneau(c.cle, patch),
+                onDeplacer: (sens) => p.onDeplacerCreneau(i, sens),
+                onRetirer: () => p.onRetirerCreneau(i),
+              }}
             />
           ))}
         </ol>

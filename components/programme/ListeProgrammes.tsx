@@ -60,7 +60,7 @@ export function ListeProgrammes({ programmes, exercices, actif }: ListeProgramme
     });
 
   const carte = (p: Programme) => (
-    <CarteProgramme key={p.id} programme={p} exercices={exercices} catalogue={catalogue} actif={p.id === actif} personnel={estPersonnel(p.id)} occupe={occupe} onUtiliser={() => utiliser(p.id)} onSupprimer={() => supprimer(p)} />
+    <CarteProgramme key={p.id} programme={p} exercices={exercices} catalogue={catalogue} etat={{ actif: p.id === actif, personnel: estPersonnel(p.id), occupe }} onUtiliser={() => utiliser(p.id)} onSupprimer={() => supprimer(p)} />
   );
 
   return (

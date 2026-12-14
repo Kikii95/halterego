@@ -8,6 +8,9 @@ import { nomMesure, phraseProgression, uniteMesure } from "./lecture-progression
 // la liste des séances, dessous, porte tous les chiffres.
 
 const MASQUE = "progression-revele";
+// Rayons des points du tracé, dans le repère du viewBox : le record se voit plus gros.
+const RAYON_POINT = 3;
+const RAYON_RECORD = 5;
 
 const pct = (v: number, total: number) => `${(v / total) * 100}%`;
 
@@ -33,7 +36,7 @@ export function CourbeProgression({ points, unite }: { points: readonly PointPro
           </clipPath>
           <path d={g.trace} clipPath={`url(#${MASQUE})`} className="courbe__tendance" />
           {g.points.map((p) => (
-            <circle key={p.jour} cx={p.x} cy={p.y} r={p.record ? 5 : 3} className={p.record ? "courbe__derniere" : "courbe__pesee"} />
+            <circle key={p.jour} cx={p.x} cy={p.y} r={p.record ? RAYON_RECORD : RAYON_POINT} className={p.record ? "courbe__derniere" : "courbe__pesee"} />
           ))}
         </svg>
         {g.graduations.map((l) => (

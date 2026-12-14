@@ -21,6 +21,7 @@ interface EditeurExerciceProps {
   onFini: () => void;
 }
 
+const estMateriel = (valeur: string): valeur is Materiel => valeur in LIBELLE_MATERIEL;
 const OPTIONS_MATERIEL = Object.entries(LIBELLE_MATERIEL).map(([valeur, nom]) => ({ valeur, nom }));
 
 export function EditeurExercice({ initial, idsPris, onFini }: EditeurExerciceProps) {
@@ -44,7 +45,7 @@ export function EditeurExercice({ initial, idsPris, onFini }: EditeurExercicePro
 
   return (
     <form className="surface groupe editeur-exercice" data-lueur noValidate aria-busy={enCours} onSubmit={(e) => { e.preventDefault(); enregistrer(); }}>
-      <ChampTexte id="exo-nom" label="Nom de l'exercice" value={forme.nom} onChange={(nom) => maj({ nom })} required maxLength={PROGRAMME_PERSO.NOM_MAX} />
+      <ChampTexte id="exo-nom" label="Nom de l'exercice" value={forme.nom} onChange={(nom) => maj({ nom })} saisie={{ required: true, maxLength: PROGRAMME_PERSO.NOM_MAX }} />
       <ChampInterrupteur id="exo-case" label="Case à cocher" aide="Échauffement, cardio : on le coche, sans charge ni répétitions." checked={forme.aCocher} onChange={(aCocher) => maj({ aCocher })} />
       {forme.aCocher ? null : (
         <>
@@ -54,7 +55,7 @@ export function EditeurExercice({ initial, idsPris, onFini }: EditeurExercicePro
           <ChampInterrupteur id="exo-secondes" label="Se note en secondes" aide="Gainage, planche : la durée remplace les répétitions." checked={forme.unite === "s"} onChange={(s) => maj({ unite: s ? "s" : "reps" })} />
         </>
       )}
-      <ChampChoix id="exo-materiel" label="Matériel" value={forme.materiel} onChange={(m) => maj({ materiel: m as Materiel })} options={OPTIONS_MATERIEL} />
+      <ChampChoix id="exo-materiel" label="Matériel" value={forme.materiel} onChange={(m) => estMateriel(m) && maj({ materiel: m })} options={OPTIONS_MATERIEL} />
       {erreurs.length > 0 ? (
         <ul className="editeur__erreurs" role="alert">
           {erreurs.map((x, i) => (

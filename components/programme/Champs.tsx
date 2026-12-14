@@ -1,3 +1,4 @@
+import { SAISIE_UI } from "@/core/constants";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
@@ -5,11 +6,7 @@ import { Textarea } from "@/components/ui/textarea";
 
 // Les champs de l'éditeur : un libellé toujours visible, l'aide sous le champ, l'unité dans le champ (même langage que Profil).
 
-interface ChampProps {
-  id: string;
-  label: string;
-  value: string;
-  onChange: (valeur: string) => void;
+export interface SaisieChamp {
   aide?: string;
   unite?: string;
   nombre?: boolean;
@@ -17,7 +14,16 @@ interface ChampProps {
   maxLength?: number;
 }
 
-export function ChampTexte({ id, label, value, onChange, aide, unite, nombre, required, maxLength }: ChampProps) {
+interface ChampProps {
+  id: string;
+  label: string;
+  value: string;
+  onChange: (valeur: string) => void;
+  saisie?: SaisieChamp;
+}
+
+export function ChampTexte({ id, label, value, onChange, saisie = {} }: ChampProps) {
+  const { aide, unite, nombre, required, maxLength } = saisie;
   return (
     <div className="champ">
       <Label htmlFor={id}>{label}</Label>
@@ -39,11 +45,12 @@ export function ChampTexte({ id, label, value, onChange, aide, unite, nombre, re
   );
 }
 
-export function ChampLong({ id, label, value, onChange, aide, maxLength }: ChampProps) {
+export function ChampLong({ id, label, value, onChange, saisie = {} }: ChampProps) {
+  const { aide, maxLength } = saisie;
   return (
     <div className="champ">
       <Label htmlFor={id}>{label}</Label>
-      <Textarea id={id} className="champ__long" value={value} onChange={(e) => onChange(e.target.value)} maxLength={maxLength} rows={2} aria-describedby={aide ? `${id}-aide` : undefined} />
+      <Textarea id={id} className="champ__long" value={value} onChange={(e) => onChange(e.target.value)} maxLength={maxLength} rows={SAISIE_UI.LIGNES_CHAMP_LONG} aria-describedby={aide ? `${id}-aide` : undefined} />
       {aide ? <p id={`${id}-aide`} className="champ__aide">{aide}</p> : null}
     </div>
   );
