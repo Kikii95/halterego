@@ -43,6 +43,23 @@ export const IMPORT_CARNET = {
   TAILLE_MAX_OCTETS: 4 * 1024 * 1024,
 } as const;
 
+// Écriture de l'import : Postgres borne une requête à 65 535 paramètres, une série en porte 9 ; 1 000 lignes par insertion restent très en dessous.
+export const IMPORT_CARNET_ECRITURE = {
+  LOT_INSERTION: 1_000,
+  // Aperçu : `POST /api/import/carnet?essai=1`.
+  PARAM_ESSAI: "essai",
+  VALEUR_ESSAI: "1",
+} as const;
+
+// Ce que devient un réglage du carnet (tour de bras, cible) à l'import : dit dans la réponse, jamais silencieux.
+export const ISSUE_REGLAGE = {
+  APPLIQUE: "applique",
+  DEJA_RENSEIGNE: "deja-renseigne",
+  NON_DEMANDE: "non-demande",
+  ABSENT: "absent",
+  HORS_BORNES: "hors-bornes",
+} as const;
+
 // Séances à proposer (ADR-0005 § 7) : le geste se cherche sur YouTube (carnet, calculs-seances.js:5).
 export const PROPOSITIONS = {
   RECHERCHE_VIDEO: "https://www.youtube.com/results?search_query=",

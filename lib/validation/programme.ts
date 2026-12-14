@@ -23,16 +23,19 @@ export const identifiantPersoSchema = z
 
 const jourIdSchema = z.string().regex(FORME_ID, "Identifiant de journée invalide").max(PROGRAMME_PERSO.ID_MAX);
 
-export const exercicePersoSchema = z.object({
-  id: identifiantPersoSchema,
-  nom: texte(PROGRAMME_PERSO.NOM_MAX),
-  primaires: z.array(z.enum(MUSCLES)).min(1, "Au moins un muscle principal").max(MUSCLES.length),
-  secondaires: z.array(z.enum(MUSCLES)).max(MUSCLES.length).default([]),
-  materiel: z.enum(MATERIELS),
-  polyarticulaire: z.boolean(),
-  unite: z.enum(["reps", "s"]).default("reps"),
-  aCocher: z.boolean().default(false),
-});
+// Une case à cocher (échauffement, cardio du carnet) ne travaille aucun muscle : elle n'entre ni dans le volume ni dans les records.
+export const exercicePersoSchema = z
+  .object({
+    id: identifiantPersoSchema,
+    nom: texte(PROGRAMME_PERSO.NOM_MAX),
+    primaires: z.array(z.enum(MUSCLES)).max(MUSCLES.length),
+    secondaires: z.array(z.enum(MUSCLES)).max(MUSCLES.length).default([]),
+    materiel: z.enum(MATERIELS),
+    polyarticulaire: z.boolean(),
+    unite: z.enum(["reps", "s"]).default("reps"),
+    aCocher: z.boolean().default(false),
+  })
+  .refine((e) => e.aCocher || e.primaires.length > 0, { message: "Au moins un muscle principal", path: ["primaires"] });
 
 export const exercicesPersoSchema = z.array(exercicePersoSchema).max(PROGRAMME_PERSO.EXERCICES_MAX);
 
