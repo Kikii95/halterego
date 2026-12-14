@@ -6,7 +6,7 @@ import { libelleSemaine, libelleRepere, libelleZone, type Repere } from "./echel
 
 export function TableauMuscles({ semaines, repere }: { semaines: readonly SemaineSuivi[]; repere: Repere }) {
   return (
-    <section className="surface suivi-bloc" data-lueur aria-labelledby="suivi-muscles">
+    <section className="surface suivi-bloc suivi-bloc--muscles" data-lueur aria-labelledby="suivi-muscles">
       <h2 id="suivi-muscles" className="libelle m-0">
         Séries par muscle et par semaine
       </h2>

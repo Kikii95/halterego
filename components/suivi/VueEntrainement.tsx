@@ -33,11 +33,9 @@ export function VueEntrainement({ vue }: { vue: SuiviSeances }) {
           }
         />
       ) : (
-        <div className="suivi">
-          <div className="suivi__colonne">
-            <SemaineCourante semaine={courante} repere={vue.repereSeries} />
-            <SemainesPassees semaines={vue.semaines} />
-          </div>
+        <div className="suivi suivi--entrainement">
+          <SemaineCourante semaine={courante} repere={vue.repereSeries} />
+          <SemainesPassees semaines={vue.semaines} />
           <TableauMuscles semaines={vue.semaines} repere={vue.repereSeries} />
         </div>
       )}

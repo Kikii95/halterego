@@ -9,7 +9,7 @@ export function SemainesPassees({ semaines }: { semaines: readonly SemaineSuivi[
   const { tenues, finies } = semainesTenues(semaines);
   const prevues = semaines[0]?.prevues ?? 0;
   return (
-    <section className="surface suivi-bloc" data-lueur aria-labelledby="suivi-semaines">
+    <section className="surface suivi-bloc suivi-bloc--passees" data-lueur aria-labelledby="suivi-semaines">
       <div className="suivi-bloc__tete">
         <h2 id="suivi-semaines" className="libelle m-0">
           {semaines.length} semaines

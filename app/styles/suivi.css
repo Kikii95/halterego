@@ -8,6 +8,12 @@
 .suivi > * { min-width: 0; }
 @media (min-width: 64em) {
   .suivi { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); column-gap: clamp(1.5rem, 3vw, 4rem); align-items: start; }
+  /* Entraînement : la semaine et le tableau côte à côte, les semaines passées en dessous sur toute la largeur
+     (au lieu d'une colonne de droite vide sous le tableau). */
+  .suivi--entrainement { grid-template-areas: "courante muscles" "passees passees"; }
+  .suivi-bloc--courante { grid-area: courante; }
+  .suivi-bloc--muscles { grid-area: muscles; }
+  .suivi-bloc--passees { grid-area: passees; }
 }
 
 .suivi-bloc { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; padding: clamp(1rem, 2.5vw, 1.5rem); min-width: 0; container-type: inline-size; }
@@ -109,7 +115,7 @@
 }
 
 /* ---------- Tableaux : les chiffres sont là, le dessin les résume ---------- */
-.suivi-defile { overflow-x: auto; max-width: 100%; border-radius: var(--rayon-petit); }
+.suivi-defile { position: relative; overflow-x: auto; max-width: 100%; border-radius: var(--rayon-petit); }
 .suivi-table { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
 .suivi-table th, .suivi-table td { padding: 0.625rem 0.5rem; text-align: right; font-weight: 400; border-bottom: 1px solid var(--filet); white-space: nowrap; vertical-align: middle; }
 .suivi-table thead th { white-space: normal; vertical-align: bottom; font-family: var(--font-chiffre); font-size: 0.6875rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--texte-3); }
