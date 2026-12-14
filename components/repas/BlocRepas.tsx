@@ -5,8 +5,7 @@ import { Picto } from "@/components/signature/Picto";
 import { LIBELLE_REPAS, apportsLigne, somme, type LigneJournal, type Repas } from "@/lib/foods";
 import { nombre } from "@/lib/nutrition";
 import type { ApercuHier } from "@/lib/server/services/journal.service";
-import { LigneRepas } from "./LigneRepas";
-import type { RepasLibreEnvoye } from "./repas-libre";
+import { LigneRepas, type GestesLigne } from "./LigneRepas";
 
 // Un repas de la journée : ses lignes « nom — g — kcal », touchables pour corriger ; vide, il propose « comme hier ».
 // Chaque ligne porte en fond sa part des kcal du repas (un trait qui se remplit), pour voir d'un coup d'œil ce qui pèse.
@@ -16,14 +15,16 @@ interface BlocRepasProps {
   lignes: LigneJournal[];
   hier: ApercuHier;
   actif: boolean;
-  onActiver: () => void;
-  onCopierHier: () => void;
-  onModifier: (id: string, quantiteG: number) => void;
-  onModifierLibre: (id: string, saisie: RepasLibreEnvoye) => void;
-  onSupprimer: (ligne: LigneJournal) => void;
+  gestes: GestesBloc;
 }
 
-export function BlocRepas({ repas, lignes, hier, actif, onActiver, onCopierHier, onModifier, onModifierLibre, onSupprimer }: BlocRepasProps) {
+export interface GestesBloc extends GestesLigne {
+  onActiver: () => void;
+  onCopierHier: () => void;
+}
+
+export function BlocRepas({ repas, lignes, hier, actif, gestes }: BlocRepasProps) {
+  const { onActiver, onCopierHier, ...gestesLigne } = gestes;
   const [edition, setEdition] = useState<string | null>(null);
   const kcal = somme(lignes.map(apportsLigne)).kcal;
   return (
@@ -44,9 +45,7 @@ export function BlocRepas({ repas, lignes, hier, actif, onActiver, onCopierHier,
                 edition={edition === l.id}
                 onOuvrir={() => setEdition(l.id)}
                 onFermer={() => setEdition(null)}
-                onModifier={onModifier}
-                onModifierLibre={onModifierLibre}
-                onSupprimer={onSupprimer}
+                gestes={gestesLigne}
               />
             </li>
           ))}

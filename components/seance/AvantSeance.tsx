@@ -14,8 +14,8 @@ interface AvantSeanceProps {
   programmeNom: string;
   dureeMin: number;
   exercices: ExercicePlan[];
-  date: string;
-  aujourdHui: string;
+  // Le jour de la séance et le jour d'aujourd'hui, AAAA-MM-JJ du fuseau du compte.
+  jour: { date: string; aujourdHui: string };
   onCommencer: () => void;
   // La bande de la semaine, sous le titre.
   bande?: ReactNode;
@@ -34,7 +34,7 @@ function FicheSeance({ exercices, dureeMin }: { exercices: ExercicePlan[]; duree
   );
 }
 
-export function AvantSeance({ titre, programmeNom, dureeMin, exercices, date, aujourdHui, onCommencer, bande }: AvantSeanceProps) {
+export function AvantSeance({ titre, programmeNom, dureeMin, exercices, jour, onCommencer, bande }: AvantSeanceProps) {
   return (
     <div className="avant cascade">
       <header className="avant__tete entete-ecran">
@@ -51,7 +51,7 @@ export function AvantSeance({ titre, programmeNom, dureeMin, exercices, date, au
         </div>
         <hr className="filet entete-ecran__filet" />
         {bande}
-        <ChoixDate date={date} aujourdHui={aujourdHui} />
+        <ChoixDate date={jour.date} aujourdHui={jour.aujourdHui} />
       </header>
       <ol className="surface avant__liste" data-lueur>
         {etapesDeSeance(exercices).map((etape) => (
