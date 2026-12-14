@@ -240,9 +240,25 @@ export async function toutPourExport(accountId: string, database: DB = defaultDb
   return { programme, seances, series };
 }
 
+// Les séances d'un programme commencées dans [depuis, avant[, les plus récentes d'abord : le jour du compte se juge dans le service.
+export async function seancesDuProgrammeEntre(
+  accountId: string,
+  programmeId: string,
+  depuis: Date,
+  avant: Date,
+  database: DB = defaultDb,
+): Promise<SeanceRecord[]> {
+  return database
+    .select()
+    .from(seance)
+    .where(and(eq(seance.accountId, accountId), eq(seance.programmeId, programmeId), gte(seance.debutA, depuis), lt(seance.debutA, avant)))
+    .orderBy(desc(seance.debutA), desc(seance.id));
+}
+
 export const seanceRepository = {
   debutsDepuis,
   seancesEntre,
+  seancesDuProgrammeEntre,
   findProgramme,
   choisirProgramme,
   findSeance,
