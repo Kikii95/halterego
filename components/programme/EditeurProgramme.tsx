@@ -52,10 +52,10 @@ export function EditeurProgramme({ initial, exercices, idsPris }: EditeurProgram
   return (
     <form className="editeur" noValidate onSubmit={(ev) => { ev.preventDefault(); enregistrer(); }} aria-busy={enCours}>
       <section className="surface groupe" data-lueur>
-        <ChampTexte id="prog-nom" label="Nom du programme" value={forme.nom} onChange={(nom) => e.majProgramme({ nom })} required maxLength={PROGRAMME_PERSO.NOM_MAX} />
-        <ChampLong id="prog-description" label="Description" value={forme.description} onChange={(description) => e.majProgramme({ description })} maxLength={PROGRAMME_PERSO.DESCRIPTION_MAX} aide="Facultative : à quoi il sert, pour qui." />
+        <ChampTexte id="prog-nom" label="Nom du programme" value={forme.nom} onChange={(nom) => e.majProgramme({ nom })} saisie={{ required: true, maxLength: PROGRAMME_PERSO.NOM_MAX }} />
+        <ChampLong id="prog-description" label="Description" value={forme.description} onChange={(description) => e.majProgramme({ description })} saisie={{ aide: "Facultative : à quoi il sert, pour qui.", maxLength: PROGRAMME_PERSO.DESCRIPTION_MAX }} />
         <div className="groupe__champs">
-          <ChampTexte id="prog-rythme" label="Séances par semaine" value={forme.seancesParSemaine} onChange={(seancesParSemaine) => e.majProgramme({ seancesParSemaine })} nombre aide="6 séances pour 3 journées : chaque journée est faite deux fois par semaine." />
+          <ChampTexte id="prog-rythme" label="Séances par semaine" value={forme.seancesParSemaine} onChange={(seancesParSemaine) => e.majProgramme({ seancesParSemaine })} saisie={{ aide: "6 séances pour 3 journées : chaque journée est faite deux fois par semaine.", nombre: true }} />
         </div>
       </section>
       <div className="editeur__jours">

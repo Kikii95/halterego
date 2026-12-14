@@ -1,5 +1,7 @@
-import type { BilanRecord } from "@/db/schema";
 import { jourCourt, nombre } from "@/lib/nutrition";
+import type { VueBilan } from "@/lib/server/services/bilan.service";
+
+type BilanRecord = VueBilan["historique"][number];
 
 // Les bilans passés, du plus récent au plus ancien : tendance, dépense retenue, cible.
 

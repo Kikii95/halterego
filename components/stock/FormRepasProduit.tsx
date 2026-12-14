@@ -5,7 +5,7 @@ import { lireDecimal } from "@/components/shared/lire-decimal";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import type { ProduitStockRecord } from "@/db/schema";
+import type { ProduitStock } from "@/lib/server/services/stock.service";
 import { LIBELLE_REPAS, REPAS, type Repas } from "@/lib/foods";
 import { apercuRepas, lectureApercu, quantiteProposee, uniteDeQuantite } from "./stock-ecran";
 
@@ -13,7 +13,7 @@ import { apercuRepas, lectureApercu, quantiteProposee, uniteDeQuantite } from ".
 // calculé comme à l'écriture. La ligne rejoint le journal d'aujourd'hui.
 
 interface FormRepasProduitProps {
-  produit: ProduitStockRecord;
+  produit: ProduitStock;
   repasPropose: Repas;
   enCours: boolean;
   onAjouter: (quantite: number, repas: Repas) => void;

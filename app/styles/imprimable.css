@@ -17,7 +17,7 @@
 .feuille h2 { font-size: 1.25rem; font-weight: 600; }
 .feuille h3 { font-size: 1.0625rem; font-weight: 600; }
 .feuille a { color: var(--encre); text-decoration: underline; text-underline-offset: 0.2em; }
-.feuille em { font-style: normal; font-family: var(--font-mono, monospace); font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--encre-douce); margin-right: 0.375rem; }
+.feuille em { font-style: normal; font-family: var(--font-chiffre, monospace); font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--encre-douce); margin-right: 0.375rem; }
 
 .feuille__tete { display: flex; align-items: center; gap: 0.625rem; padding-bottom: 0.5rem; border-bottom: 1px solid var(--encre); }
 .feuille__embleme { width: 1.75rem; height: 1.75rem; }
@@ -26,7 +26,7 @@
 .feuille__embleme g { fill: var(--encre); }
 .feuille__embleme circle { fill: var(--encre); filter: none !important; }
 .feuille__marque { font-weight: 600; letter-spacing: -0.02em; }
-.feuille__meta, .feuille__etiquette { font-family: var(--font-mono, monospace); font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--encre-douce); }
+.feuille__meta, .feuille__etiquette { font-family: var(--font-chiffre, monospace); font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--encre-douce); }
 
 .feuille__bloc { display: grid; gap: 0.5rem; padding-top: 0.75rem; border-top: 1px solid var(--trait); break-inside: avoid; }
 .feuille__conseil { padding: 0.875rem; border: 1px solid var(--encre); }
@@ -34,7 +34,7 @@
 .feuille__exos { list-style: none; padding-left: 0; gap: 0.75rem; }
 .feuille__exo { display: grid; gap: 0.125rem; break-inside: avoid; }
 .feuille__exo-tete { display: flex; gap: 0.625rem; align-items: baseline; }
-.feuille__numero, .feuille__mesures { font-family: var(--font-mono, monospace); font-variant-numeric: tabular-nums; }
+.feuille__numero, .feuille__mesures { font-family: var(--font-chiffre, monospace); font-variant-numeric: tabular-nums; }
 .feuille__mesures { font-size: 0.9375rem; color: var(--encre-douce); }
 .feuille__question { display: grid; gap: 0.125rem; break-inside: avoid; }
 .feuille__question + .feuille__question { margin-top: 0.5rem; }

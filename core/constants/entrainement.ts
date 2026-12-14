@@ -24,8 +24,6 @@ export const ENTRAINEMENT = {
   HISTORIQUE_SERIES_MAX: 500,
   HISTORIQUE_SEANCES_PAGE: 30,
   VIBRATION_FIN_REPOS_MS: 30,
-  // Une séance supprimée reste annulable le temps de l'annonce.
-  ANNULER_SUPPRESSION_MS: 8000,
   // Plateau (règle maison, réglable) : séances d'affilée sans gain de charge, de reps ni d'e1RM.
   PLATEAU_SEANCES: 3,
   // Séance allégée après un plateau : charge × 0,9 arrondie au pas, puis la double progression reprend.

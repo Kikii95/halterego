@@ -33,8 +33,7 @@ export function Carnet({ init, titre, programmeNom, dureeMin, bande }: CarnetPro
         programmeNom={programmeNom}
         dureeMin={dureeMin}
         exercices={init.exercices}
-        date={init.date}
-        aujourdHui={init.aujourdHui}
+        jour={{ date: init.date, aujourdHui: init.aujourdHui }}
         onCommencer={c.commencer}
         bande={bande}
       />

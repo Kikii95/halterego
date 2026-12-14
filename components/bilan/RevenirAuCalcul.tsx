@@ -4,6 +4,7 @@ import { useTransition } from "react";
 import { toast } from "sonner";
 import { reglerCibleAction, revenirAuCalculAction } from "@/app/(app)/bilan/actions";
 import { Button } from "@/components/ui/button";
+import { TOAST } from "@/core/constants";
 import type { ReglageCible } from "@/lib/nutrition";
 
 // Le seul geste qui retire la cible réglée à la main : la cible redevient celle du calcul. L'annulation, dans le toast,
@@ -21,7 +22,7 @@ export function RevenirAuCalcul({ reglage }: { reglage: ReglageCible }) {
     demarrer(async () => {
       const r = await revenirAuCalculAction();
       if (!r.ok) return void toast.error(r.error ?? "Échec");
-      toast("Cible de nouveau calculée", { action: { label: "Annuler", onClick: () => void remettre() } });
+      toast("Cible de nouveau calculée", { duration: TOAST.ANNULER_MS, action: { label: "Annuler", onClick: () => void remettre() } });
     });
 
   return (

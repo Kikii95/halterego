@@ -9,6 +9,7 @@ export function deplacer<T>(liste: readonly T[], index: number, sens: -1 | 1): T
   if (index < 0 || index >= liste.length || cible < 0 || cible >= liste.length) return [...liste];
   const copie = [...liste];
   const [element] = copie.splice(index, 1);
+  // L'index est borné plus haut : splice rend bien un élément, même si T admet undefined.
   copie.splice(cible, 0, element as T);
   return copie;
 }

@@ -13,18 +13,23 @@ const { MIN, MAX } = ENTRAINEMENT.VOLUME_CIBLE_SERIES;
 const ECHELLE_SERIES = MAX + MIN / 2;
 const MUSCLES_SUIVIS: Muscle[] = ["pectoraux", "dos", "epaules", "quadriceps", "ischios", "fessiers", "biceps", "triceps"];
 
+export interface EtatCarte {
+  actif: boolean;
+  personnel: boolean;
+  occupe: boolean;
+}
+
 interface CarteProgrammeProps {
   programme: Programme;
   exercices: readonly Exercice[];
   catalogue: CatalogueExercices;
-  actif: boolean;
-  personnel: boolean;
-  occupe: boolean;
+  etat: EtatCarte;
   onUtiliser: () => void;
   onSupprimer: () => void;
 }
 
-export function CarteProgramme({ programme, exercices, catalogue, actif, personnel, occupe, onUtiliser, onSupprimer }: CarteProgrammeProps) {
+export function CarteProgramme({ programme, exercices, catalogue, etat, onUtiliser, onSupprimer }: CarteProgrammeProps) {
+  const { actif, personnel, occupe } = etat;
   const volume = volumeHebdo(programme, catalogue);
   return (
     <article className={`surface programme${actif ? " programme--actif" : ""}`} data-lueur>

@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { toast } from "sonner";
-import { ENTRAINEMENT } from "@/core/constants";
+import { TOAST } from "@/core/constants";
 import type { Exercice } from "@/lib/training";
 import { deplacer, inserer, retirer } from "./editeur-ordre";
 import { creneauNeuf, jourNeuf, type CreneauForme, type JourForme, type ProgrammeForme } from "./editeur-forme";
@@ -21,7 +21,7 @@ const avecCreneaux = (j: JourForme, creneaux: CreneauForme[]): JourForme => ({ .
 export function useEditeurProgramme(initial: ProgrammeForme, exercices: readonly Exercice[]) {
   const [forme, setForme] = useState(initial);
   const annonce = (texte: string, annuler: () => void) =>
-    toast(texte, { duration: ENTRAINEMENT.ANNULER_SUPPRESSION_MS, action: { label: "Annuler", onClick: annuler } });
+    toast(texte, { duration: TOAST.ANNULER_MS, action: { label: "Annuler", onClick: annuler } });
 
   const majProgramme = (patch: Partial<Omit<ProgrammeForme, "jours">>) => setForme((f) => ({ ...f, ...patch }));
   const majJour = (cle: string, patch: Partial<Omit<JourForme, "creneaux">>) => setForme((f) => surJour(f, cle, (j) => ({ ...j, ...patch })));

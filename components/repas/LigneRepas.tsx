@@ -15,12 +15,17 @@ interface LigneRepasProps {
   edition: boolean;
   onOuvrir: () => void;
   onFermer: () => void;
+  gestes: GestesLigne;
+}
+
+export interface GestesLigne {
   onModifier: (id: string, quantiteG: number) => void;
   onModifierLibre: (id: string, saisie: RepasLibreEnvoye) => void;
   onSupprimer: (ligne: LigneJournal) => void;
 }
 
-export function LigneRepas({ ligne, kcalRepas, edition, onOuvrir, onFermer, onModifier, onModifierLibre, onSupprimer }: LigneRepasProps) {
+export function LigneRepas({ ligne, kcalRepas, edition, onOuvrir, onFermer, gestes }: LigneRepasProps) {
+  const { onModifier, onModifierLibre, onSupprimer } = gestes;
   const kcal = apportsLigne(ligne).kcal;
   const retirer = () => {
     onFermer();

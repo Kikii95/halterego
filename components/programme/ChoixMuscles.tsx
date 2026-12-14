@@ -2,6 +2,7 @@ import { LIBELLE_MUSCLE, type Muscle } from "@/lib/training";
 
 // Des pastilles à bascule : un muscle allumé est retenu. Un groupe nommé pour le lecteur d'écran.
 
+// Object.keys perd la clé littérale : les clés de LIBELLE_MUSCLE sont exactement les muscles.
 const MUSCLES = Object.keys(LIBELLE_MUSCLE) as Muscle[];
 
 interface ChoixMusclesProps {

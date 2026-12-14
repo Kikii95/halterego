@@ -64,11 +64,13 @@ export function JournalRepas({ journee, alimentInitial = null }: { journee: Jour
               lignes={groupes[r]}
               hier={journee.hier[r]}
               actif={r === j.repas}
-              onActiver={() => j.setRepas(r)}
-              onCopierHier={() => j.copierHier(r)}
-              onModifier={j.modifier}
-              onModifierLibre={j.modifierLibre}
-              onSupprimer={j.supprimer}
+              gestes={{
+                onActiver: () => j.setRepas(r),
+                onCopierHier: () => j.copierHier(r),
+                onModifier: j.modifier,
+                onModifierLibre: j.modifierLibre,
+                onSupprimer: j.supprimer,
+              }}
             />
           ))}
         </div>

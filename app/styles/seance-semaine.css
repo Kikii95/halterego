@@ -23,7 +23,7 @@
 .jour__numero { font-family: var(--font-texte); font-weight: 300; font-size: 1.3125rem; line-height: 1; word-spacing: 0; }
 .jour__nom { display: none; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.75rem; color: var(--texte-3); }
 .jour--aujourdhui { border-color: var(--signal-bord); background: var(--surface); }
-.jour--aujourdhui::after { content: ""; position: absolute; inset: -1px 15% auto; height: 1px; background: var(--signal); opacity: 0.7; box-shadow: 0 0 0.5rem rgb(198 242 78 / 0.3); }
+.jour--aujourdhui::after { content: ""; position: absolute; inset: -1px 15% auto; height: 1px; background: var(--signal); opacity: 0.7; box-shadow: var(--lueur); }
 .jour--aujourdhui .libelle { color: var(--signal-texte); }
 .jour--affiche:not(.jour--aujourdhui) { border-color: var(--graduation-forte); }
 .jour[aria-expanded="true"] { background: var(--surface-haute); border-color: var(--contour); }

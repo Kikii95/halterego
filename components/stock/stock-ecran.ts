@@ -1,6 +1,6 @@
 import { lireDecimal } from "@/components/shared/lire-decimal";
 import { STOCK, STOCK_ECRAN } from "@/core/constants";
-import type { ProduitStockRecord } from "@/db/schema";
+import type { ProduitStock } from "@/lib/server/services/stock.service";
 import { mots, normaliser } from "@/lib/foods";
 import { ligneDepuisStock, nombre, type LigneRepasStock } from "@/lib/nutrition";
 import type { GroupeStock } from "@/lib/server/services/stock.service";
@@ -32,7 +32,7 @@ const MANQUE = {
 const dansLaListe = (categorie: string): boolean => STOCK.CATEGORIES.some((c) => c === categorie);
 
 // Une catégorie venue d'un import n'est pas dans la liste : la saisie en demande une de la liste, le défaut la remplace.
-export function brouillonDepuisProduit(p: ProduitStockRecord): BrouillonProduit {
+export function brouillonDepuisProduit(p: ProduitStock): BrouillonProduit {
   return {
     nom: p.nom,
     quantite: p.quantite,
@@ -61,7 +61,7 @@ export const libelleEnergie = (unite: string): string => (unite.trim() ? `kcal p
 
 export const libelleProteines = (unite: string): string => (unite.trim() ? `Protéines par ${unite.trim()}` : `Protéines pour ${STOCK.BASE_G} ${STOCK.UNITE_MASSE}`);
 
-export function valeursProduit(p: Pick<ProduitStockRecord, "kcal" | "proteines" | "unite">): string {
+export function valeursProduit(p: Pick<ProduitStock, "kcal" | "proteines" | "unite">): string {
   return `${nombre(p.kcal)} kcal · ${nombre(p.proteines, STOCK.DECIMALES_PROTEINES)} g de protéines / ${baseDuProduit(p.unite)}`;
 }
 
@@ -89,7 +89,7 @@ export const quantiteProposee = (unite: string | null): string => String(unite?.
 export const uniteDeQuantite = (unite: string | null): string => (unite?.trim() ? unite.trim() : STOCK.UNITE_MASSE);
 
 // Ce que la quantité tapée apporte, calculé par le moteur du stock ; null tant que ce n'est pas un nombre positif.
-export function apercuRepas(p: Pick<ProduitStockRecord, "nom" | "kcal" | "proteines" | "unite">, texte: string): LigneRepasStock | null {
+export function apercuRepas(p: Pick<ProduitStock, "nom" | "kcal" | "proteines" | "unite">, texte: string): LigneRepasStock | null {
   const quantite = lireDecimal(texte);
   return quantite == null ? null : ligneDepuisStock(p, quantite);
 }
