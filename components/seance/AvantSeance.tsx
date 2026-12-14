@@ -1,7 +1,9 @@
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { nombre } from "@/lib/nutrition";
-import type { ExercicePlan } from "@/lib/training";
+import { etapesDeSeance, type ExercicePlan } from "@/lib/training";
+import { ChoixDate } from "./ChoixDate";
+import { LigneAvant } from "./LigneAvant";
 
 // Avant de commencer : la séance du jour, chaque exercice avec sa consigne et sa charge proposée.
 
@@ -10,16 +12,15 @@ interface AvantSeanceProps {
   programmeNom: string;
   dureeMin: number;
   exercices: ExercicePlan[];
+  date: string;
+  aujourdHui: string;
   onCommencer: () => void;
 }
-
-const objectif = (e: ExercicePlan) =>
-  e.proposition.chargeKg == null ? `à choisir × ${e.proposition.repsCible}` : `${nombre(e.proposition.chargeKg, 2)} × ${e.proposition.repsCible}`;
 
 // La fiche de la séance (DA v2) : séries, durée et volume prévus, lus avant de commencer.
 function FicheSeance({ exercices, dureeMin }: { exercices: ExercicePlan[]; dureeMin: number }) {
   const series = exercices.reduce((n, e) => n + e.series, 0);
-  const volume = exercices.reduce((kg, e) => kg + (e.proposition.chargeKg ?? 0) * e.proposition.repsCible * e.series, 0);
+  const volume = exercices.reduce((kg, e) => kg + (e.unite === "s" ? 0 : (e.proposition.chargeKg ?? 0) * e.proposition.repsCible * e.series), 0);
   return (
     <dl className="surface avant__fiche" data-lueur>
       <div><dt className="libelle">Séries</dt><dd className="grand-chiffre">{series}</dd></div>
@@ -29,7 +30,7 @@ function FicheSeance({ exercices, dureeMin }: { exercices: ExercicePlan[]; duree
   );
 }
 
-export function AvantSeance({ titre, programmeNom, dureeMin, exercices, onCommencer }: AvantSeanceProps) {
+export function AvantSeance({ titre, programmeNom, dureeMin, exercices, date, aujourdHui, onCommencer }: AvantSeanceProps) {
   return (
     <div className="avant cascade">
       <header className="avant__tete entete-ecran">
@@ -44,17 +45,18 @@ export function AvantSeance({ titre, programmeNom, dureeMin, exercices, onCommen
         </nav>
         </div>
         <hr className="filet entete-ecran__filet" />
+        <ChoixDate date={date} aujourdHui={aujourdHui} />
       </header>
       <ol className="surface avant__liste" data-lueur>
-        {exercices.map((e) => (
-          <li key={e.position} className="avant__ligne">
-            <span className="avant__rang chiffre">{e.position + 1}</span>
-            <span className="avant__nom">
-              {e.nom}
-              {e.proposition.motif === "allege" ? <span className="avant__allege"> · séance allégée (plateau)</span> : null}
-            </span>
-            <span className="avant__consigne chiffre">{e.series} × {e.repsMin}–{e.repsMax}</span>
-            <span className={`avant__objectif chiffre${e.proposition.motif === "monte" ? " avant__objectif--monte" : ""}`}>{objectif(e)}</span>
+        {etapesDeSeance(exercices).map((etape) => (
+          <li key={etape.cle} className="avant__etape">
+            {etape.nouvelleZone && etape.zone ? <span className="libelle avant__zone">{etape.zone}</span> : null}
+            {etape.superset ? <span className="libelle avant__superset">Superset · enchaîne les deux, repos après le duo</span> : null}
+            <ol className="avant__groupe">
+              {etape.exercices.map((item) => (
+                <LigneAvant key={item.exercice.position} item={item} />
+              ))}
+            </ol>
           </li>
         ))}
       </ol>

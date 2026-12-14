@@ -32,14 +32,14 @@ const valider = (e: EtatCarnet, c: number, r: number) => carnet(e, { type: "vali
 
 describe("carnet de séance", () => {
   it("préremplit la première série avec la charge proposée (barre vide)", () => {
-    expect(serieAFaire(etatInitial(PLAN))).toEqual({ numero: 1, chargeKg: 20, reps: 6 });
+    expect(serieAFaire(etatInitial(PLAN))).toMatchObject({ numero: 1, chargeKg: 20, reps: 6 });
   });
 
   it("valider lance le repos de l'exercice, puis passe au suivant quand ses séries sont faites", () => {
     let e = carnet(etatInitial(PLAN), { type: "commencer", seanceId: "s", debutA: "x" });
     e = valider(e, 60, 8);
     expect(e.repos).toEqual({ finA: T0 + 180_000, totalS: 180 });
-    expect(serieAFaire(e)).toEqual({ numero: 2, chargeKg: 60, reps: 6 });
+    expect(serieAFaire(e)).toMatchObject({ numero: 2, chargeKg: 60, reps: 6 });
     e = valider(carnet(e, { type: "finRepos" }), 60, 7);
     expect(e.courant).toBe(1);
     e = valider(e, 12, 12);

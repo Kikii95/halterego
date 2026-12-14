@@ -20,7 +20,7 @@ const serieDetailSchema = z.object({
   position: z.number().int().min(0).max(SAISIE_SEANCE.POSITION_MAX),
   numero: z.number().int().min(1).max(SAISIE_SEANCE.SERIES_MAX),
   chargeKg: z.number().min(0).max(SAISIE_SEANCE.CHARGE_MAX_KG),
-  reps: z.number().int().min(0).max(SAISIE_SEANCE.REPS_MAX),
+  reps: z.number().int().min(0).max(SAISIE_SEANCE.DUREE_MAX_S),
   faiteA: instant,
 });
 

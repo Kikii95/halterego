@@ -4,8 +4,9 @@ import { useState } from "react";
 import { CalculDeplie } from "@/components/signature/CalculDeplie";
 import { PlanDeCharge } from "@/components/signature/PlanDeCharge";
 import { Button } from "@/components/ui/button";
+import { MinuterieDuree } from "./MinuterieDuree";
 import { Pas } from "./Pas";
-import { SAISIE_SEANCE } from "@/core/constants";
+import { ENTRAINEMENT, SAISIE_SEANCE } from "@/core/constants";
 import { nombre } from "@/lib/nutrition";
 import { LIBELLE_CHARGE, SOURCE_PROGRESSION, disquesParCote, type ExercicePlan } from "@/lib/training";
 
@@ -17,26 +18,37 @@ interface EditeurSerieProps {
   numero: number;
   initial: { chargeKg: number; reps: number };
   correction: boolean;
+  // Dans un superset, l'éditeur nomme l'exercice dont c'est le tour.
+  nomme?: boolean;
   onValider: (chargeKg: number, reps: number) => void;
   onAnnuler: () => void;
 }
 
-export function EditeurSerie({ exercice, numero, initial, correction, onValider, onAnnuler }: EditeurSerieProps) {
+export function EditeurSerie({ exercice, numero, initial, correction, nomme = false, onValider, onAnnuler }: EditeurSerieProps) {
   const [charge, setCharge] = useState(initial.chargeKg);
   const [reps, setReps] = useState(initial.reps);
   const barre = exercice.materiel === "barre";
   const { parCote } = disquesParCote(charge);
   const p = exercice.proposition;
+  const duree = exercice.unite === "s";
   return (
     <section className="surface editeur" data-lueur aria-label={correction ? `Corriger la série ${numero}` : `Série ${numero}`}>
       <div className="editeur__tete">
-        <span className="libelle">{correction ? `Correction · série ${numero}` : `Série ${numero} sur ${exercice.series}`}</span>
+        <span className="libelle">
+          {nomme ? `${exercice.nom} · ` : ""}
+          {correction ? `Correction · série ${numero}` : `Série ${numero} sur ${exercice.series}`}
+        </span>
         <span className="libelle">{LIBELLE_CHARGE[exercice.materiel]}</span>
       </div>
       <div className="editeur__reglages">
         <Pas libelle="Charge" valeur={charge} pas={exercice.incrementKg} min={0} max={SAISIE_SEANCE.CHARGE_MAX_KG} unite="kg" onChange={setCharge} />
-        <Pas libelle="Reps" valeur={reps} pas={1} min={0} max={SAISIE_SEANCE.REPS_MAX} unite="reps" onChange={setReps} />
+        {duree ? (
+          <Pas libelle="Durée" valeur={reps} pas={ENTRAINEMENT.PAS_DUREE_S} min={0} max={SAISIE_SEANCE.DUREE_MAX_S} unite="s" onChange={setReps} />
+        ) : (
+          <Pas libelle="Reps" valeur={reps} pas={1} min={0} max={SAISIE_SEANCE.REPS_MAX} unite="reps" onChange={setReps} />
+        )}
       </div>
+      {duree ? <MinuterieDuree cibleS={reps} onMesure={setReps} /> : null}
       {barre ? (
         <>
           <PlanDeCharge charge={charge} />
@@ -55,7 +67,7 @@ export function EditeurSerie({ exercice, numero, initial, correction, onValider,
       </div>
       {correction ? null : (
         <CalculDeplie
-          valeur={<span className="editeur__objectif">Objectif {p.chargeKg == null ? "" : `${nombre(p.chargeKg, 2)} kg × `}{p.repsCible}</span>}
+          valeur={<span className="editeur__objectif">Objectif {duree ? `${p.repsCible} s` : `${p.chargeKg == null ? "" : `${nombre(p.chargeKg, 2)} kg × `}${p.repsCible}`}</span>}
           lignes={p.etapes}
           source={SOURCE_PROGRESSION}
         />

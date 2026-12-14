@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { BilanDetail } from "@/components/seance/BilanFin";
 import { PageHeader } from "@/components/shared/PageHeader";
+import { SuppressionSeance } from "@/components/seance/SuppressionSeance";
 import { getAccountTimezone, requireAccountId } from "@/lib/server/current-user";
 import { getDetailSeance } from "@/lib/server/services/seance.service";
 
@@ -19,7 +20,10 @@ export default async function DetailSeancePage({ params }: { params: Promise<{ i
   return (
     <div className="grid gap-6 cascade">
       <PageHeader title={detail.nom} description={`${date} · ${detail.bilan.dureeMin} min`} />
-      <BilanDetail bilan={detail.bilan} />
+      <BilanDetail bilan={detail.bilan} notes={detail.notes} />
+      <div className="seance-detail__actions">
+        <SuppressionSeance seanceId={detail.id} nom={detail.nom} apres="/seance/historique" />
+      </div>
     </div>
   );
 }

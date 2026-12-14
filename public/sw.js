@@ -88,7 +88,7 @@ self.addEventListener("notificationclick", (event) => {
 const OFFLINE_DB = "halterego-offline";
 const OFFLINE_STORE = "writes";
 const SYNC_TAG = "sync-writes";
-const REPLAY_ENDPOINTS = ["/api/seance/serie", "/api/seance/serie/supprimer", "/api/seance/terminer"];
+const REPLAY_ENDPOINTS = ["/api/seance/serie", "/api/seance/serie/supprimer", "/api/seance/terminer", "/api/seance/notes"];
 
 function offlineDb() {
   return new Promise((resolve, reject) => {

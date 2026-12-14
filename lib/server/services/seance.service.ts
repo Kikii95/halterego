@@ -3,9 +3,9 @@ import { AppError } from "@/core/errors";
 import type { SeanceRecord, SerieRecord } from "@/db/schema";
 import {
   bilanSeance,
+  decrireBilan,
   dureeEstimeeMin,
   dureeMin,
-  exercice,
   jourDe,
   meilleureE1rm,
   numeroJourSemaine,
@@ -14,6 +14,7 @@ import {
   uniteDe,
   type Bilan,
   type CatalogueExercices,
+  type DescriptionLigne,
   type ExercicePlan,
   type HistoriqueExercice,
   type JourProgramme,
@@ -35,6 +36,7 @@ import { catalogueDuCompte, lire, programmeDuCompte, programmesDuCompte } from "
 export interface SeanceEnCours {
   id: string;
   debutA: string;
+  notes: string | null;
   series: SerieCarnet[];
 }
 
@@ -105,7 +107,7 @@ async function seanceEnCours(accountId: string, maintenant: Date) {
   if (maintenant.getTime() - derniereA > limite) return { derniere, enCours: null };
   return {
     derniere,
-    enCours: { id: derniere.id, debutA: derniere.debutA.toISOString(), series: series.map(versCarnet) },
+    enCours: { id: derniere.id, debutA: derniere.debutA.toISOString(), notes: derniere.notes, series: series.map(versCarnet) },
   };
 }
 
@@ -172,11 +174,19 @@ export interface ResumeHistorique {
   dureeMin: number;
   nbSeries: number;
   tonnageKg: number;
+  // Début des notes de la séance (null sans note) et nombre de supersets de sa journée.
+  notes: string | null;
+  supersets: number;
 }
 
 function nomSeance(prog: Programme | undefined, jourId: string): string {
   const jour = prog ? jourDe(prog, jourId) : undefined;
   return jour && prog ? `${prog.nom} · ${jour.nom}` : "Séance";
+}
+
+function supersetsDe(prog: Programme | undefined, jourId: string): number {
+  const jour = prog ? jourDe(prog, jourId) : undefined;
+  return jour?.creneaux.filter((c) => c.superset === "A").length ?? 0;
 }
 
 type LigneHistorique = Awaited<ReturnType<typeof seanceRepository.listerSeances>>[number];
@@ -191,6 +201,8 @@ function versResume(ligne: LigneHistorique, parId: Map<string, Programme>): Resu
     dureeMin: dureeMin(s.debutA.toISOString(), fin ? fin.toISOString() : null, []),
     nbSeries,
     tonnageKg,
+    notes: s.notes?.trim() ? s.notes : null,
+    supersets: supersetsDe(parId.get(s.programmeId), s.jourId),
   };
 }
 
@@ -235,14 +247,18 @@ export interface DetailSeance {
   bilan: Bilan;
 }
 
-// Le nom d'un exercice vient du catalogue du compte ; une case à cocher et un exercice en secondes n'ont pas de record.
-function bilanDuCompte(bilan: Bilan, catalogue: CatalogueExercices): Bilan {
-  const lignes = bilan.lignes.map((l) => {
-    const ex = exercice(l.exerciceId, catalogue);
-    const sansRecord = !ex || ex.aCocher || uniteDe(ex) === "s";
-    return { ...l, nom: ex?.nom ?? l.nom, record: sansRecord ? false : l.record };
-  });
-  return { ...bilan, lignes, records: lignes.filter((l) => l.record).length };
+// Ce que l'écran sait de chaque exercice fait : nom et nature (catalogue du compte), rôle dans un superset (journée du programme).
+function descriptions(catalogue: CatalogueExercices, jour: JourProgramme | undefined): Map<string, DescriptionLigne> {
+  const supersets = new Map<string, "A" | "B">();
+  for (const c of jour?.creneaux ?? []) {
+    if (c.superset) supersets.set(c.exerciceId, c.superset);
+    if (c.superset && c.variante) supersets.set(c.variante.exerciceId, c.superset);
+  }
+  const resultat = new Map<string, DescriptionLigne>();
+  for (const [id, ex] of catalogue) {
+    resultat.set(id, { nom: ex.nom, unite: uniteDe(ex), aCocher: ex.aCocher ?? false, superset: supersets.get(id) ?? null });
+  }
+  return resultat;
 }
 
 // Un record s'y lit tel qu'il était ce jour-là : battre tout ce qui précède la séance.
@@ -263,7 +279,7 @@ export async function getDetailSeance(accountId: string, seanceId: string): Prom
     debutA: s.debutA.toISOString(),
     nom: nomSeance(prog ?? undefined, s.jourId),
     notes: s.notes,
-    bilan: bilanDuCompte(bilan, catalogue),
+    bilan: decrireBilan(bilan, descriptions(catalogue, prog ? jourDe(prog, s.jourId) : undefined)),
   };
 }
 

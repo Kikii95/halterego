@@ -1,8 +1,10 @@
 import { TIME } from "@/core/constants";
+import { deroulerEtape, etapesDeSeance, reposApresSerie, type EtapeSeance } from "./etapes";
 import type { ExercicePlan } from "./plan";
 
 // Le carnet de séance, en machine à états pure : ce que le téléphone sait pendant la séance, réseau ou pas.
 // Les écritures vers le serveur partent à part (file hors ligne) ; ce module ne fait que tenir l'état.
+// On avance par étapes : un exercice seul, ou un superset A puis B tenu ensemble (calculs.js:61 du carnet).
 
 export interface SerieCarnet {
   id: string;
@@ -22,8 +24,11 @@ export interface Repos {
 export interface EtatCarnet {
   seanceId: string | null;
   debutA: string | null;
+  // Le plan de la journée, une entrée par créneau ; `variantes` = les positions où le poste pris a fait passer à la variante.
   exercices: readonly ExercicePlan[];
+  variantes: readonly number[];
   series: readonly SerieCarnet[];
+  // Rang de l'étape affichée (un exercice, ou un superset).
   courant: number;
   edition: string | null;
   repos: Repos | null;
@@ -36,16 +41,28 @@ export type ActionCarnet =
   | { type: "corriger"; id: string | null }
   | { type: "supprimer"; id: string }
   | { type: "aller"; index: number }
+  | { type: "variante"; position: number }
   | { type: "allongerRepos"; secondes: number }
   | { type: "finRepos" }
   | { type: "fusionner"; series: readonly SerieCarnet[]; retirees: readonly string[] }
   | { type: "terminer" };
 
-export function etatInitial(exercices: readonly ExercicePlan[], reprise?: Partial<EtatCarnet>): EtatCarnet {
+// Un exercice dont des séries ont été notées sous l'identifiant de sa variante est à la variante.
+function variantesDesSeries(exercices: readonly ExercicePlan[], series: readonly SerieCarnet[]): number[] {
+  return exercices.flatMap((e) =>
+    e.variante && series.some((s) => s.position === e.position && s.exerciceId === e.variante?.exerciceId) ? [e.position] : [],
+  );
+}
+
+export function etatInitial(
+  exercices: readonly ExercicePlan[],
+  reprise?: Partial<Omit<EtatCarnet, "exercices" | "variantes">>,
+): EtatCarnet {
   const base: EtatCarnet = {
     seanceId: null,
     debutA: null,
     exercices,
+    variantes: variantesDesSeries(exercices, reprise?.series ?? []),
     series: [],
     courant: 0,
     edition: null,
@@ -56,40 +73,81 @@ export function etatInitial(exercices: readonly ExercicePlan[], reprise?: Partia
   return { ...base, courant: reprise?.series?.length ? premierIncomplet(base, 0) : 0 };
 }
 
+// Les exercices tels qu'on les fait : la variante à la place de l'exercice du programme quand le poste est pris.
+export function exercicesEffectifs(etat: Pick<EtatCarnet, "exercices" | "variantes">): ExercicePlan[] {
+  return etat.exercices.map((e) => (e.variante && etat.variantes.includes(e.position) ? e.variante : e));
+}
+
+export function etapesDe(etat: Pick<EtatCarnet, "exercices" | "variantes">): EtapeSeance[] {
+  return etapesDeSeance(exercicesEffectifs(etat));
+}
+
 export function seriesDe(etat: Pick<EtatCarnet, "series">, position: number): SerieCarnet[] {
   return etat.series.filter((s) => s.position === position).sort((a, b) => a.numero - b.numero);
 }
 
 export function exerciceComplet(etat: EtatCarnet, position: number): boolean {
-  const ex = etat.exercices[position];
+  const ex = exercicesEffectifs(etat)[position];
   return !!ex && seriesDe(etat, position).length >= ex.series;
+}
+
+function etapeComplete(etat: EtatCarnet, etape: EtapeSeance): boolean {
+  return etape.exercices.every((e) => exerciceComplet(etat, e.exercice.position));
 }
 
 export function seanceComplete(etat: EtatCarnet): boolean {
   return etat.exercices.every((_, i) => exerciceComplet(etat, i));
 }
 
-// Le premier exercice inachevé à partir de `depuis` (en boucle) ; reste sur place si tout est fait.
+// La première étape inachevée à partir de `depuis` (en boucle) ; reste sur place si tout est fait.
 function premierIncomplet(etat: EtatCarnet, depuis: number): number {
-  const n = etat.exercices.length;
+  const etapes = etapesDe(etat);
+  const n = etapes.length;
   for (let k = 0; k < n; k += 1) {
     const i = (depuis + k) % n;
-    if (!exerciceComplet(etat, i)) return i;
+    const etape = etapes[i];
+    if (etape && !etapeComplete(etat, etape)) return i;
   }
   return Math.min(depuis, Math.max(0, n - 1));
 }
 
-// La série à faire maintenant, préremplie : charge de la série précédente, sinon charge proposée.
-export function serieAFaire(etat: EtatCarnet): { numero: number; chargeKg: number; reps: number } | null {
-  const ex = etat.exercices[etat.courant];
-  if (!ex) return null;
-  const faites = seriesDe(etat, etat.courant);
-  const precedente = faites.at(-1);
+export interface ProchaineSerie {
+  exercice: ExercicePlan;
+  position: number;
+  numero: number;
+  chargeKg: number;
+  reps: number;
+}
+
+// La série à faire maintenant, préremplie : charge de la série précédente du même exercice, sinon charge proposée.
+// Dans un superset on alterne A1, B1, A2, B2… ; étape finie : une série de plus sur son premier exercice.
+export function serieAFaire(etat: EtatCarnet): ProchaineSerie | null {
+  const etape = etapesDe(etat)[etat.courant];
+  if (!etape) return null;
+  const suite = deroulerEtape(etape);
+  const due = suite.find((s) => seriesDe(etat, s.position).length < s.rang) ?? suite[0];
+  const ex = due && etape.exercices.find((e) => e.exercice.position === due.position)?.exercice;
+  if (!due || !ex) return null;
+  const faites = seriesDe(etat, due.position);
   return {
+    exercice: ex,
+    position: due.position,
     numero: faites.length + 1,
-    chargeKg: precedente?.chargeKg ?? ex.proposition.chargeKg ?? 0,
+    chargeKg: faites.at(-1)?.chargeKg ?? ex.proposition.chargeKg ?? 0,
     reps: ex.proposition.repsCible,
   };
+}
+
+// La série notée : une nouvelle (identifiant tiré par l'appelant) à la suite de l'exercice, ou la série corrigée.
+export function serieNotee(
+  etat: EtatCarnet,
+  prochaine: ProchaineSerie,
+  saisie: { id: string; chargeKg: number; reps: number; faiteA: string },
+): SerieCarnet {
+  const corrigee = etat.series.find((s) => s.id === etat.edition);
+  if (corrigee) return { ...corrigee, chargeKg: saisie.chargeKg, reps: saisie.reps };
+  const { id, chargeKg, reps, faiteA } = saisie;
+  return { id, exerciceId: prochaine.exercice.exerciceId, position: prochaine.position, numero: prochaine.numero, chargeKg, reps, faiteA };
 }
 
 function valider(etat: EtatCarnet, serie: SerieCarnet, maintenant: number): EtatCarnet {
@@ -97,10 +155,13 @@ function valider(etat: EtatCarnet, serie: SerieCarnet, maintenant: number): Etat
   const series = existe ? etat.series.map((s) => (s.id === serie.id ? serie : s)) : [...etat.series, serie];
   const suite = { ...etat, series, edition: null };
   if (existe) return suite;
-  const fini = exerciceComplet(suite, serie.position);
-  const courant = fini ? premierIncomplet(suite, serie.position + 1) : serie.position;
-  const reposS = etat.exercices[serie.position]?.reposS ?? 0;
-  const repos = seanceComplete(suite) ? null : { finA: maintenant + reposS * TIME.MS_PER_SECOND, totalS: reposS };
+  const etapes = etapesDe(suite);
+  const rang = etapes.findIndex((e) => e.exercices.some((x) => x.exercice.position === serie.position));
+  const etape = etapes[rang];
+  const courant = etape && etapeComplete(suite, etape) ? premierIncomplet(suite, rang + 1) : Math.max(0, rang);
+  const ex = exercicesEffectifs(suite)[serie.position];
+  const reposS = ex ? reposApresSerie(ex, seriesDe(suite, serie.position).length) : 0;
+  const repos = seanceComplete(suite) || reposS <= 0 ? null : { finA: maintenant + reposS * TIME.MS_PER_SECOND, totalS: reposS };
   return { ...suite, courant, repos };
 }
 
@@ -111,11 +172,27 @@ function supprimer(etat: EtatCarnet, id: string): EtatCarnet {
   return { ...etat, series: etat.series.filter((s) => s.id !== id), edition: null };
 }
 
+// Le poste est pris : la variante prend la place de l'exercice, ou le rend. Plus de bascule dès qu'une série est notée
+// (les séries d'une même place porteraient deux exercices).
+function basculerVariante(etat: EtatCarnet, position: number): EtatCarnet {
+  const ex = etat.exercices[position];
+  if (!ex?.variante || seriesDe(etat, position).length > 0) return etat;
+  const variantes = etat.variantes.includes(position) ? etat.variantes.filter((p) => p !== position) : [...etat.variantes, position];
+  return { ...etat, variantes, edition: null };
+}
+
 // Les séries en attente d'envoi (file hors ligne) priment sur la copie du serveur : elles sont plus récentes.
 export function fusionnerSeries(serveur: readonly SerieCarnet[], locales: readonly SerieCarnet[]): SerieCarnet[] {
   const parId = new Map(serveur.map((s) => [s.id, s]));
   for (const s of locales) parId.set(s.id, s);
   return [...parId.values()];
+}
+
+function fusionner(etat: EtatCarnet, locales: readonly SerieCarnet[], retirees: readonly string[]): EtatCarnet {
+  const series = fusionnerSeries(etat.series, locales).filter((s) => !retirees.includes(s.id));
+  const variantes = [...new Set([...etat.variantes, ...variantesDesSeries(etat.exercices, series)])];
+  const suite = { ...etat, series, variantes };
+  return { ...suite, courant: premierIncomplet(suite, 0) };
 }
 
 export function carnet(etat: EtatCarnet, action: ActionCarnet): EtatCarnet {
@@ -129,18 +206,17 @@ export function carnet(etat: EtatCarnet, action: ActionCarnet): EtatCarnet {
     case "supprimer":
       return supprimer(etat, action.id);
     case "aller":
-      return { ...etat, courant: Math.max(0, Math.min(action.index, etat.exercices.length - 1)), edition: null };
+      return { ...etat, courant: Math.max(0, Math.min(action.index, etapesDe(etat).length - 1)), edition: null };
+    case "variante":
+      return basculerVariante(etat, action.position);
     case "allongerRepos":
       return etat.repos
         ? { ...etat, repos: { finA: etat.repos.finA + action.secondes * TIME.MS_PER_SECOND, totalS: etat.repos.totalS + action.secondes } }
         : etat;
     case "finRepos":
       return { ...etat, repos: null };
-    case "fusionner": {
-      const series = fusionnerSeries(etat.series, action.series).filter((s) => !action.retirees.includes(s.id));
-      const suite = { ...etat, series };
-      return { ...suite, courant: premierIncomplet(suite, 0) };
-    }
+    case "fusionner":
+      return fusionner(etat, action.series, action.retirees);
     case "terminer":
       return { ...etat, repos: null, edition: null, terminee: true };
   }
