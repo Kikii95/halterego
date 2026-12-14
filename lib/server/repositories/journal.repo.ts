@@ -10,7 +10,8 @@ export async function lignesDuJour(accountId: string, jour: string, database: DB
     .select()
     .from(ligneRepas)
     .where(and(eq(ligneRepas.accountId, accountId), eq(ligneRepas.jour, jour)))
-    .orderBy(asc(ligneRepas.createdAt));
+    // `created_at` vaut `now()`, l'instant de la transaction : les lignes d'un même envoi l'ont en commun, l'identifiant départage.
+    .orderBy(asc(ligneRepas.createdAt), asc(ligneRepas.id));
 }
 
 // Rejouable : la même ligne envoyée deux fois (double tap, réseau capricieux) n'en crée qu'une.
@@ -27,6 +28,18 @@ export async function findLigne(id: string, database: DB = defaultDb): Promise<L
 
 export async function modifierQuantite(id: string, accountId: string, quantiteG: number, database: DB = defaultDb): Promise<void> {
   await database.update(ligneRepas).set({ quantiteG }).where(and(eq(ligneRepas.id, id), eq(ligneRepas.accountId, accountId)));
+}
+
+export type ChampsLigne = Omit<NewLigneRepas, "id" | "accountId" | "createdAt">;
+
+// Rejeu d'une clé du connecteur : la ligne prend tous les champs de la dernière saisie ; sa date de création reste.
+export async function remplacerLigne(id: string, accountId: string, champs: ChampsLigne, database: DB = defaultDb): Promise<boolean> {
+  const rows = await database
+    .update(ligneRepas)
+    .set(champs)
+    .where(and(eq(ligneRepas.id, id), eq(ligneRepas.accountId, accountId)))
+    .returning({ id: ligneRepas.id });
+  return rows.length > 0;
 }
 
 // Repas libre (ADR-0005 §4) : une ligne vaut 100 g d'elle-même, glucides et lipides absents.
@@ -145,6 +158,7 @@ export const journalRepository = {
   ajouterLignes,
   findLigne,
   modifierQuantite,
+  remplacerLigne,
   ajouterRepasLibre,
   modifierLibre,
   supprimerLigne,

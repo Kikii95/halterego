@@ -58,6 +58,45 @@ export async function ajouterProgramme(input: NewProgrammePerso, database: DB = 
   return rows.length > 0;
 }
 
+// Les mises à jour remplacent le contenu d'une ligne existante du compte ; rendent faux si elle n'existe pas.
+type ChampsExercice = Omit<NewExercicePerso, "createdAt" | "updatedAt">;
+type ChampsProgramme = Omit<NewProgrammePerso, "createdAt" | "updatedAt">;
+
+export async function modifierExercice({ accountId, id, ...champs }: ChampsExercice, database: DB = defaultDb): Promise<boolean> {
+  const rows = await database
+    .update(exercicePerso)
+    .set({ ...champs, updatedAt: new Date() })
+    .where(and(eq(exercicePerso.accountId, accountId), eq(exercicePerso.id, id)))
+    .returning({ id: exercicePerso.id });
+  return rows.length > 0;
+}
+
+export async function modifierProgramme({ accountId, id, ...champs }: ChampsProgramme, database: DB = defaultDb): Promise<boolean> {
+  const rows = await database
+    .update(programmePerso)
+    .set({ ...champs, updatedAt: new Date() })
+    .where(and(eq(programmePerso.accountId, accountId), eq(programmePerso.id, id)))
+    .returning({ id: programmePerso.id });
+  return rows.length > 0;
+}
+
+// Aucune cascade : les séances et séries qui citent l'identifiant gardent leurs données.
+export async function supprimerExercice(accountId: string, id: string, database: DB = defaultDb): Promise<boolean> {
+  const rows = await database
+    .delete(exercicePerso)
+    .where(and(eq(exercicePerso.accountId, accountId), eq(exercicePerso.id, id)))
+    .returning({ id: exercicePerso.id });
+  return rows.length > 0;
+}
+
+export async function supprimerProgramme(accountId: string, id: string, database: DB = defaultDb): Promise<boolean> {
+  const rows = await database
+    .delete(programmePerso)
+    .where(and(eq(programmePerso.accountId, accountId), eq(programmePerso.id, id)))
+    .returning({ id: programmePerso.id });
+  return rows.length > 0;
+}
+
 export const programmePersoRepository = {
   listerExercices,
   findExercice,
@@ -65,4 +104,8 @@ export const programmePersoRepository = {
   listerProgrammes,
   findProgrammePerso,
   ajouterProgramme,
+  modifierExercice,
+  modifierProgramme,
+  supprimerExercice,
+  supprimerProgramme,
 };

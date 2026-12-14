@@ -9,11 +9,12 @@ import type {
   TerminerEntree,
 } from "@/lib/validation/connecteur";
 import { uuidParCle } from "./connecteur-cle";
-import { ajouterLigne, ajouterRepasLibre, enregistrerPesee } from "./journal-ecriture.service";
+import { ajouterLigne, ajouterRepasLibre, enregistrerPesee, remplacerLigne, remplacerRepasLibre } from "./journal-ecriture.service";
 import { ecrireNotes, enregistrerSerie, terminerSeance } from "./seance-ecriture.service";
 
 // Écritures du connecteur Claude (ADR-0004 § 4) : chaque outil appelle UNE fonction d'ici, qui dérive l'uuid de la clé
-// puis délègue au service de l'appli. Rejouer la même clé ne crée rien : les lignes existantes ne sont pas réécrites.
+// puis délègue au service de l'appli. Rejouer la même clé ne crée rien de plus : la ligne existante prend l'état de la
+// dernière saisie (même clé, même état final), `creee: false` dit qu'elle existait déjà.
 
 export interface ResultatLigne {
   id: string;
@@ -28,14 +29,14 @@ export async function noterPesee(accountId: string, entree: PeseeEntree): Promis
 export async function ajouterRepasParCle(accountId: string, { cle, ...champs }: RepasEntree): Promise<ResultatLigne> {
   const id = uuidParCle(accountId, C.OUTIL_REPAS, cle);
   const existait = (await journalRepository.findLigne(id)) !== null;
-  await ajouterLigne(accountId, { id, ...champs });
+  await (existait ? remplacerLigne : ajouterLigne)(accountId, { id, ...champs });
   return { id, creee: !existait };
 }
 
 export async function ajouterRepasLibreParCle(accountId: string, { cle, proteinesG, ...champs }: RepasLibreEntree): Promise<ResultatLigne> {
   const id = uuidParCle(accountId, C.OUTIL_REPAS_LIBRE, cle);
   const existait = (await journalRepository.findLigne(id)) !== null;
-  await ajouterRepasLibre(accountId, { id, ...champs, proteines: proteinesG });
+  await (existait ? remplacerRepasLibre : ajouterRepasLibre)(accountId, { id, ...champs, proteines: proteinesG });
   return { id, creee: !existait };
 }
 

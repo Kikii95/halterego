@@ -50,11 +50,32 @@ export async function ajouterLigne(accountId: string, saisie: unknown, maintenan
   ]);
 }
 
+// Rejeu d'une clé du connecteur : la ligne prend l'état de la dernière saisie (jour, créneau, aliment, quantité).
+// Le même aliment reste figé tel qu'à la première saisie ; un autre aliment est résolu de nouveau.
+export async function remplacerLigne(accountId: string, saisie: unknown, maintenant: Date = new Date()): Promise<void> {
+  const { id, jour, repas, source, ref, quantiteG } = lire(ajoutLigneSchema, saisie);
+  await verifierJour(accountId, jour, maintenant);
+  const existante = await ligneDuCompte(id, accountId);
+  const a = existante.source === source && existante.ref === ref ? existante : await resoudreAliment(accountId, source, ref);
+  const { nom, kcal, proteines, glucides, lipides } = a;
+  await journalRepository.remplacerLigne(id, accountId, { jour, repas, source, ref, nom, quantiteG, kcal, proteines, glucides, lipides });
+}
+
 // Repas libre : un nom, des kcal et des protéines (100 g d'eux-mêmes). Glucides et lipides restent inconnus.
 export async function ajouterRepasLibre(accountId: string, saisie: unknown, maintenant: Date = new Date()): Promise<void> {
   const repas = lire(ajoutRepasLibreSchema, saisie);
   await verifierJour(accountId, repas.jour, maintenant);
   await journalRepository.ajouterRepasLibre({ ...repas, accountId });
+}
+
+// Rejeu d'une clé du connecteur pour un repas libre : jour, créneau, nom, kcal et protéines suivent la dernière saisie.
+export async function remplacerRepasLibre(accountId: string, saisie: unknown, maintenant: Date = new Date()): Promise<void> {
+  const { id, jour, repas, nom, kcal, proteines } = lire(ajoutRepasLibreSchema, saisie);
+  await verifierJour(accountId, jour, maintenant);
+  const existante = await ligneDuCompte(id, accountId);
+  if (existante.source !== REPAS_LIBRE.SOURCE) throw new AppError("validation_error", "Seul un repas libre se remplace ainsi");
+  const fixe = { source: REPAS_LIBRE.SOURCE, ref: REPAS_LIBRE.REF, quantiteG: REPAS_LIBRE.QUANTITE_CONVENTION_G, glucides: null, lipides: null };
+  await journalRepository.remplacerLigne(id, accountId, { jour, repas, nom, kcal, proteines, ...fixe });
 }
 
 // Nom, kcal, protéines et créneau : jamais la quantité. Refuse une ligne qui n'est pas un repas libre.

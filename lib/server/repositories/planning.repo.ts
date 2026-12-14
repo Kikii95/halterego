@@ -1,4 +1,4 @@
-import { and, asc, eq } from "drizzle-orm";
+import { and, asc, eq, notInArray } from "drizzle-orm";
 import { planningJour, type NewPlanningJour, type PlanningJourRecord } from "@/db/schema";
 import { defaultDb, type DB } from "./base";
 
@@ -32,6 +32,24 @@ export async function retirerJour(accountId: string, programmeId: string, jourSe
   return rows.length > 0;
 }
 
+// Tout le planning d'un programme (programme supprimé) : rend le nombre de lignes retirées.
+export async function retirerPlanning(accountId: string, programmeId: string, database: DB = defaultDb): Promise<number> {
+  const rows = await database
+    .delete(planningJour)
+    .where(and(eq(planningJour.accountId, accountId), eq(planningJour.programmeId, programmeId)))
+    .returning({ jour: planningJour.jourSemaine });
+  return rows.length;
+}
+
+// Les jours de semaine dont la journée n'existe plus dans le programme réécrit : `gardees` = les journées qui restent.
+export async function retirerJoursHors(accountId: string, programmeId: string, gardees: readonly string[], database: DB = defaultDb): Promise<number> {
+  const rows = await database
+    .delete(planningJour)
+    .where(and(eq(planningJour.accountId, accountId), eq(planningJour.programmeId, programmeId), notInArray(planningJour.jourId, [...gardees])))
+    .returning({ jour: planningJour.jourSemaine });
+  return rows.length;
+}
+
 // Import : un jour déjà planifié dans HaltèrEgo n'est jamais réécrit. Rend le nombre de lignes créées.
 export async function ajouterJours(lignes: readonly NewPlanningJour[], database: DB = defaultDb): Promise<number> {
   if (lignes.length === 0) return 0;
@@ -52,4 +70,4 @@ export async function toutLePlanning(accountId: string, database: DB = defaultDb
     .orderBy(asc(planningJour.programmeId), asc(planningJour.jourSemaine));
 }
 
-export const planningRepository = { planningDuProgramme, definirJour, retirerJour, ajouterJours, toutLePlanning };
+export const planningRepository = { planningDuProgramme, definirJour, retirerJour, retirerPlanning, retirerJoursHors, ajouterJours, toutLePlanning };

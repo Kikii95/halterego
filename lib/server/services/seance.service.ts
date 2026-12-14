@@ -29,6 +29,7 @@ import { decoderCurseur, encoderCurseur } from "./curseur";
 import { seancesDeLExercice, semaineAllegeeJusquA } from "./entrainement-suivi.service";
 import { fuseauDuCompte } from "./fuseau";
 import { planningDuProgramme } from "./planning.service";
+import { seanceDuJourPasse, type SeanceDuJourPasse } from "./seance-jour-passe.service";
 import { catalogueDuCompte, lire, programmeDuCompte, programmesDuCompte } from "./programmes.service";
 
 // Lecture des séances : la prochaine à faire (ou celle en cours), l'historique, le détail d'une séance.
@@ -97,6 +98,10 @@ async function historique(
   return resultat;
 }
 
+function enCoursDe(s: SeanceRecord, series: SerieRecord[]): SeanceEnCours {
+  return { id: s.id, debutA: s.debutA.toISOString(), notes: s.notes, series: series.map(versCarnet) };
+}
+
 // En cours = pas terminée et une série notée il y a moins de 6 h (sinon : oubliée, elle part à l'historique).
 async function seanceEnCours(accountId: string, maintenant: Date) {
   const derniere = await seanceRepository.derniereSeance(accountId);
@@ -105,10 +110,7 @@ async function seanceEnCours(accountId: string, maintenant: Date) {
   const derniereA = series.reduce((max, s) => Math.max(max, s.faiteA.getTime()), derniere.debutA.getTime());
   const limite = ENTRAINEMENT.SEANCE_EN_COURS_MAX_H * TIME.MINUTES_PER_HOUR * TIME.MS_PER_MINUTE;
   if (maintenant.getTime() - derniereA > limite) return { derniere, enCours: null };
-  return {
-    derniere,
-    enCours: { id: derniere.id, debutA: derniere.debutA.toISOString(), notes: derniere.notes, series: series.map(versCarnet) },
-  };
+  return { derniere, enCours: enCoursDe(derniere, series) };
 }
 
 // Un jour passé se choisit dans la borne de saisie (la même que celle des écritures), jamais dans le futur.
@@ -128,6 +130,7 @@ interface ContexteJour {
   jourId: string | undefined;
   derniere: SeanceRecord | null;
   enCours: SeanceEnCours | null;
+  passee: SeanceDuJourPasse | null;
   accountId: string;
 }
 
@@ -138,6 +141,8 @@ async function journeeProposee(c: ContexteJour): Promise<{ jour: JourProgramme; 
     if (!jour) throw new AppError("validation_error", "Journée inconnue");
     return { jour, origine: "choisie" };
   }
+  const reprise = c.passee ? jourDe(c.prog, c.passee.seance.jourId) : undefined;
+  if (reprise) return { jour: reprise, origine: "en-cours" };
   const memeProgramme = c.derniere?.programmeId === c.prog.id;
   const enCours = c.enCours && c.date === c.aujourdHui && memeProgramme && c.derniere ? jourDe(c.prog, c.derniere.jourId) : undefined;
   if (enCours) return { jour: enCours, origine: "en-cours" };
@@ -153,11 +158,14 @@ export async function getEtatSeance(accountId: string, maintenant = new Date(), 
   const actif = await seanceRepository.findProgramme(accountId);
   const prog = actif ? await programmeDuCompte(accountId, actif.programmeId) : null;
   if (!prog) return { programme: null };
-  const aujourdHui = jourCalendaire(await fuseauDuCompte(accountId), maintenant);
+  const timezone = await fuseauDuCompte(accountId);
+  const aujourdHui = jourCalendaire(timezone, maintenant);
   const { jourId, date } = lireChoix(choix, aujourdHui);
   const { derniere, enCours } = await seanceEnCours(accountId, maintenant);
-  const { jour, origine } = await journeeProposee({ prog, date, aujourdHui, jourId, derniere, enCours, accountId });
-  const reprise = enCours && derniere?.jourId === jour.id && derniere.programmeId === prog.id && date === aujourdHui ? enCours : null;
+  const passee = date === aujourdHui ? null : await seanceDuJourPasse({ accountId, prog, date, jourId, timezone });
+  const { jour, origine } = await journeeProposee({ prog, date, aujourdHui, jourId, derniere, enCours, passee, accountId });
+  const repriseDuJour = enCours && derniere?.jourId === jour.id && derniere.programmeId === prog.id && date === aujourdHui ? enCours : null;
+  const reprise = passee ? enCoursDe(passee.seance, passee.series) : repriseDuJour;
   const [passe, semaineAllegee, catalogue] = await Promise.all([
     historique(accountId, jour, reprise?.id ?? null),
     semaineAllegeeJusquA(accountId, aujourdHui),

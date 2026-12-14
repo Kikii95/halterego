@@ -104,6 +104,11 @@ export const retirerJourSchema = z.object({
   jourSemaine: jourSemaineSchema,
 });
 
+// Suppression d'un programme ou d'un exercice personnel : l'identifiant seul, jamais celui du code.
+export const idPersoSchema = z.object({ id: identifiantPersoSchema });
+
 export type ExercicePersoSaisie = z.infer<typeof exercicePersoSchema>;
+export type ExercicePersoEntree = z.input<typeof exercicePersoSchema>;
+export type ProgrammePersoEntree = z.input<typeof programmePersoSchema>;
 export type ProgrammePersoSaisie = z.infer<typeof programmePersoSchema>;
 export type JourDocument = z.infer<typeof jourDocumentSchema>;
