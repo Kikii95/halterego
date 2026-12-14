@@ -84,19 +84,29 @@ export async function ecrireExercicesPerso(accountId: string, saisie: unknown, d
   return { crees, existants: exercices.length - crees };
 }
 
-function exercicesCites(programme: ProgrammePersoSaisie): string[] {
+interface ProgrammeCitant {
+  jours: readonly { creneaux: readonly { exerciceId: string; variante?: { exerciceId: string } | null | undefined }[] }[];
+}
+
+// Les exercices cités par un programme, variantes comprises.
+export function exercicesCites(programme: ProgrammeCitant): string[] {
   const ids = programme.jours.flatMap((j) =>
     j.creneaux.flatMap((c) => (c.variante ? [c.exerciceId, c.variante.exerciceId] : [c.exerciceId])),
   );
   return [...new Set(ids)];
 }
 
-// Vrai si le programme a été créé, faux s'il existait déjà (il n'est alors pas réécrit).
-export async function ecrireProgrammePerso(accountId: string, saisie: unknown, database?: DB): Promise<boolean> {
+// La saisie d'un programme, validée : sa forme par zod, puis chaque exercice cité contre le catalogue du compte.
+export async function programmeValide(accountId: string, saisie: unknown, database?: DB): Promise<ProgrammePersoSaisie> {
   const programme = lire(programmePersoSchema, saisie);
   const catalogue = await catalogueDuCompte(accountId, database);
   const inconnu = exercicesCites(programme).find((id) => !catalogue.has(id));
   if (inconnu) throw new AppError("validation_error", `Exercice inconnu : ${inconnu}`);
-  const { id, nom, description, seancesParSemaine, jours } = programme;
+  return programme;
+}
+
+// Vrai si le programme a été créé, faux s'il existait déjà (il n'est alors pas réécrit).
+export async function ecrireProgrammePerso(accountId: string, saisie: unknown, database?: DB): Promise<boolean> {
+  const { id, nom, description, seancesParSemaine, jours } = await programmeValide(accountId, saisie, database);
   return programmePersoRepository.ajouterProgramme({ accountId, id, nom, description, seancesParSemaine, jours }, database);
 }
