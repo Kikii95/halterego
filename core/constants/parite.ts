@@ -91,6 +91,10 @@ export const PROPOSITIONS_ECRAN = {
   SEUIL_PLURIEL: 2,
   // Position du repère sur le rail d'une ligne du conseil (0 = bas de la fourchette, 1 = haut).
   REPERES_FOURCHETTE: [0.12, 0.36, 0.9],
+  // Feuille imprimable (L19) : page de la version imprimable, nom de fichier sans titre lisible, chiffres du numéro d'exercice.
+  SOUS_ROUTE_IMPRIMER: "imprimer",
+  NOM_FICHIER_DEFAUT: "seance",
+  CHIFFRES_NUMERO: 2,
 } as const;
 
 // Écran d'import du carnet (L17) : l'appel, les pages à rejoindre pour un prérequis, les clés d'un export lisible.
