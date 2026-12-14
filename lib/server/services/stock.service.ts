@@ -2,7 +2,8 @@ import type { z } from "zod";
 import { STOCK } from "@/core/constants";
 import { AppError } from "@/core/errors";
 import type { ProduitStockRecord } from "@/db/schema";
-import { ligneDepuisStock } from "@/lib/nutrition";
+import { minutesLocales, repasDeLHeure, type Repas } from "@/lib/foods";
+import { jourCalendaire, ligneDepuisStock } from "@/lib/nutrition";
 import {
   ajoutProduitSchema,
   modifierProduitSchema,
@@ -11,6 +12,7 @@ import {
   remiseProduitSchema,
 } from "@/lib/validation/stock";
 import { stockRepository } from "../repositories/stock.repo";
+import { fuseauDuCompte } from "./fuseau";
 import { ajouterRepasLibre } from "./journal-ecriture.service";
 
 // Le stock d'aliments (ADR-0005 § 5) : liste par catégorie, ajout, modification, retrait annulable,
@@ -69,4 +71,15 @@ export async function produitEnRepas(accountId: string, saisie: unknown, mainten
   const ligne = ligneDepuisStock(produit, quantite);
   if (!ligne) throw new AppError("validation_error", "Quantité invalide");
   await ajouterRepasLibre(accountId, { id, jour, repas, nom: ligne.nom, kcal: ligne.kcal, proteines: ligne.proteinesG }, maintenant);
+}
+
+export interface ContexteRepas {
+  jour: string;
+  repasPropose: Repas;
+}
+
+// Où tombe « en faire un repas » : le jour du compte (son fuseau) et le repas de l'heure.
+export async function contexteRepasDuJour(accountId: string, maintenant: Date = new Date()): Promise<ContexteRepas> {
+  const timezone = await fuseauDuCompte(accountId);
+  return { jour: jourCalendaire(timezone, maintenant), repasPropose: repasDeLHeure(minutesLocales(timezone, maintenant)) };
 }
