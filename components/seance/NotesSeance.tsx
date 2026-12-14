@@ -15,7 +15,7 @@ export function NotesSeance({ valeur, onChange, onQuitter }: NotesSeanceProps) {
       <textarea
         id="notes-seance"
         className="notes-seance__champ"
-        rows={3}
+        rows={2}
         maxLength={SAISIE_SEANCE.NOTES_MAX_CARACTERES}
         placeholder="Sensations, douleurs, exo sauté…"
         value={valeur}

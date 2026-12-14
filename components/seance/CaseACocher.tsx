@@ -21,7 +21,7 @@ export function CaseACocher({ exercice, fait, onBasculer }: CaseACocherProps) {
           <span className="libelle">{fait ? "Fait" : "Pas fait"}</span>
         </span>
       </div>
-      <p className="case__nom">{exercice.sousTitre ?? exercice.nom}</p>
+      <p className="case__nom">Ni charge ni répétitions à noter.</p>
       <Button size="lg" variant={fait ? "outline" : "default"} className="case__action" onClick={onBasculer}>
         {fait ? "Défaire" : (<><Picto nom="coche" /> Marquer fait</>)}
       </Button>

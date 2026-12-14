@@ -18,11 +18,13 @@ interface EditeurSerieProps {
   numero: number;
   initial: { chargeKg: number; reps: number };
   correction: boolean;
+  // Dans un superset, l'éditeur nomme l'exercice dont c'est le tour.
+  nomme?: boolean;
   onValider: (chargeKg: number, reps: number) => void;
   onAnnuler: () => void;
 }
 
-export function EditeurSerie({ exercice, numero, initial, correction, onValider, onAnnuler }: EditeurSerieProps) {
+export function EditeurSerie({ exercice, numero, initial, correction, nomme = false, onValider, onAnnuler }: EditeurSerieProps) {
   const [charge, setCharge] = useState(initial.chargeKg);
   const [reps, setReps] = useState(initial.reps);
   const barre = exercice.materiel === "barre";
@@ -32,7 +34,10 @@ export function EditeurSerie({ exercice, numero, initial, correction, onValider,
   return (
     <section className="surface editeur" data-lueur aria-label={correction ? `Corriger la série ${numero}` : `Série ${numero}`}>
       <div className="editeur__tete">
-        <span className="libelle">{correction ? `Correction · série ${numero}` : `Série ${numero} sur ${exercice.series}`}</span>
+        <span className="libelle">
+          {nomme ? `${exercice.nom} · ` : ""}
+          {correction ? `Correction · série ${numero}` : `Série ${numero} sur ${exercice.series}`}
+        </span>
         <span className="libelle">{LIBELLE_CHARGE[exercice.materiel]}</span>
       </div>
       <div className="editeur__reglages">

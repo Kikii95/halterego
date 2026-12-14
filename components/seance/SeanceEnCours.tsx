@@ -49,6 +49,7 @@ export function SeanceEnCours({ c, restant }: { c: Carnet; restant: number }) {
           numero={editee?.numero ?? aFaire.numero}
           initial={editee ?? aFaire}
           correction={!!editee}
+          nomme={supersetEnCours}
           onValider={c.valider}
           onAnnuler={() => c.corriger(null)}
         />

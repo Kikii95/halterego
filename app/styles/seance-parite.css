@@ -130,3 +130,7 @@
 }
 @media (min-width: 48em) { .historique__note { grid-column: 2 / -1; } }
 @media (prefers-reduced-motion: reduce) { .consigne__geste, .notes-seance__champ { transition: none; } }
+
+/* Le texte courant écrit en mono garde ses espaces (la règle des chiffres ne les ramène à une espace fine que pour les milliers). */
+.carnet__consigne, .avant__consigne, .avant__objectif, .series__valeur, .bilan__barres .chiffre, .superset__fourchette, .bilan__fait { word-spacing: normal; }
+.editeur__tete { flex-wrap: wrap; row-gap: 0.25rem; }
