@@ -22,6 +22,10 @@ const LABELS: Record<ConsentPurpose, { title: string; hint: string }> = {
     title: "Rappels",
     hint: "Recevoir une notification, par exemple pour la pesée du matin.",
   },
+  claude_connector: {
+    title: "Connecteur Claude",
+    hint: "Laisser Claude lire et écrire tes données de santé (poids, repas, séances) quand tu le lui demandes. Elles sont envoyées à Anthropic dans la conversation. Désactivé par défaut.",
+  },
 };
 
 export function ConsentManager({ initial }: { initial: ConsentState }) {

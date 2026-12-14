@@ -13,6 +13,7 @@ export const consentBatchSchema = z.object({
   store_health_data: z.boolean(),
   analytics: z.boolean(),
   push_reminders: z.boolean(),
+  claude_connector: z.boolean(),
 });
 
 export type ConsentBatch = z.infer<typeof consentBatchSchema>;
