@@ -11,6 +11,9 @@ export const LIBELLE_MATERIEL: Record<Materiel, string> = {
   autre: "Autre",
 };
 
+// Les deux bornes d'une fourchette, selon ce que mesure l'exercice : répétitions ou secondes.
+export const etiquettesFourchette = (secondes: boolean) => (secondes ? { min: "Min (s)", max: "Max (s)" } : { min: "Reps min", max: "Reps max" });
+
 const GROUPE_PERSO = "Mes exercices";
 const GROUPE_CODE = "Catalogue";
 

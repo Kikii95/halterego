@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import type { Exercice } from "@/lib/training";
 import { ChampChoix, ChampTexte, type OptionChoix } from "./Champs";
 import { CreneauDetails } from "./CreneauDetails";
+import { etiquettesFourchette } from "./libelles";
 import { avertissementSuperset } from "./editeur-validation";
 import { fourchetteParDefaut, genreExercice, type CreneauForme, type Rang } from "./editeur-forme";
 
@@ -30,7 +31,7 @@ export function CreneauEditeur({ id, index, creneaux, exercices, options, onChan
   const exo = exercices.find((e) => e.id === creneau.exerciceId);
   const aCocher = exo?.aCocher === true;
   const secondes = exo?.unite === "s";
-  const unite = secondes ? "Secondes" : "Reps";
+  const bornes = etiquettesFourchette(secondes);
   const alerte = avertissementSuperset(creneaux, index);
   const choisir = (exerciceId: string) => {
     const suivant = exercices.find((e) => e.id === exerciceId);
@@ -41,7 +42,7 @@ export function CreneauEditeur({ id, index, creneaux, exercices, options, onChan
   return (
     <li className={`creneau${creneau.superset ? ` creneau--${creneau.superset.toLowerCase()}` : ""}`}>
       <div className="creneau__tete">
-        <span className="libelle">Exercice {index + 1}{creneau.superset ? ` · superset ${creneau.superset}` : ""}</span>
+        <span className="libelle">Exercice {index + 1}{creneau.superset ? ` · ${creneau.superset}` : ""}</span>
         <div className="gestes">
           <Button type="button" variant="ghost" size="icon" disabled={index === 0} onClick={() => onDeplacer(-1)} aria-label={`Monter l'exercice ${index + 1}`}><Picto nom="haut" /></Button>
           <Button type="button" variant="ghost" size="icon" disabled={index === creneaux.length - 1} onClick={() => onDeplacer(1)} aria-label={`Descendre l'exercice ${index + 1}`}><Picto nom="bas" /></Button>
@@ -54,8 +55,8 @@ export function CreneauEditeur({ id, index, creneaux, exercices, options, onChan
       ) : (
         <div className="creneau__nombres">
           <ChampTexte id={`${id}-series`} label="Séries" value={creneau.series} onChange={(series) => onChange({ series })} nombre />
-          <ChampTexte id={`${id}-min`} label={`${unite} min`} value={creneau.repsMin} onChange={(repsMin) => onChange({ repsMin })} nombre />
-          <ChampTexte id={`${id}-max`} label={`${unite} max`} value={creneau.repsMax} onChange={(repsMax) => onChange({ repsMax })} nombre />
+          <ChampTexte id={`${id}-min`} label={bornes.min} value={creneau.repsMin} onChange={(repsMin) => onChange({ repsMin })} nombre />
+          <ChampTexte id={`${id}-max`} label={bornes.max} value={creneau.repsMax} onChange={(repsMax) => onChange({ repsMax })} nombre />
         </div>
       )}
       <div className="creneau__ligne">
@@ -70,7 +71,7 @@ export function CreneauEditeur({ id, index, creneaux, exercices, options, onChan
         </fieldset>
       </div>
       {alerte ? <p className="champ__aide">{alerte}</p> : null}
-      <CreneauDetails id={id} creneau={creneau} options={options} unite={unite} onChange={onChange} />
+      <CreneauDetails id={id} creneau={creneau} options={options} secondes={secondes} onChange={onChange} />
     </li>
   );
 }

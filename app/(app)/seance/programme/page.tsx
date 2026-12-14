@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ListeProgrammes } from "@/components/programme/ListeProgrammes";
 import { NavProgramme } from "@/components/programme/NavProgramme";
+import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/shared/PageHeader";
 import { donneesProgramme } from "./donnees";
 
@@ -14,7 +15,7 @@ export default async function ProgrammePage() {
       <PageHeader
         title="Programme"
         description="Le tien, ou l'un de ceux du code : un seul est suivi à la fois"
-        action={<Link href="/seance/programme/nouveau" className="calcul__bouton avant__lien">Nouveau programme</Link>}
+        action={<Button asChild size="lg" variant="outline"><Link href="/seance/programme/nouveau">Nouveau programme</Link></Button>}
       />
       <NavProgramme actuel="programmes" />
       <ListeProgrammes programmes={programmes} exercices={exercices} actif={actif} />

@@ -1,6 +1,7 @@
 import { toast } from "sonner";
 import { ENTRAINEMENT } from "@/core/constants";
 import { ChampChoix, ChampLong, ChampTexte, type OptionChoix } from "./Champs";
+import { etiquettesFourchette } from "./libelles";
 import { varianteNeuve, type CreneauForme, type VarianteForme } from "./editeur-forme";
 
 // Les réglages moins courants d'un créneau, repliés : charge de départ, zone, consigne, lien du geste, et la variante
@@ -10,18 +11,19 @@ interface CreneauDetailsProps {
   id: string;
   creneau: CreneauForme;
   options: readonly OptionChoix[];
-  unite: string;
+  secondes: boolean;
   onChange: (patch: Partial<CreneauForme>) => void;
 }
 
-function Variante({ id, variante, options, unite, onChange }: { id: string; variante: VarianteForme; options: readonly OptionChoix[]; unite: string; onChange: (v: VarianteForme) => void }) {
+function Variante({ id, variante, options, secondes, onChange }: { id: string; variante: VarianteForme; options: readonly OptionChoix[]; secondes: boolean; onChange: (v: VarianteForme) => void }) {
   const maj = (patch: Partial<VarianteForme>) => onChange({ ...variante, ...patch });
+  const bornes = etiquettesFourchette(secondes);
   return (
     <div className="creneau__variante">
       <ChampChoix id={`${id}-v-exo`} label="Exercice de remplacement" value={variante.exerciceId} onChange={(exerciceId) => maj({ exerciceId })} options={options} vide="Choisir un exercice" required />
       <div className="creneau__nombres">
-        <ChampTexte id={`${id}-v-min`} label={`${unite} min`} value={variante.repsMin} onChange={(repsMin) => maj({ repsMin })} nombre />
-        <ChampTexte id={`${id}-v-max`} label={`${unite} max`} value={variante.repsMax} onChange={(repsMax) => maj({ repsMax })} nombre />
+        <ChampTexte id={`${id}-v-min`} label={bornes.min} value={variante.repsMin} onChange={(repsMin) => maj({ repsMin })} nombre />
+        <ChampTexte id={`${id}-v-max`} label={bornes.max} value={variante.repsMax} onChange={(repsMax) => maj({ repsMax })} nombre />
         <ChampTexte id={`${id}-v-charge`} label="Charge" value={variante.chargeDepartKg} onChange={(chargeDepartKg) => maj({ chargeDepartKg })} nombre unite="kg" />
       </div>
       <ChampLong id={`${id}-v-consigne`} label="Consigne de la variante" value={variante.consigne} onChange={(consigne) => maj({ consigne })} />
@@ -30,7 +32,7 @@ function Variante({ id, variante, options, unite, onChange }: { id: string; vari
   );
 }
 
-export function CreneauDetails({ id, creneau, options, unite, onChange }: CreneauDetailsProps) {
+export function CreneauDetails({ id, creneau, options, secondes, onChange }: CreneauDetailsProps) {
   const maj = onChange;
   const variante = creneau.variante;
   const retirerVariante = () => {
@@ -50,7 +52,7 @@ export function CreneauDetails({ id, creneau, options, unite, onChange }: Crenea
         <ChampTexte id={`${id}-geste`} label="Lien du geste" value={creneau.geste} onChange={(geste) => maj({ geste })} aide="Une adresse, ou des mots pour une recherche vidéo." />
         {variante ? (
           <>
-            <Variante id={id} variante={variante} options={options} unite={unite} onChange={(v) => maj({ variante: v })} />
+            <Variante id={id} variante={variante} options={options} secondes={secondes} onChange={(v) => maj({ variante: v })} />
             <button type="button" className="creneau__lien" onClick={retirerVariante}>Retirer la variante</button>
           </>
         ) : (

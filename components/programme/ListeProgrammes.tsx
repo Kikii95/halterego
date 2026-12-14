@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useMemo, useTransition } from "react";
 import { toast } from "sonner";
 import { choisirProgrammeActifAction, creerProgrammePersoAction, supprimerProgrammePersoAction } from "@/app/(app)/seance/programme/actions";
+import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/shared/EmptyState";
 import { ENTRAINEMENT } from "@/core/constants";
 import { catalogueAvec, type Exercice, type Programme } from "@/lib/training";
@@ -70,7 +71,7 @@ export function ListeProgrammes({ programmes, exercices, actif }: ListeProgramme
           <EmptyState
             title="Aucun programme à toi"
             description="Tu n'en as pas encore créé : les programmes du code sont plus bas. Crée le tien, journée par journée, avec tes exercices."
-            action={<Link href="/seance/programme/nouveau" className="calcul__bouton avant__lien">Créer un programme</Link>}
+            action={<Button asChild size="lg"><Link href="/seance/programme/nouveau">Créer un programme</Link></Button>}
           />
         ) : (
           <div className="programmes">{perso.map(carte)}</div>
