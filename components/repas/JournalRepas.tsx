@@ -5,6 +5,7 @@ import { REPAS, parRepas, type Aliment, type Repas } from "@/lib/foods";
 import { nombre } from "@/lib/nutrition";
 import type { Journee } from "@/lib/server/services/journal.service";
 import { AjoutAliment } from "./AjoutAliment";
+import { AjoutLibre } from "./AjoutLibre";
 import { BlocRepas } from "./BlocRepas";
 import { Recherche } from "./Recherche";
 import { MENTION_SOURCES } from "./sources";
@@ -34,9 +35,11 @@ export function JournalRepas({ journee, alimentInitial = null }: { journee: Jour
   const groupes = parRepas(journee.lignes);
   const estFavori = (cle: string) => journee.favoris.some((f) => `${f.source}:${f.ref}` === cle);
   return (
-    <div className={j.selection ? "repas-ecran repas-ecran--dosage" : "repas-ecran"} aria-busy={j.enCours}>
+    <div className={j.selection || j.libre ? "repas-ecran repas-ecran--dosage" : "repas-ecran"} aria-busy={j.enCours}>
       <div className="repas-ecran__saisie">
-        {j.selection ? (
+        {j.libre ? (
+          <AjoutLibre repas={j.repas} onEnregistrer={j.ajouterLibre} onAnnuler={j.fermerLibre} />
+        ) : j.selection ? (
           <AjoutAliment
             selection={j.selection}
             repas={j.repas}
@@ -47,11 +50,11 @@ export function JournalRepas({ journee, alimentInitial = null }: { journee: Jour
             onFavori={() => j.selection && j.basculerFavori(j.selection.aliment)}
           />
         ) : (
-          <Recherche recents={journee.recents} favoris={journee.favoris} onChoisir={j.choisir} />
+          <Recherche recents={journee.recents} favoris={journee.favoris} onChoisir={j.choisir} onLibre={j.ouvrirLibre} />
         )}
       </div>
       <div className="repas-ecran__jour">
-        <TotauxJour total={journee.total} cibles={journee.cibles} action={<a href="#journee" className="calcul__bouton totaux__aller">Les repas</a>} />
+        <TotauxJour total={journee.total} cibles={journee.cibles} partiel={journee.macrosPartielles} action={<a href="#journee" className="calcul__bouton totaux__aller">Les repas</a>} />
         <CopierLaJournee journee={journee} onCopier={() => j.copierHier(null)} />
         <div id="journee" className="surface journee" data-lueur>
           {REPAS.map((r: Repas) => (
@@ -64,6 +67,7 @@ export function JournalRepas({ journee, alimentInitial = null }: { journee: Jour
               onActiver={() => j.setRepas(r)}
               onCopierHier={() => j.copierHier(r)}
               onModifier={j.modifier}
+              onModifierLibre={j.modifierLibre}
               onSupprimer={j.supprimer}
             />
           ))}

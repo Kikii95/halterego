@@ -19,7 +19,7 @@ import { validationBilanSchema } from "@/lib/validation/bilan";
 import { bilanRepository } from "../repositories/bilan.repo";
 import { journalRepository } from "../repositories/journal.repo";
 import { profilRepository } from "../repositories/profil.repo";
-import { baseEnVigueur, cibleDuJourDuCompte } from "./cibles.service";
+import { baseEnVigueur, cibleDuJourDuCompte, reglageDuProfil } from "./cibles.service";
 import { plateauxDuProgramme, semaineAllegeeJusquA, semainesSansAllegement, type PlateauExercice } from "./entrainement-suivi.service";
 import { fuseauDuCompte } from "./fuseau";
 
@@ -59,6 +59,7 @@ export interface SuiviEntrainement {
 export interface CibleReglee {
   kcalManuelle: number | null;
   proteinesManuellesG: number | null;
+  bonusSeanceKcal: number | null;
   cibleCalculeeKcal: number;
 }
 
@@ -106,7 +107,7 @@ export async function getBilan(accountId: string, maintenant: Date = new Date())
     cibles,
     cibleReglee:
       cibles.source === "manuelle"
-        ? { kcalManuelle: profil.kcalManuelle, proteinesManuellesG: profil.proteinesManuellesG, cibleCalculeeKcal: cibles.cibleCalculeeKcal }
+        ? { ...reglageDuProfil(profil), cibleCalculeeKcal: cibles.cibleCalculeeKcal }
         : null,
     entrainement,
     historique,

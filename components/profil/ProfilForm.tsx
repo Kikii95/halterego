@@ -1,13 +1,14 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState, useTransition, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { saveProfilAction } from "@/app/onboarding/actions";
 import { Button } from "@/components/ui/button";
-import { calculerCibles, entreeDepuisProfil, jourCalendaire, nombre, type ProfilNutrition } from "@/lib/nutrition";
+import { calculerCibles, entreeDepuisProfil, jourCalendaire, nombre, type ProfilNutrition, type ReglageCible } from "@/lib/nutrition";
 import { ApercuCibles } from "./ApercuCibles";
 import { ChampsMesures } from "./ChampsMesures";
 import { ChoixObjectif } from "./ChoixObjectif";
+import { apercuReglage } from "./reglage";
 import { profilDepuisSaisie, saisieDepuisProfil, type SaisieProfil } from "./saisie";
 
 interface ProfilFormProps {
@@ -15,17 +16,23 @@ interface ProfilFormProps {
   timezone: string;
   suite: string;
   libelleBouton: string;
+  // La cible réglée à la main du compte : l'aperçu la montre, la calculée à côté.
+  reglage?: ReglageCible | null;
+  // Réglages propres à l'écran Profil (cible à la main, tour de bras), entre les mesures et l'enregistrement.
+  children?: ReactNode;
 }
 
 // Calcul de départ : chaque réglage recalcule les cibles sous les yeux, formule comprise.
-export function ProfilForm({ initial, timezone, suite, libelleBouton }: ProfilFormProps) {
+export function ProfilForm({ initial, timezone, suite, libelleBouton, reglage = null, children }: ProfilFormProps) {
   const [saisie, setSaisie] = useState<SaisieProfil>(() => saisieDepuisProfil(initial));
   const [erreur, setErreur] = useState<string | null>(null);
   const [enCours, startTransition] = useTransition();
   const router = useRouter();
 
   const profil = profilDepuisSaisie(saisie);
-  const cibles = profil ? calculerCibles(entreeDepuisProfil(profil, jourCalendaire(timezone))) : null;
+  const entree = profil ? entreeDepuisProfil(profil, jourCalendaire(timezone)) : null;
+  const apercu = entree ? apercuReglage(calculerCibles(entree), reglage, entree) : null;
+  const cibles = apercu?.cibles ?? null;
 
   const maj = <K extends keyof SaisieProfil>(cle: K, valeur: SaisieProfil[K]) => setSaisie((s) => ({ ...s, [cle]: valeur }));
 
@@ -45,6 +52,7 @@ export function ProfilForm({ initial, timezone, suite, libelleBouton }: ProfilFo
       <div className="grid gap-5 cascade">
         <ChampsMesures saisie={saisie} maj={maj} />
         <ChoixObjectif saisie={saisie} maj={maj} />
+        {children}
         {cibles ? (
           <div className="profil__resume">
             <a href="#apercu" className="profil__resume-lien">
@@ -61,7 +69,7 @@ export function ProfilForm({ initial, timezone, suite, libelleBouton }: ProfilFo
       </div>
       <aside id="apercu" className="profil__apercu">
         {cibles ? (
-          <ApercuCibles cibles={cibles} ouvert />
+          <ApercuCibles cibles={cibles} kcalJourDeSeance={apercu?.kcalJourDeSeance} ouvert />
         ) : (
           <div className="surface etat-vide">
             <p className="m-0 text-texte-2">Tes cibles apparaissent ici dès que sexe, naissance, taille, poids, activité et objectif sont remplis.</p>

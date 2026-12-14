@@ -41,7 +41,7 @@ export default async function TodayPage() {
         }
       />
       <div className="aujourdhui__colonne aujourdhui__colonne--jour">
-        <ResteDuJour cibles={jour.cibles} mange={resume.total} nbLignes={resume.nbLignes} />
+        <ResteDuJour cibles={jour.cibles} mange={resume.total} nbLignes={resume.nbLignes} partiel={resume.macrosPartielles} />
       </div>
       <div className="aujourdhui__colonne aujourdhui__colonne--cote">
         {attente ? (

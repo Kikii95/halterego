@@ -91,7 +91,7 @@
 
 /* L'action due en premier : la nouvelle cible et « Appliquer » ouvrent la colonne de droite (bureau) ou l'écran (pouce). */
 .bilan__action { display: grid; gap: 0.75rem; }
-.bilan__valider { padding: clamp(1rem, 2.5vw, 1.25rem); }
+.bilan__valider { display: grid; gap: 1rem; padding: clamp(1rem, 2.5vw, 1.25rem); }
 .bilan__valider .valider { padding-top: 0; border-top: 0; }
 .bilan__action--due .calcul { box-shadow: inset 2px 0 0 var(--signal), var(--ombre-relief); }
 @media (max-width: 63.99em) {
