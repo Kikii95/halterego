@@ -24,6 +24,7 @@ export function BoutonToutDeplier() {
   useEffect(() => {
     const relire = () => setToutOuvert(sectionsEtudes().every((s) => s.open));
     const surClic = (e: MouseEvent) => {
+      // Un clic dans le document vise toujours un élément, jamais un nœud texte.
       const lien = (e.target as Element).closest<HTMLAnchorElement>('a[href^="#"]');
       if (lien) ouvrirCible(lien.getAttribute("href") ?? "");
     };
