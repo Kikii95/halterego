@@ -71,3 +71,21 @@ export const SUIVI_ENTRAINEMENT = {
   SERIES_EXERCICE_MAX: 2_000,
   EXERCICES_NOTES_MAX: 500,
 } as const;
+
+// Écrans de suivi (L24) : échelles et pages, jamais de calcul de séances (c'est SUIVI_ENTRAINEMENT).
+export const SUIVI_ECRAN = {
+  // Choix de la durée de l'historique : huit semaines d'abord (carnet), puis un semestre, puis un an.
+  SEMAINES_CHOIX: [8, 26, 52],
+  // La jauge d'un muscle s'arrête au haut du repère majoré de moitié : la bande du repère reste au milieu du rail.
+  ECHELLE_SERIES_FACTEUR: 1.5,
+  // Lignes d'une progression montrées avant « Afficher toutes les séances » (carnet, suivi-progression.js:2).
+  LIGNES_PROGRESSION: 10,
+  // Écart sous lequel deux séances se valent (carnet, suivi-progression.js:19).
+  ECART_NUL: 0.05,
+  // Graduations d'un graphique : au plus quatre repères, sur des pas ronds ; l'air garde les points hors du cadre.
+  GRADUATIONS_MAX: 4,
+  PAS_RONDS: [1, 2, 5],
+  AIR_RELATIF: 0.1,
+  // Largeur d'une barre du graphique des repas, en part de son créneau.
+  BARRE_PART: 0.7,
+} as const;
