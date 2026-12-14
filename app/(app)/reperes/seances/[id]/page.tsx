@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { CopierTexte } from "@/components/propositions/CopierTexte";
+import { ActionsFiche } from "@/components/propositions/ActionsFiche";
 import { FicheSeance } from "@/components/propositions/FicheSeance";
 import { PageHeader } from "@/components/shared/PageHeader";
 import { Picto } from "@/components/signature/Picto";
@@ -34,7 +34,7 @@ export default async function FicheSeancePage({ params }: { params: Promise<{ id
       <Link href={PROPOSITIONS_ECRAN.ROUTE_LISTE} className="fiche__retour">
         <Picto nom="chevron" className="fiche__retour-picto" /> Séances à proposer
       </Link>
-      <PageHeader title={fiche.titre} description={sousTitre(fiche) || undefined} action={<CopierTexte texte={texte} />} />
+      <PageHeader title={fiche.titre} description={sousTitre(fiche) || undefined} action={<ActionsFiche id={fiche.id} texte={texte} />} />
       <FicheSeance fiche={fiche} />
     </div>
   );
