@@ -47,6 +47,7 @@ export function ModifierSeance({ seanceId, exercices, series: initiales, notes: 
             onChoisir={ed.choisir}
             onValider={(charge, reps) => void ed.valider(ex, charge, reps)}
             onRetirer={(id) => void ed.retirer(id)}
+            attente={ed.attente}
           />
         );
       })}

@@ -4,6 +4,7 @@ import type { ExercicePlan } from "@/lib/training";
 import type { SerieCarnet } from "@/lib/training/carnet";
 import { EditeurSerie } from "./EditeurSerie";
 import { ListeSeries } from "./ListeSeries";
+import { prochainNumero } from "./numero-serie";
 import type { CibleEdition } from "./useEditionSeance";
 
 // Un exercice de la journée dans l'écran de modification : ses séries (touche pour corriger), « Ajouter une série »,
@@ -16,9 +17,10 @@ interface BlocExerciceEditionProps {
   onChoisir: (cible: CibleEdition | null) => void;
   onValider: (chargeKg: number, reps: number) => void;
   onRetirer: (id: string) => void;
+  attente: boolean;
 }
 
-export function BlocExerciceEdition({ exercice, faites, cible, onChoisir, onValider, onRetirer }: BlocExerciceEditionProps) {
+export function BlocExerciceEdition({ exercice, faites, cible, onChoisir, onValider, onRetirer, attente }: BlocExerciceEditionProps) {
   const ici = cible?.position === exercice.position ? cible : null;
   const corrigee = faites.find((s) => s.id === ici?.serieId);
   const derniere = faites.at(-1);
@@ -37,15 +39,17 @@ export function BlocExerciceEdition({ exercice, faites, cible, onChoisir, onVali
         onSupprimer={onRetirer}
       />
       {ici ? (
-        <EditeurSerie
-          key={ici.serieId ?? "nouvelle"}
-          exercice={exercice}
-          numero={corrigee?.numero ?? faites.length + 1}
-          initial={initial}
-          correction={!!corrigee}
-          onValider={onValider}
-          onAnnuler={() => onChoisir(null)}
-        />
+        <fieldset disabled={attente} className="contents">
+          <EditeurSerie
+            key={ici.serieId ?? "nouvelle"}
+            exercice={exercice}
+            numero={corrigee?.numero ?? prochainNumero(faites)}
+            initial={initial}
+            correction={!!corrigee}
+            onValider={onValider}
+            onAnnuler={() => onChoisir(null)}
+          />
+        </fieldset>
       ) : (
         <Button variant="outline" size="lg" className="edition__ajout" onClick={() => onChoisir({ position: exercice.position, serieId: null })}>
           <Picto nom="plus" />

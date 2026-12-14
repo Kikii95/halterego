@@ -88,3 +88,17 @@ describe("modifier une séance terminée et ancienne", () => {
     await expect(ecriture.modifierSerie(moi, { seanceId: SEANCE, serie: serie(8, { exerciceId: "inconnu" }) })).rejects.toMatchObject({ code: "validation_error" });
   });
 });
+
+describe("une série ajoutée à une séance terminée reste avant sa fin", () => {
+  const BORNEE = "eeeeeeee-eeee-4eee-8eee-000000000003";
+  const FIN = new Date("2026-08-01T16:00:00.000Z");
+
+  it("est datée au plus tard à finA, la durée du bilan ne change pas", async () => {
+    await seanceRepository.ouvrirSeance({ id: BORNEE, accountId: moi, programmeId: "full-body-3", jourId: "c", debutA: new Date(DEBUT_ANCIEN) });
+    await seanceRepository.enregistrerSerie({ ...serie(20), seanceId: BORNEE, accountId: moi, faiteA: new Date("2026-08-01T15:59:30.000Z") });
+    await seanceRepository.terminerSeance(BORNEE, moi, FIN);
+    await ecriture.modifierSerie(moi, { seanceId: BORNEE, serie: serie(21, { numero: 2 }) }, MAINTENANT);
+    const lues = (await edition.getEditionSeance(moi, BORNEE))?.series ?? [];
+    expect(lues.map((s) => s.faiteA).sort()).toEqual(["2026-08-01T15:59:30.000Z", FIN.toISOString()]);
+  });
+});
