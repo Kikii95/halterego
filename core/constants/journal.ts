@@ -59,3 +59,9 @@ export const STOCK = {
   QUANTITE_TEXTE_MAX: 60,
   UNITE_MAX: 30,
 } as const;
+
+// Écran du stock : quantité proposée à « En faire un repas » (la base de 100 g, ou une unité), durée de « Annuler » d'un retrait.
+export const STOCK_ECRAN = {
+  QUANTITE_UNITE_DEFAUT: 1,
+  ANNULER_MS: 8000,
+} as const;
