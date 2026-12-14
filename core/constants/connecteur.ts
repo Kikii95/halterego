@@ -20,4 +20,10 @@ export const CONNECTEUR = {
   IPV4_OCTETS: 4,
   OCTET_MAX: 255,
   OCTET_BITS: 8,
+  CURSEUR_MAX: 200,
+  RECHERCHE_MAX: 120,
+  STATUT_OUTIL_OK: "ok",
+  STATUT_OUTIL_ERREUR: "erreur",
+  MESSAGE_COMPTE_INTROUVABLE: "compte introuvable",
+  MESSAGE_REPONSE_TROP_LONGUE: "réponse trop volumineuse : réduis la période ou la limite",
 } as const;
