@@ -54,6 +54,14 @@ describe("journalRepository : repas libre", () => {
     expect((await journalRepository.findLigne(id(2), ctx.db))?.createdAt).toEqual(createdAt);
   });
 
+  it("lignesDuJour garde un ordre stable quand des lignes partagent la même date de création", async () => {
+    const createdAt = new Date("2026-11-11T08:00:00.000Z");
+    const lot = [30, 20, 10].map((n) => ({ ...libre(moi, n), jour: "2026-11-11", createdAt }));
+    await Promise.all(lot.map((ligne) => journalRepository.ajouterRepasLibre(ligne, ctx.db)));
+    const lignes = await journalRepository.lignesDuJour(moi, "2026-11-11", ctx.db);
+    expect(lignes.map((l) => l.id)).toEqual([id(10), id(20), id(30)]);
+  });
+
   it("modifierLibre change nom, kcal, protéines et créneau, jamais la quantité", async () => {
     const row = await journalRepository.modifierLibre(id(1), moi, { nom: "Burger", kcal: 950, proteines: 35, repas: "soir" }, ctx.db);
     expect(row).toMatchObject({ nom: "Burger", kcal: 950, proteines: 35, repas: "soir", quantiteG: 100, glucides: null });

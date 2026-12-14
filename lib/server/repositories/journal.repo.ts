@@ -10,7 +10,8 @@ export async function lignesDuJour(accountId: string, jour: string, database: DB
     .select()
     .from(ligneRepas)
     .where(and(eq(ligneRepas.accountId, accountId), eq(ligneRepas.jour, jour)))
-    .orderBy(asc(ligneRepas.createdAt));
+    // `created_at` vaut `now()`, l'instant de la transaction : les lignes d'un même envoi l'ont en commun, l'identifiant départage.
+    .orderBy(asc(ligneRepas.createdAt), asc(ligneRepas.id));
 }
 
 // Rejouable : la même ligne envoyée deux fois (double tap, réseau capricieux) n'en crée qu'une.
