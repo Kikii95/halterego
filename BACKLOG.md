@@ -15,28 +15,32 @@
 ## À faire
 
 - [x] P6 : tableau de parité carnet / HaltèrEgo : 65 fonctions classées (`docs/parite/parite.md`)
-- [x] P6 : écarts pressentis confirmés : cible à la main et bonus des jours de séance, stock d'aliments, programmes
-      personnels avec variantes et supersets, séances à proposer avec PDF, dossier d'études
-- [x] P6 : connecteur MCP distant, lot de preuve : `/api/mcp` protégée par jeton, outil `ping` (ADR-0004)
-- [x] P6 : preuve sur le téléphone, faite le 10/12 : `ping` répond depuis l'appli Claude de l'iPhone (ADR-0004, § Preuve)
-- [ ] P6 : journal du connecteur : ajouter le verdict du jeton (`absent` ou `refuse`) ; lire la région des fonctions Vercel
-- [x] P6 : socle serveur de la parité, lots L01 à L10 sur `feat/parite` (11/12, non poussé) : modèle et migrations 0005
-      et 0006, dépôts, moteurs, services d'entraînement et de nutrition, export et effacement, import pur
-- [ ] P6 : suite serveur : L11 (service des fiches), L12 (service et route d'import : `convertir` avec `portee` = compte,
-      écriture dans une transaction)
-- [ ] P6 : écrans L13 à L18 (`docs/parite/lots.md`, ADR-0005), puis relecture, recette et audit visuel
-- [ ] P6 : avant tout push de `feat/parite` : vérifier quelle base lit l'aperçu Vercel, puis prouver les migrations 0005
-      et 0006 sur une branche Neon d'essai (PGlite ne prouve pas Neon)
-- [ ] P6 : test fragile sous charge à stabiliser : `repositories-nutrition.test.ts` (`lignesDuJour`)
-- [ ] P6 : mise à jour et suppression d'un programme ou d'un exercice personnel (absentes, utiles à l'éditeur L22)
-- [ ] P6 : relire la correspondance des exercices de l'import (Killian) : 25 fusionnés, 13 à part ; à confirmer : `squat`,
-      `dips`, `ois`, `dev`, et `lcurl` (machine assise ou allongée)
+- [x] P6 : écarts du carnet confirmés et comblés : cible à la main et bonus, stock, programmes personnels avec variantes et
+      supersets, séances à proposer avec PDF, dossier d'études
+- [x] P6 : connecteur MCP distant : preuve du 10/12 (`ping` depuis l'iPhone), puis 10 outils de lecture et 10 d'écriture,
+      consentement « Connecteur Claude » (ADR-0004, migration 0007)
+- [x] P6 : lots L01 à L24 faits sur `feat/parite` (`docs/parite/lots.md`) : modèle et migrations 0005 à 0007, services,
+      écrans, import, suivi, études, éditeur de programme
+- [x] P6 : relecture serveur (72/100), relecture des écrans (78/100) : écarts corrigés, recette serveur verte (6 parcours)
 - [x] P6 : rallonge du repos tranchée à 30 s (10/12)
-- [ ] P6 : à trancher par Killian : vue d'ouverture séance ou nutrition
-- [ ] P6 : consentement `claude_connector` et section de la politique avant le premier outil de données (ADR-0004 § 6)
-- [ ] P6 : outils de lecture et d'écriture du connecteur sur l'existant (ADR-0004 § 4), après la preuve
-- [ ] P6 : import unique de l'export du carnet (aperçu, puis import réel), puis bascule
-- [ ] P6 : après la bascule, lots L19 à L24 (PDF des fiches, dossier d'études, suivi, éditeur de programme)
+- [x] P6 : test fragile `repositories-nutrition.test.ts` stabilisé ; mise à jour et suppression d'un programme ou
+      d'un exercice personnel livrées (éditeur L22)
+- [x] P6 : push de `feat/parite` sans risque pour la base : l'aperçu Vercel ne migre pas (`scripts/migrate-deploy.mjs:36`)
+- [ ] P6, Killian : sur claude.ai, régler les 10 outils d'écriture du connecteur sur « Needs approval » (jamais « Always allow »)
+- [ ] P6, Killian : donner le consentement « Connecteur Claude » dans l'appli (il faut aussi le consentement santé)
+- [ ] P6, Killian : lancer l'import réel de l'export du carnet (aperçu, puis import), et relire le rapport
+- [ ] P6, Killian : vérifier les correspondances d'exercices : `squat`, `dips`, `ois`, `dev`, `lcurl` (machine assise ou allongée)
+- [ ] P6, Killian : essai sur téléphone d'une semaine tenue dans HaltèrEgo seul, conversation comprise (critère de fin de P6)
+- [ ] P6, Killian : trancher la vue d'ouverture, séance ou nutrition
+- [ ] P6 : journal du connecteur : ajouter le verdict du jeton (`absent` ou `refuse`) ; lire la région des fonctions Vercel
+- [ ] P6 : écrans sans vitrine non audités (repas libre, réglage de cible, stock, bande de la semaine, planning, import) :
+      audit visuel à faire sur le build
+- [ ] P6, reliquats de l'audit visuel du 14/12 (non vérifiés corrigés ; la date reste un champ natif `type="date"`,
+      `components/seance/ChoixDate.tsx:26`) : C3 case à cocher illisible, C4 barres fixes de l'éditeur à 390 px,
+      C5 champ « Repos » trop étroit, C6 focus de « Quatre séances : le haut », C7 date au format US, C8 textes
+      « (recommandé) » coupés, C9 bouton « Masquer » sous 44 px, N1 feuille d'impression blanche à valider
+- [ ] P6, reliquats de la relecture du 14/12 : 40 fichiers serveur sur 125 relus, plusieurs services et dépôts non relus ;
+      fonctions internes de `editeur-forme.ts`, `editeur-validation.ts`, `stock-ecran.ts` non mesurées
 
 - [x] P1 : `/da` avant tout écran (le thème actuel est provisoire)
 - [x] P2 : profil + moteur nutrition ; ajouter les nouvelles tables à l'export et à l'effacement
