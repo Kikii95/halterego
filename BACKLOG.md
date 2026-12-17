@@ -32,7 +32,9 @@
 - [x] P6 : correspondances vérifiées dans l'aperçu (14/12) : 23 reconnus, 11 gardés à part (`lcurl` compris)
 - [x] Version maison au poids du corps de chaque journée (0.7.0, ADR-0006) : interrupteur sur la séance, onglets de l'éditeur, outil `ecrire_version_maison`
 - [x] Dossier d'études : chapitre 10 « Compléments alimentaires » (0.7.0)
-- [ ] Versions maison du programme actif à écrire par le connecteur (matériel de Killian : sol, chaise, sac à dos lesté de bouteilles d'eau, pas de balance)
+- [x] Versions maison du carnet posées par le connecteur (17/12) : 14 exercices perso, 3 journées (9, 10, 11 créneaux) ; vérifié par lire_etat_seance
+- [ ] Proposition d'un exercice en secondes (gainage) : la règle dit « une charge que tu soulèves 30 fois », à dire en secondes
+- [ ] Version maison : l'échauffement garde le nom « course 5 min » de la salle, et « Dips sur banc » (matériel autre) propose une charge « à choisir » au lieu de 0 kg
 - [ ] `ChoixProgramme.tsx` garde sa propre copie du bloc de volume : passer par `VolumeParMuscle`
 - [ ] Séance passée : retirer une série du milieu (renumérotation côté serveur)
 - [ ] Détail et bilan d'une séance : marquer les éléments « en plus » (position ou drapeau dans `LigneBilan`, `bilanSeance`, `getDetailSeance`)
