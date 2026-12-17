@@ -1,5 +1,28 @@
 # Changelog
 
+## 0.7.0 — 2026-12-17
+
+Une version maison au poids du corps pour chaque journée du programme, et un 10e chapitre au dossier d'études.
+Migration 0008 (additive : colonne `seance.maison`), appliquée par le build de production.
+
+**Séance**
+- Interrupteur « À la maison » avant la première série : la journée passe sur sa version maison (exercices et durée),
+  hors ligne compris ; le lieu se fige à la première série et s'affiche pendant la séance.
+- Une séance maison compte comme le jour du programme : semaine, planning et rattrapage restent justes.
+- Progression séparée par lieu : une séance maison ne change jamais les charges de salle ; sans lest, le haut de la
+  fourchette donne « maintien », et il n'y a pas de plateau à la maison.
+- Retirer une version maison ne casse rien : restauration et séries en file restent acceptées, et une séance maison
+  passée se relit sans créneaux prévus (tout « en plus »).
+
+**Programme**
+- Éditeur à deux onglets par journée, Salle et Maison, avec le volume prévu par muscle de chaque version.
+
+**Connecteur**
+- Nouvel outil `ecrire_version_maison` (22 outils) ; les lectures et l'export rendent le lieu de la séance.
+
+**Repères**
+- Chapitre 10 « Compléments alimentaires » : classement, types de protéines en poudre, conseils et 8 sources.
+
 ## 0.6.1 — 2026-12-14
 
 « Modifier la séance » devient un rattrapage sur l'écran de séance lui-même. Aucune migration.

@@ -30,6 +30,10 @@
 - [x] P6 : consentement « Connecteur Claude » donné (14/12)
 - [x] P6 : import réel du carnet en prod (14/12) : 125 lignes, cible du carnet reprise (2 700 kcal, 130 g, +200 séance), programme du carnet activé
 - [x] P6 : correspondances vérifiées dans l'aperçu (14/12) : 23 reconnus, 11 gardés à part (`lcurl` compris)
+- [x] Version maison au poids du corps de chaque journée (0.7.0, ADR-0006) : interrupteur sur la séance, onglets de l'éditeur, outil `ecrire_version_maison`
+- [x] Dossier d'études : chapitre 10 « Compléments alimentaires » (0.7.0)
+- [ ] Versions maison du programme actif à écrire par le connecteur (matériel de Killian : sol, chaise, sac à dos lesté de bouteilles d'eau, pas de balance)
+- [ ] `ChoixProgramme.tsx` garde sa propre copie du bloc de volume : passer par `VolumeParMuscle`
 - [ ] Séance passée : retirer une série du milieu (renumérotation côté serveur)
 - [ ] Détail et bilan d'une séance : marquer les éléments « en plus » (position ou drapeau dans `LigneBilan`, `bilanSeance`, `getDetailSeance`)
 - [ ] Rattrapage : seule la dernière semaine allégée est connue, une séance d'un allègement plus ancien affiche le prévu plein
