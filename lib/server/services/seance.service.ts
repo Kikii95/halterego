@@ -144,8 +144,8 @@ export async function getEtatSeance(accountId: string, maintenant = new Date(), 
   const { jour, origine } = await journeeProposee({ prog, date, aujourdHui, jourId, derniere, enCours, passee, accountId });
   const repriseDuJour = enCours && derniere?.jourId === jour.id && derniere.programmeId === prog.id && date === aujourdHui ? enCours : null;
   const reprise = passee ? enCoursDe(passee.seance, passee.series) : repriseDuJour;
-  const maison = (passee ? passee.seance.maison : repriseDuJour != null && derniere?.maison) === true;
   const aMaison = aUneVersionMaison(jour);
+  const maison = aMaison && (passee ? passee.seance.maison : repriseDuJour != null && derniere?.maison) === true;
   const [passe, passeMaison, semaineAllegee, catalogue] = await Promise.all([
     historique(accountId, jour, reprise?.id ?? null),
     aMaison ? historique(accountId, jour, reprise?.id ?? null, true) : null,

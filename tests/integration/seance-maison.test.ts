@@ -13,8 +13,9 @@ vi.mock("@/db/client", async () => {
 
 const { accountRepository } = await import("@/lib/server/repositories/account.repo");
 const { ecrireProgrammePerso } = await import("@/lib/server/services/programmes.service");
+const { mettreAJourProgrammePerso } = await import("@/lib/server/services/programmes-edition.service");
 const { ecrireVersionMaison } = await import("@/lib/server/services/version-maison.service");
-const { choisirProgramme, enregistrerSerie, terminerSeance } = await import("@/lib/server/services/seance-ecriture.service");
+const { choisirProgramme, enregistrerSerie, restaurerSeance, supprimerSeance, terminerSeance } = await import("@/lib/server/services/seance-ecriture.service");
 const { getEtatSeance, getHistoriquePage, getDetailSeance } = await import("@/lib/server/services/seance.service");
 const { getEditionSeance } = await import("@/lib/server/services/seance-edition.service");
 const { buildExport } = await import("@/lib/server/services/export.service");
@@ -114,5 +115,46 @@ describe("séance maison", () => {
     expect(json.seances.find((s) => s.id === uuid(2))?.maison).toBe(true);
     expect(json.seances.find((s) => s.id === uuid(3))?.maison).toBe(false);
     expect(await buildExport(moi, "csv")).toMatch(/^"lieu","perso-lieu\/dos","maison",/m);
+  });
+});
+
+describe("version maison retirée après la séance", () => {
+  const MAISON_ID = uuid(2);
+
+  async function retirerLaVersionMaison() {
+    await mettreAJourProgrammePerso(moi, { ...programme, jours: programme.jours.map((j) => ({ ...j, maison: null })) });
+    const etat = await getEtatSeance(moi, MAINTENANT, { jourId: "dos" });
+    if (etat.programme === null) throw new Error("programme attendu");
+    expect(etat.exercicesMaison).toBeNull();
+  }
+
+  it("une série ajoutée à la séance existante est acceptée et garde le lieu", async () => {
+    await retirerLaVersionMaison();
+    await noter({ seanceId: MAISON_ID, jourId: "dos", minutes: 0, exerciceId: "pompes", reps: 12, maison: true });
+    expect((await getDetailSeance(moi, MAISON_ID))?.maison).toBe(true);
+  });
+
+  it("une nouvelle séance maison reste refusée", async () => {
+    await expect(noter({ seanceId: uuid(4), jourId: "dos", minutes: 300, exerciceId: "tractions", reps: 8, maison: true })).rejects.toMatchObject({ code: "validation_error" });
+  });
+
+  it("la suppression s'annule : la séance revient avec son lieu", async () => {
+    const paquet = await supprimerSeance(moi, { seanceId: MAISON_ID });
+    expect(await getDetailSeance(moi, MAISON_ID)).toBeNull();
+    expect(await restaurerSeance(moi, paquet, MAINTENANT)).toBe(true);
+    expect(await getDetailSeance(moi, MAISON_ID)).toMatchObject({ maison: true, nom: "Lieu · Dos · maison" });
+  });
+
+  it("le rattrapage ne prévoit rien : toutes les séries sont en plus, le nom garde « maison »", async () => {
+    const edition = await getEditionSeance(moi, MAISON_ID);
+    expect(edition).toMatchObject({ maison: true, premierEnPlus: 0, nom: "Lieu · Dos · maison" });
+    expect(edition?.exercices.length).toBeGreaterThan(0);
+    expect(edition?.series.length).toBeGreaterThan(0);
+  });
+
+  it("l'état d'une séance passée ne déclare plus le lieu maison", async () => {
+    const etat = await getEtatSeance(moi, MAINTENANT, { jourId: "dos", date: "2026-12-09" });
+    if (etat.programme === null) throw new Error("programme attendu");
+    expect(etat).toMatchObject({ maison: false, exercicesMaison: null });
   });
 });

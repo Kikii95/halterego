@@ -27,8 +27,10 @@ export interface EditionSeance {
 }
 
 // La liste de créneaux relue est celle du lieu de la séance : c'est elle qui range les séries par position.
+// Version maison retirée depuis : rien de prévu, toutes les séries sont « en plus » plutôt que rangées sur les créneaux de salle.
 async function exercicesPrevus(accountId: string, jour: JourProgramme, s: SeanceRecord, options: OptionsPlan): Promise<ExercicePlan[]> {
   const maison = s.maison && aUneVersionMaison(jour);
+  if (s.maison && !maison) return [];
   const passe = await historique(accountId, jour, s.id, maison);
   return planJour(jourDuLieu(jour, maison), passe, { ...options, maison });
 }

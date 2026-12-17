@@ -38,13 +38,13 @@ async function seanceDuCompte(seanceId: string, accountId: string) {
 }
 
 // La journée doit exister dans un programme du compte (code ou personnel).
-// Le lieu « maison » exige une version maison de la journée.
-async function verifierJournee(accountId: string, programmeId: string, jourId: string, maison: boolean): Promise<void> {
+// `exigerMaison` : le lieu « maison » d'une séance qui s'ouvre exige une version maison de la journée.
+async function verifierJournee(accountId: string, programmeId: string, jourId: string, exigerMaison: boolean): Promise<void> {
   const prog = await programmeDuCompte(accountId, programmeId);
   if (!prog) throw new AppError("validation_error", "Programme inconnu");
   const jour = prog.jours.find((j) => j.id === jourId);
   if (!jour) throw new AppError("validation_error", "Journée inconnue");
-  if (maison && !aUneVersionMaison(jour)) throw new AppError("validation_error", "Cette journée n'a pas de version maison");
+  if (exigerMaison && !aUneVersionMaison(jour)) throw new AppError("validation_error", "Cette journée n'a pas de version maison");
 }
 
 // Un exercice est accepté s'il est dans le catalogue du compte : celui du code, ou l'un de ses exercices personnels.
@@ -66,7 +66,8 @@ export async function enregistrerSerie(accountId: string, saisie: unknown, maint
   const { seance, serie } = lire(serieSchema, saisie);
   const debutA = instantPlausible(seance.debutA, maintenant);
   const faiteA = instantPlausible(serie.faiteA, maintenant);
-  await verifierJournee(accountId, seance.programmeId, seance.jourId, seance.maison);
+  const ouverte = (await seanceRepository.findSeance(seance.id)) != null;
+  await verifierJournee(accountId, seance.programmeId, seance.jourId, seance.maison && !ouverte);
   await verifierExercices(accountId, [serie.exerciceId]);
   await seanceRepository.ouvrirSeance({
     id: seance.id,
@@ -165,13 +166,14 @@ function pasDuFutur(paquet: PaquetSeance, maintenant: Date): void {
 }
 
 // Annule une suppression : réécrit la séance et ses séries avec leurs identifiants, sans doublon au rejeu.
-// Vrai si la séance a été recréée ; faux si elle était déjà revenue.
+// Vrai si la séance a été recréée ; faux si elle était déjà revenue. Le lieu stocké est repris tel quel : la version maison
+// a pu être retirée depuis, ce qui ne doit pas empêcher d'annuler une suppression.
 export async function restaurerSeance(accountId: string, saisie: unknown, maintenant = new Date()): Promise<boolean> {
   const paquet = lire(paquetSeanceSchema, saisie);
   pasDuFutur(paquet, maintenant);
   const existante = await seanceRepository.findSeance(paquet.seance.id);
   if (existante && existante.accountId !== accountId) throw new AppError("forbidden", "Séance d'un autre compte");
-  await verifierJournee(accountId, paquet.seance.programmeId, paquet.seance.jourId, paquet.seance.maison);
+  await verifierJournee(accountId, paquet.seance.programmeId, paquet.seance.jourId, false);
   await verifierExercices(accountId, [...new Set(paquet.series.map((s) => s.exerciceId))]);
   return seanceRepository.restaurerSeance(depuisPaquet(accountId, paquet));
 }
