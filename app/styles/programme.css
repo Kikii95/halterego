@@ -16,6 +16,8 @@ a.pastille-quantite[aria-current="page"] { color: var(--signal-texte); border-co
 
 .editeur { display: grid; gap: 1.5rem; min-width: 0; padding-bottom: 4.5rem; }
 .editeur__jours { display: grid; gap: 1rem; min-width: 0; }
+.jour-editeur__volumes { display: grid; gap: 1.25rem; min-width: 0; }
+.jour-editeur__volumes .programme__volume { padding-top: 0.5rem; }
 .jour-editeur { display: grid; gap: 1rem; padding: clamp(1rem, 2.5vw, 1.5rem); min-width: 0; }
 .creneaux { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.75rem; }
 .creneau { display: grid; gap: 0.875rem; min-width: 0; padding: 0.875rem; border: 1px solid var(--filet); border-left-width: 2px; border-radius: var(--rayon-carte); background: var(--creux); }

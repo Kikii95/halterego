@@ -10,7 +10,7 @@ export {
   uniteDe,
 } from "./catalogue";
 export { PROGRAMMES, jourDe, programme } from "./programmes";
-export { volumeHebdo, volumeJour, type Volume } from "./volume";
+export { totalSeries, toursParSemaine, volumeCreneaux, volumeHebdo, volumeJour, volumeMaisonHebdo, type CreneauCompte, type Volume } from "./volume";
 export { comptePourRecord, e1rm, estRecord, meilleureE1rm } from "./e1rm";
 export { SOURCE_PROGRESSION, proposer, type ReglesProposition } from "./progression";
 export { aUneVersionMaison, jourDuLieu } from "./maison";
