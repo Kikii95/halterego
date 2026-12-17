@@ -38,3 +38,15 @@ export const JOUR_PARITE: JourProgramme = {
     creneau("gainage-planche", { series: 3, repsMin: 30, repsMax: 60, reposS: 45, zone: "Au sol" }),
   ],
 };
+
+// Une journée avec une version maison (sol, chaise, sac à dos) et la même sans : les trois états de l'interrupteur.
+export const JOUR_AVEC_MAISON: JourProgramme = {
+  id: "haut-demo",
+  nom: "Haut du corps",
+  creneaux: [creneau("developpe-couche", { series: 4, repsMin: 6, repsMax: 10, chargeDepartKg: 60 }), creneau("curl-incline", {})],
+  maison: [
+    creneau("pompes", { series: 4, repsMin: 8, repsMax: 15, consigne: "Pieds sur la chaise pour durcir." }),
+    creneau("tractions", { series: 3, repsMin: 5, repsMax: 10 }),
+    creneau("gainage-planche", { repsMin: 30, repsMax: 60 }),
+  ],
+};

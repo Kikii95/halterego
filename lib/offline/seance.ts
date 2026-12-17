@@ -19,6 +19,8 @@ export interface RepriseLocale {
   retirees: string[];
   // Les dernières notes écrites hors ligne pour cette séance (null : aucune en attente).
   notes: string | null;
+  // Le lieu fixé par la première série de la séance.
+  maison: boolean;
 }
 
 function seanceVisee(file: readonly QueuedWrite[], seanceId: string | null, jourId: string) {
@@ -44,11 +46,13 @@ export function repriseLocale(file: readonly QueuedWrite[], seanceId: string | n
   const series: SerieCarnet[] = [];
   const retirees: string[] = [];
   let notes: string | null = null;
+  let maison = false;
   for (const w of file) {
     if (w.endpoint === ECRITURE_SEANCE.SERIE) {
       const s = serieSchema.safeParse(w.input);
       if (!s.success || s.data.seance.id !== id) continue;
       debutA ??= s.data.seance.debutA;
+      if (series.length === 0) maison = s.data.seance.maison;
       series.push(s.data.serie);
     } else if (w.endpoint === ECRITURE_SEANCE.SUPPRIMER) {
       const d = supprimerSerieSchema.safeParse(w.input);
@@ -59,5 +63,5 @@ export function repriseLocale(file: readonly QueuedWrite[], seanceId: string | n
     }
   }
   if (series.length === 0 && retirees.length === 0 && notes === null) return null;
-  return { seanceId: id, debutA: debutA ?? new Date().toISOString(), series, retirees, notes };
+  return { seanceId: id, debutA: debutA ?? new Date().toISOString(), series, retirees, notes, maison };
 }

@@ -10,6 +10,7 @@ import { NotesSeance } from "./NotesSeance";
 import { PiedCarnet } from "./PiedCarnet";
 import { SeanceEnCours } from "./SeanceEnCours";
 import { descriptionsDuPlan } from "./descriptions";
+import { aUneVersionMaisonEtat } from "./lieu";
 import { useCarnet, type InitCarnet } from "./useCarnet";
 import { useRepos } from "./useRepos";
 
@@ -19,11 +20,10 @@ interface CarnetProps {
   init: InitCarnet;
   titre: string;
   programmeNom: string;
-  dureeMin: number;
   bande?: ReactNode;
 }
 
-export function Carnet({ init, titre, programmeNom, dureeMin, bande }: CarnetProps) {
+export function Carnet({ init, titre, programmeNom, bande }: CarnetProps) {
   const c = useCarnet(init);
   const { etat } = c;
   useWakeLock(!!etat.seanceId && !etat.terminee);
@@ -34,8 +34,9 @@ export function Carnet({ init, titre, programmeNom, dureeMin, bande }: CarnetPro
       <AvantSeance
         titre={titre}
         programmeNom={programmeNom}
-        dureeMin={dureeMin}
-        exercices={init.exercices}
+        dureeMin={c.liste.dureeMin}
+        exercices={c.liste.exercices}
+        lieu={{ programmeId: init.programmeId, maison: c.maison, disponible: aUneVersionMaisonEtat(init), figee: !!init.enCours, onChange: c.choisirLieu }}
         jour={{ date: init.date, aujourdHui: init.aujourdHui }}
         onCommencer={c.commencer}
         bande={bande}
@@ -56,5 +57,5 @@ export function Carnet({ init, titre, programmeNom, dureeMin, bande }: CarnetPro
       onTerminer={c.terminer}
     />
   );
-  return <SeanceEnCours c={c} restant={restant} pied={pied} />;
+  return <SeanceEnCours c={c} restant={restant} pied={pied} maison={c.maison} />;
 }

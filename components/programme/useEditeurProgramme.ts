@@ -5,7 +5,7 @@ import { toast } from "sonner";
 import { TOAST } from "@/core/constants";
 import type { Exercice } from "@/lib/training";
 import { deplacer, inserer, retirer } from "./editeur-ordre";
-import { creneauNeuf, jourNeuf, type CreneauForme, type JourForme, type ProgrammeForme } from "./editeur-forme";
+import { creneauNeuf, jourNeuf, type CreneauForme, type JourForme, type Lieu, type ProgrammeForme } from "./editeur-forme";
 import { nomExercice } from "./libelles";
 
 // L'état du formulaire et ses gestes. Retirer une journée ou un exercice agit tout de suite, puis « Annuler » (toast) le remet à son rang :
@@ -16,7 +16,10 @@ const surJour = (f: ProgrammeForme, cle: string, travail: (j: JourForme) => Jour
   jours: f.jours.map((j) => (j.cle === cle ? travail(j) : j)),
 });
 
-const avecCreneaux = (j: JourForme, creneaux: CreneauForme[]): JourForme => ({ ...j, creneaux });
+export const listeDuLieu = (j: JourForme, lieu: Lieu): CreneauForme[] => (lieu === "maison" ? (j.maison ?? []) : j.creneaux);
+
+const avecCreneaux = (j: JourForme, creneaux: CreneauForme[], lieu: Lieu = "salle"): JourForme =>
+  lieu === "maison" ? { ...j, maison: creneaux } : { ...j, creneaux };
 
 export function useEditeurProgramme(initial: ProgrammeForme, exercices: readonly Exercice[]) {
   const [forme, setForme] = useState(initial);
@@ -42,21 +45,31 @@ export function useEditeurProgramme(initial: ProgrammeForme, exercices: readonly
     annonce(`Journée retirée : ${jour.nom || `n° ${index + 1}`}`, () => setForme((f) => ({ ...f, jours: inserer(f.jours, index, jour) })));
   };
 
-  const ajouterCreneau = (jourCle: string) => setForme((f) => surJour(f, jourCle, (j) => avecCreneaux(j, [...j.creneaux, creneauNeuf()])));
+  const ajouterCreneau = (jourCle: string, lieu: Lieu) =>
+    setForme((f) => surJour(f, jourCle, (j) => avecCreneaux(j, [...listeDuLieu(j, lieu), creneauNeuf()], lieu)));
 
-  const majCreneau = (jourCle: string, creneauCle: string, patch: Partial<CreneauForme>) =>
-    setForme((f) => surJour(f, jourCle, (j) => avecCreneaux(j, j.creneaux.map((c) => (c.cle === creneauCle ? { ...c, ...patch } : c)))));
+  const majCreneau = (jourCle: string, lieu: Lieu, creneauCle: string, patch: Partial<CreneauForme>) =>
+    setForme((f) => surJour(f, jourCle, (j) => avecCreneaux(j, listeDuLieu(j, lieu).map((c) => (c.cle === creneauCle ? { ...c, ...patch } : c)), lieu)));
 
-  const deplacerCreneau = (jourCle: string, index: number, sens: -1 | 1) =>
-    setForme((f) => surJour(f, jourCle, (j) => avecCreneaux(j, deplacer(j.creneaux, index, sens))));
+  const deplacerCreneau = (jourCle: string, lieu: Lieu, index: number, sens: -1 | 1) =>
+    setForme((f) => surJour(f, jourCle, (j) => avecCreneaux(j, deplacer(listeDuLieu(j, lieu), index, sens), lieu)));
 
-  const retirerCreneau = (jourCle: string, index: number) => {
-    const creneau = forme.jours.find((j) => j.cle === jourCle)?.creneaux[index];
+  const retirerCreneau = (jourCle: string, lieu: Lieu, index: number) => {
+    const creneau = listeDuLieu(forme.jours.find((j) => j.cle === jourCle) ?? jourNeuf(), lieu)[index];
     if (!creneau) return;
-    setForme((f) => surJour(f, jourCle, (j) => avecCreneaux(j, retirer(j.creneaux, index))));
+    setForme((f) => surJour(f, jourCle, (j) => avecCreneaux(j, retirer(listeDuLieu(j, lieu), index), lieu)));
     const nom = creneau.exerciceId ? nomExercice(exercices, creneau.exerciceId) : `n° ${index + 1}`;
-    annonce(`Exercice retiré : ${nom}`, () => setForme((f) => surJour(f, jourCle, (j) => avecCreneaux(j, inserer(j.creneaux, index, creneau)))));
+    annonce(`Exercice retiré : ${nom}`, () => setForme((f) => surJour(f, jourCle, (j) => avecCreneaux(j, inserer(listeDuLieu(j, lieu), index, creneau), lieu))));
   };
 
-  return { forme, majProgramme, majJour, ajouterJour, deplacerJour, retirerJour, ajouterCreneau, majCreneau, deplacerCreneau, retirerCreneau };
+  const creerMaison = (jourCle: string) => setForme((f) => surJour(f, jourCle, (j) => ({ ...j, maison: j.maison ?? [] })));
+
+  const retirerMaison = (jourCle: string) => {
+    const maison = forme.jours.find((j) => j.cle === jourCle)?.maison;
+    if (!maison) return;
+    setForme((f) => surJour(f, jourCle, (j) => ({ ...j, maison: null })));
+    annonce("Version maison retirée", () => setForme((f) => surJour(f, jourCle, (j) => ({ ...j, maison }))));
+  };
+
+  return { forme, majProgramme, majJour, ajouterJour, deplacerJour, retirerJour, ajouterCreneau, majCreneau, deplacerCreneau, retirerCreneau, creerMaison, retirerMaison };
 }

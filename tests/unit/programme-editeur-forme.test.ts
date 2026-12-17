@@ -125,3 +125,39 @@ describe("éditeur d'exercice personnel", () => {
     expect(basculer(["a"], "b")).toEqual(["a", "b"]);
   });
 });
+
+describe("version maison dans l'éditeur", () => {
+  const avecMaison: Programme = {
+    id: "perso-mm",
+    nom: "Mixte",
+    description: "",
+    seancesParSemaine: 2,
+    jours: [{ id: "haut", nom: "Haut", creneaux: [{ exerciceId: "developpe-couche", series: 3, repsMin: 8, repsMax: 12 }], maison: [{ exerciceId: "pompes", series: 4, repsMin: 8, repsMax: 15 }] }],
+  };
+
+  it("garde la version maison à l'aller-retour et à l'enregistrement d'une journée modifiée côté salle", () => {
+    const forme = formeDepuisProgramme(avecMaison);
+    const jour = forme.jours[0]!;
+    expect(jour.maison).toHaveLength(1);
+    const modifiee = { ...forme, jours: [{ ...jour, nom: "Haut renommé", creneaux: [] }] };
+    const entree = entreeDepuisForme(modifiee, new Set());
+    expect(entree.jours[0]?.maison?.[0]?.exerciceId).toBe("pompes");
+    expect(programmePersoSchema.safeParse({ ...entree, jours: [{ ...entree.jours[0]!, creneaux: [{ ...entree.jours[0]!.maison![0]! }] }] }).success).toBe(true);
+  });
+
+  it("retire la version maison en l'envoyant à null", () => {
+    const forme = formeDepuisProgramme(avecMaison);
+    const sans = { ...forme, jours: [{ ...forme.jours[0]!, maison: null }] };
+    expect(entreeDepuisForme(sans, new Set()).jours[0]?.maison).toBeNull();
+  });
+
+  it("une version maison ouverte mais vide part à null (liste vide refusée par le schéma)", () => {
+    const forme = formeDepuisProgramme(avecMaison);
+    const vide = { ...forme, jours: [{ ...forme.jours[0]!, maison: [] }] };
+    expect(entreeDepuisForme(vide, new Set()).jours[0]?.maison).toBeNull();
+  });
+
+  it("une journée sans version maison reste à null", () => {
+    expect(jourNeuf("X").maison).toBeNull();
+  });
+});

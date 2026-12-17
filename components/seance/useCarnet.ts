@@ -3,6 +3,7 @@
 import { useCallback, useReducer, useState } from "react";
 import { carnet, etatInitial, type SerieCarnet } from "@/lib/training/carnet";
 import { decalageJourPasseMs, type ExercicePlan } from "@/lib/training";
+import { listeDuLieu } from "./lieu";
 import { useEnvoisCarnet } from "./useEnvoisCarnet";
 import { useFileSeance } from "./useFileSeance";
 import { useRepriseLocale } from "./useRepriseLocale";
@@ -17,12 +18,18 @@ export interface InitCarnet {
   date: string;
   aujourdHui: string;
   exercices: ExercicePlan[];
+  dureeMin: number;
+  // Le lieu de la séance reprise, et la version maison de la journée (null : la journée n'en a pas).
+  maison: boolean;
+  exercicesMaison: ExercicePlan[] | null;
+  dureeMinMaison: number | null;
   enCours: { id: string; debutA: string; notes: string | null; series: SerieCarnet[] } | null;
 }
 
 export function useCarnet(init: InitCarnet) {
+  const [maison, setMaison] = useState(init.maison);
   const [etat, dispatch] = useReducer(carnet, init, (i) =>
-    etatInitial(i.exercices, i.enCours ? { seanceId: i.enCours.id, debutA: i.enCours.debutA, series: i.enCours.series } : {}),
+    etatInitial(listeDuLieu(i, i.maison).exercices, i.enCours ? { seanceId: i.enCours.id, debutA: i.enCours.debutA, series: i.enCours.series } : {}),
   );
   const [notes, setNotes] = useState(init.enCours?.notes ?? "");
   const { enAttente, envoyer } = useFileSeance();
@@ -30,10 +37,15 @@ export function useCarnet(init: InitCarnet) {
   // Un jour passé : les heures notées tombent ce jour-là, à la même heure.
   const heure = () => new Date(Date.now() - decalageJourPasseMs(init.date, init.aujourdHui)).toISOString();
 
-  useRepriseLocale(init, dispatch, setNotes);
+  const choisirLieu = useCallback((valeur: boolean) => {
+    setMaison(valeur);
+    dispatch({ type: "lieu", exercices: listeDuLieu(init, valeur).exercices });
+  }, [init]);
+
+  useRepriseLocale(init, { dispatch, noter: setNotes, choisirLieu });
 
   const entete = etat.seanceId && etat.debutA
-    ? { id: etat.seanceId, programmeId: init.programmeId, jourId: init.jourId, debutA: etat.debutA }
+    ? { id: etat.seanceId, programmeId: init.programmeId, jourId: init.jourId, debutA: etat.debutA, maison }
     : null;
   const envois = useEnvoisCarnet(etat, notes, { entete, heure }, { dispatch, envoyer });
 
@@ -41,6 +53,9 @@ export function useCarnet(init: InitCarnet) {
     etat,
     enAttente,
     notes,
+    maison,
+    choisirLieu,
+    liste: listeDuLieu(init, maison),
     noter: setNotes,
     ...envois,
     finRepos,

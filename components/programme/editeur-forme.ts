@@ -40,7 +40,11 @@ export interface JourForme {
   jourId: string | null;
   nom: string;
   creneaux: CreneauForme[];
+  // La version maison de la journée : null tant qu'il n'y en a pas (retirer la version = la remettre à null).
+  maison: CreneauForme[] | null;
 }
+
+export type Lieu = "salle" | "maison";
 
 export interface ProgrammeForme {
   // Absent à la création ; l'identifiant `perso-<slug>` naît du nom à l'enregistrement.
@@ -99,7 +103,7 @@ export const varianteNeuve = (exerciceId: string, creneau: CreneauForme): Varian
   geste: "",
 });
 
-export const jourNeuf = (nom = ""): JourForme => ({ cle: nouvelleCle(), jourId: null, nom, creneaux: [] });
+export const jourNeuf = (nom = ""): JourForme => ({ cle: nouvelleCle(), jourId: null, nom, creneaux: [], maison: null });
 
 export const programmeNeuf = (): ProgrammeForme => ({ id: null, nom: "", description: "", seancesParSemaine: "1", jours: [jourNeuf()] });
 
@@ -138,7 +142,7 @@ export function formeDepuisProgramme(p: Programme): ProgrammeForme {
     nom: p.nom,
     description: p.description,
     seancesParSemaine: texte(p.seancesParSemaine),
-    jours: p.jours.map((j) => ({ cle: nouvelleCle(), jourId: j.id, nom: j.nom, creneaux: j.creneaux.map(creneauForme) })),
+    jours: p.jours.map((j) => ({ cle: nouvelleCle(), jourId: j.id, nom: j.nom, creneaux: j.creneaux.map(creneauForme), maison: j.maison?.length ? j.maison.map(creneauForme) : null })),
   };
 }
 
@@ -186,7 +190,7 @@ export function entreeDepuisForme(f: ProgrammeForme, pris: ReadonlySet<string>):
   const jours = f.jours.map((j) => {
     const jourId = j.jourId ?? identifiantJournee(j.nom, jourIds);
     jourIds.add(jourId);
-    return { jourId, nom: j.nom, creneaux: j.creneaux.map(creneauEntree) };
+    return { jourId, nom: j.nom, creneaux: j.creneaux.map(creneauEntree), maison: j.maison?.length ? j.maison.map(creneauEntree) : null };
   });
   return {
     id: f.id ?? identifiantPerso(f.nom, pris),

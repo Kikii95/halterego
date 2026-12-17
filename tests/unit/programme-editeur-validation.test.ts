@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { entreeDepuisForme, creneauNeuf, jourNeuf, programmeNeuf, type CreneauForme } from "@/components/programme/editeur-forme";
+import { entreeDepuisForme, creneauNeuf, formeDepuisProgramme, jourNeuf, programmeNeuf, type CreneauForme } from "@/components/programme/editeur-forme";
 import { avertissementSuperset, erreursExercice, erreursProgramme } from "@/components/programme/editeur-validation";
 
 function valide() {
@@ -77,5 +77,15 @@ describe("éditeur de programme : variante « poste pris »", () => {
     const forme = valide();
     forme.jours[0]!.creneaux[0]!.variante = { exerciceId: "", repsMin: "", repsMax: "", chargeDepartKg: "", consigne: "", geste: "" };
     expect(erreurs(forme)).toEqual([{ lieu: "Journée 1, créneau 1 · variante, exercice", message: "à remplir" }]);
+  });
+});
+
+describe("erreur dans la version maison", () => {
+  it("dit où : journée, maison, créneau", () => {
+    const f = formeDepuisProgramme({ id: "perso-x", nom: "X", description: "", seancesParSemaine: 1, jours: [{ id: "a", nom: "A", creneaux: [{ exerciceId: "squat", series: 3, repsMin: 8, repsMax: 12 }], maison: [{ exerciceId: "pompes", series: 3, repsMin: 8, repsMax: 12 }] }] });
+    const jour = f.jours[0]!;
+    const casse = { ...f, jours: [{ ...jour, maison: [{ ...jour.maison![0]!, series: "" }] }] };
+    const lieux = erreursProgramme(entreeDepuisForme(casse, new Set())).map((e) => e.lieu);
+    expect(lieux).toContain("Journée 1, maison, créneau 1 · séries");
   });
 });

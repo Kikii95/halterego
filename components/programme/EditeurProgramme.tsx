@@ -13,7 +13,7 @@ import { ChampLong, ChampTexte } from "./Champs";
 import { JourEditeur } from "./JourEditeur";
 import { entreeDepuisForme, type ProgrammeForme } from "./editeur-forme";
 import { erreursProgramme, type ErreurSaisie } from "./editeur-validation";
-import { optionsExercices } from "./libelles";
+import { optionsExercices, optionsMaison } from "./libelles";
 import { useEditeurProgramme } from "./useEditeurProgramme";
 
 // Créer ou modifier un programme personnel : le formulaire est contrôlé par le schéma du serveur avant l'envoi,
@@ -34,7 +34,7 @@ export function EditeurProgramme({ initial, exercices, idsPris }: EditeurProgram
   const [erreurs, setErreurs] = useState<ErreurSaisie[]>([]);
   const e = useEditeurProgramme(initial, exercices);
   const { forme } = e;
-  const options = useMemo(() => optionsExercices(exercices), [exercices]);
+  const options = useMemo(() => ({ salle: optionsExercices(exercices), maison: optionsMaison(exercices) }), [exercices]);
   const creation = forme.id === null;
 
   const enregistrer = () =>
@@ -70,13 +70,17 @@ export function EditeurProgramme({ initial, exercices, idsPris }: EditeurProgram
             jour={j}
             exercices={exercices}
             options={options}
-            onNom={(nom) => e.majJour(j.cle, { nom })}
-            onDeplacer={(sens) => e.deplacerJour(i, sens)}
-            onRetirer={() => e.retirerJour(i)}
-            onAjouterCreneau={() => e.ajouterCreneau(j.cle)}
-            onCreneau={(creneauCle, patch) => e.majCreneau(j.cle, creneauCle, patch)}
-            onDeplacerCreneau={(k, sens) => e.deplacerCreneau(j.cle, k, sens)}
-            onRetirerCreneau={(k) => e.retirerCreneau(j.cle, k)}
+            gestes={{
+              onNom: (nom) => e.majJour(j.cle, { nom }),
+              onDeplacer: (sens) => e.deplacerJour(i, sens),
+              onRetirer: () => e.retirerJour(i),
+              onAjouterCreneau: (lieu) => e.ajouterCreneau(j.cle, lieu),
+              onCreneau: (lieu, creneauCle, patch) => e.majCreneau(j.cle, lieu, creneauCle, patch),
+              onDeplacerCreneau: (lieu, k, sens) => e.deplacerCreneau(j.cle, lieu, k, sens),
+              onRetirerCreneau: (lieu, k) => e.retirerCreneau(j.cle, lieu, k),
+              onCreerMaison: () => e.creerMaison(j.cle),
+              onRetirerMaison: () => e.retirerMaison(j.cle),
+            }}
           />
         ))}
         <Button type="button" variant="outline" size="lg" disabled={forme.jours.length >= PROGRAMME_PERSO.JOURS_MAX} onClick={e.ajouterJour}><Picto nom="plus" />Ajouter une journée</Button>

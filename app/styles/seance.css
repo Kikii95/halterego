@@ -267,3 +267,18 @@
   .aujourdhui .seance-jour__lien--principal { grid-column: 2; grid-row: 2 / span 2; }
   .aujourdhui .seance-jour__nom { font-size: 1.25rem; }
 }
+
+/* ---------- Lieu de la séance : interrupteur « À la maison » ---------- */
+.lieu { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 2.75rem; margin: 0; padding: 0 1rem; border: 1px solid var(--filet); border-radius: 0.75rem; background: var(--surface); color: var(--texte); font: inherit; }
+.lieu--interrupteur { width: 100%; cursor: pointer; text-align: left; }
+.lieu--interrupteur:focus-visible { outline: 2px solid var(--signal); outline-offset: 2px; }
+.lieu--interrupteur[aria-checked="true"] { border-color: var(--signal); }
+.lieu__valeur { font-size: 0.9375rem; }
+.lieu__lien { color: var(--signal-texte); min-height: 2.75rem; display: inline-flex; align-items: center; }
+.lieu__piste { position: relative; flex: none; width: 2.5rem; height: 1.5rem; border-radius: 999px; background: var(--surface-haute); border: 1px solid var(--filet); }
+.lieu__bouton { position: absolute; top: 0.125rem; left: 0.125rem; width: 1.125rem; height: 1.125rem; border-radius: 50%; background: var(--texte-3); transition: transform 0.15s; }
+.lieu--interrupteur[aria-checked="true"] .lieu__piste { border-color: var(--signal); }
+.lieu--interrupteur[aria-checked="true"] .lieu__bouton { transform: translateX(1rem); background: var(--signal); }
+.lieu--absent { flex-wrap: wrap; }
+.marque-maison { font-family: var(--font-chiffre); font-size: 0.6875rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--texte-3); }
+@media (prefers-reduced-motion: reduce) { .lieu__bouton { transition: none; } }

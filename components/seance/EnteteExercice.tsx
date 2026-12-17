@@ -16,8 +16,9 @@ interface EnteteExerciceProps {
   total: number;
   onAller: (index: number) => void;
   // Séries notées / séries prévues de la séance : le réglet se trace jusqu'à leur part et l'écrit.
-  faites: number;
-  prevues: number;
+  avancement: { faites: number; prevues: number };
+  // « À la maison » quand la séance se fait chez soi.
+  lieu?: string | null;
 }
 
 function reglage(e: ExercicePlan): string {
@@ -27,7 +28,8 @@ function reglage(e: ExercicePlan): string {
   return `${e.series} × ${e.repsMin}–${e.repsMax}${uniteFourchette(e.unite)} · ${repos}`;
 }
 
-export function EnteteExercice({ etape, exercice, index, total, onAller, faites, prevues }: EnteteExerciceProps) {
+export function EnteteExercice({ etape, exercice, index, total, onAller, avancement, lieu }: EnteteExerciceProps) {
+  const { faites, prevues } = avancement;
   const noms = etape.exercices.map((e) => e.exercice.nom).join(" + ");
   return (
     <header className="carnet__tete entete-ecran">
@@ -36,6 +38,7 @@ export function EnteteExercice({ etape, exercice, index, total, onAller, faites,
           <span className="libelle">
             {etape.zone ? `${etape.zone} · ` : ""}Étape {index + 1} sur {total}
           </span>
+          {lieu ? <span className="marque-maison">{lieu}</span> : null}
           <h1 className="titre-ecran">{noms}</h1>
           <span className="carnet__consigne chiffre">{reglage(exercice)}</span>
         </div>

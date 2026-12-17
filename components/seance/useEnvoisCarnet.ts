@@ -10,6 +10,7 @@ export interface EnteteSeance {
   programmeId: string;
   jourId: string;
   debutA: string;
+  maison: boolean;
 }
 
 // Les gestes du carnet qui partent dans la file hors ligne : l'écran répond d'abord, l'envoi suit.

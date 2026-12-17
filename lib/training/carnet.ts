@@ -37,6 +37,7 @@ export interface EtatCarnet {
 
 export type ActionCarnet =
   | { type: "commencer"; seanceId: string; debutA: string }
+  | { type: "lieu"; exercices: readonly ExercicePlan[] }
   | { type: "valider"; serie: SerieCarnet; maintenant: number }
   | { type: "corriger"; id: string | null }
   | { type: "supprimer"; id: string }
@@ -216,6 +217,8 @@ export function carnet(etat: EtatCarnet, action: ActionCarnet): EtatCarnet {
   switch (action.type) {
     case "commencer":
       return { ...etat, seanceId: action.seanceId, debutA: action.debutA };
+    case "lieu":
+      return etat.seanceId ? etat : { ...etat, exercices: action.exercices, variantes: [], courant: 0, edition: null };
     case "valider":
       return valider(etat, action.serie, action.maintenant);
     case "corriger":

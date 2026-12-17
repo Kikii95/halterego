@@ -37,3 +37,7 @@ export function optionsExercices(exercices: readonly Exercice[]): OptionChoix[] 
     ...triés.filter((e) => !estPersonnel(e.id)).map((e) => choix(e, GROUPE_CODE)),
   ];
 }
+
+// Les exercices d'une version maison : le catalogue au poids du corps, et les tiens (que tu sais faire chez toi).
+export const optionsMaison = (exercices: readonly Exercice[]): OptionChoix[] =>
+  optionsExercices(exercices.filter((e) => estPersonnel(e.id) || e.materiel === "poids-du-corps"));

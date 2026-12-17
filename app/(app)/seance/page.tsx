@@ -30,10 +30,14 @@ export default async function SeancePage({ searchParams }: { searchParams: Promi
     date: etat.date,
     aujourdHui,
     exercices: etat.exercices,
+    dureeMin: etat.dureeMin,
+    maison: etat.maison,
+    exercicesMaison: etat.exercicesMaison,
+    dureeMinMaison: etat.dureeMinMaison,
     enCours: etat.enCours,
   };
   const vue = await vueDeLaSemaine(accountId);
   const bande = vue ? <BandeSemaine bande={vue.bande} programmeId={vue.programmeId} journees={vue.jours} aujourdHui={vue.aujourdHui} jourAffiche={etat.date} /> : null;
   const programmeNom = etat.semaineAllegee ? `${etat.programme.nom} · semaine allégée` : etat.programme.nom;
-  return <Carnet init={init} titre={etat.jour.nom} programmeNom={programmeNom} dureeMin={etat.dureeMin} bande={bande} />;
+  return <Carnet init={init} titre={etat.jour.nom} programmeNom={programmeNom} bande={bande} />;
 }

@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { VERSION_MAISON } from "@/core/constants";
 import { exerciceEnPlus, progressionPrevue } from "@/lib/training";
 import { etapesDe, exerciceA, exercicesEffectifs, serieAFaire, seriesDe } from "@/lib/training/carnet";
 import { EnteteExercice } from "./EnteteExercice";
@@ -23,9 +24,10 @@ interface SeanceEnCoursProps {
   restant: number;
   pied: ReactNode;
   rattrapage?: ModeRattrapage;
+  maison?: boolean;
 }
 
-export function SeanceEnCours({ c, restant, pied, rattrapage }: SeanceEnCoursProps) {
+export function SeanceEnCours({ c, restant, pied, rattrapage, maison }: SeanceEnCoursProps) {
   const { etat } = c;
   const etapes = etapesDe(etat);
   const etape = etapes[etat.courant];
@@ -40,7 +42,7 @@ export function SeanceEnCours({ c, restant, pied, rattrapage }: SeanceEnCoursPro
 
   return (
     <div className={enPlus ? "carnet carnet--en-plus" : "carnet"}>
-      <EnteteExercice etape={etape} exercice={ex} index={etat.courant} total={etapes.length} onAller={c.aller} faites={faites} prevues={prevues} />
+      <EnteteExercice etape={etape} exercice={ex} index={etat.courant} total={etapes.length} onAller={c.aller} avancement={{ faites, prevues }} lieu={maison ? VERSION_MAISON.LIBELLE : null} />
       <ZoneSaisie c={c} restant={restant} etape={etape} aFaire={aFaire} editee={editee} rattrapage={rattrapage} />
       <div className="seance__series seance__colonne">
         {supersetEnCours ? <EtapeSuperset etape={etape} faitesDe={(p) => seriesDe(etat, p).length} tour={ex.position} /> : null}

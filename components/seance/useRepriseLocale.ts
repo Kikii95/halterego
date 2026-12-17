@@ -7,7 +7,8 @@ import type { ActionCarnet } from "@/lib/training/carnet";
 import type { InitCarnet } from "./useCarnet";
 
 // Les saisies notées hors ligne et pas encore parties : elles priment sur la copie rendue par le serveur.
-export function useRepriseLocale(init: InitCarnet, dispatch: Dispatch<ActionCarnet>, noter: (notes: string) => void) {
+export function useRepriseLocale(init: InitCarnet, gestes: { dispatch: Dispatch<ActionCarnet>; noter: (notes: string) => void; choisirLieu: (maison: boolean) => void }) {
+  const { dispatch, noter, choisirLieu } = gestes;
   const { enCours, jourId } = init;
   useEffect(() => {
     let actif = true;
@@ -15,7 +16,10 @@ export function useRepriseLocale(init: InitCarnet, dispatch: Dispatch<ActionCarn
       try {
         const reprise = repriseLocale(await allQueued(), enCours?.id ?? null, jourId);
         if (!actif || !reprise) return;
-        if (!enCours) dispatch({ type: "commencer", seanceId: reprise.seanceId, debutA: reprise.debutA });
+        if (!enCours) {
+          choisirLieu(reprise.maison);
+          dispatch({ type: "commencer", seanceId: reprise.seanceId, debutA: reprise.debutA });
+        }
         dispatch({ type: "fusionner", series: reprise.series, retirees: reprise.retirees });
         if (reprise.notes !== null) noter(reprise.notes);
       } catch {
@@ -26,5 +30,5 @@ export function useRepriseLocale(init: InitCarnet, dispatch: Dispatch<ActionCarn
     return () => {
       actif = false;
     };
-  }, [enCours, jourId, dispatch, noter]);
+  }, [enCours, jourId, dispatch, noter, choisirLieu]);
 }

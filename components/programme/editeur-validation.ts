@@ -11,6 +11,7 @@ const NOMS_CHAMPS: Record<string, string> = {
   seancesParSemaine: "séances par semaine",
   jours: "journées",
   creneaux: "créneaux",
+  maison: "version maison",
   exerciceId: "exercice",
   series: "séries",
   repsMin: "répétitions minimum",
@@ -54,7 +55,7 @@ function lieu(chemin: readonly PropertyKey[]): string {
     const cle = chemin[i];
     const suivant = chemin[i + 1];
     if (cle === "jours" && typeof suivant === "number") { morceaux.push(`Journée ${suivant + 1}`); i += 1; }
-    else if (cle === "creneaux" && typeof suivant === "number") { morceaux.push(`créneau ${suivant + 1}`); i += 1; }
+    else if ((cle === "creneaux" || cle === "maison") && typeof suivant === "number") { morceaux.push(`${cle === "maison" ? "maison, " : ""}créneau ${suivant + 1}`); i += 1; }
     else if (cle === "variante") variante = true;
     else if (typeof cle === "string") champ = NOMS_CHAMPS[cle] ?? cle;
   }

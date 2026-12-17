@@ -24,6 +24,11 @@ export const PROGRAMME_PERSO_VITRINE: Programme = {
         { exerciceId: "extension-nuque-haltere", series: 3, repsMin: 10, repsMax: 12, superset: "B", variante: { exerciceId: "extension-poulie", repsMin: 10, repsMax: 15 } },
         { exerciceId: PLANCHE.id, series: 3, repsMin: 30, repsMax: 60 },
       ],
+      maison: [
+        { exerciceId: "pompes", series: 4, repsMin: 8, repsMax: 15, reposS: 90, consigne: "Pieds sur la chaise pour durcir." },
+        { exerciceId: "tractions", series: 3, repsMin: 5, repsMax: 10, variante: { exerciceId: "pompes", repsMin: 10, repsMax: 20 } },
+        { exerciceId: PLANCHE.id, series: 3, repsMin: 30, repsMax: 60 },
+      ],
     },
     { id: "bas", nom: "Jambes", creneaux: [{ exerciceId: "squat", series: 4, repsMin: 6, repsMax: 10 }, { exerciceId: PRESSE.id, series: 3, repsMin: 10, repsMax: 15 }] },
   ],

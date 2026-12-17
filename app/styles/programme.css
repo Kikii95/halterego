@@ -69,3 +69,9 @@ a.pastille-quantite[aria-current="page"] { color: var(--signal-texte); border-co
   .editeur__pied > * { flex: none; box-shadow: none; }
   .editeur__annuler { margin-bottom: 0; }
 }
+
+/* ---------- Journée : onglets Salle / Maison ---------- */
+.onglets-lieu { display: flex; gap: 0.25rem; padding: 0.25rem; border: 1px solid var(--filet); border-radius: 0.75rem; background: var(--creux); }
+.onglets-lieu__onglet { flex: 1; min-height: 2.75rem; padding: 0 0.75rem; border: 0; border-radius: 0.5rem; background: transparent; color: var(--texte-3); font: inherit; cursor: pointer; }
+.onglets-lieu__onglet[aria-selected="true"] { background: var(--surface-haute); color: var(--texte); box-shadow: inset 0 -2px 0 var(--signal); }
+.onglets-lieu__onglet:focus-visible { outline: 2px solid var(--signal); outline-offset: 2px; }

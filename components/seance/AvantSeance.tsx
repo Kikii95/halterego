@@ -5,12 +5,22 @@ import { PROPOSITIONS_ECRAN } from "@/core/constants";
 import { nombre } from "@/lib/nutrition";
 import { etapesDeSeance, type ExercicePlan } from "@/lib/training";
 import { ChoixDate } from "./ChoixDate";
+import { InterrupteurMaison } from "./InterrupteurMaison";
 import { LigneAvant } from "./LigneAvant";
 
 // Avant de commencer : la séance du jour, chaque exercice avec sa consigne et sa charge proposée.
 
+export interface LieuSeance {
+  programmeId: string;
+  maison: boolean;
+  disponible: boolean;
+  figee: boolean;
+  onChange: (maison: boolean) => void;
+}
+
 interface AvantSeanceProps {
   titre: string;
+  lieu: LieuSeance;
   programmeNom: string;
   dureeMin: number;
   exercices: ExercicePlan[];
@@ -34,7 +44,7 @@ function FicheSeance({ exercices, dureeMin }: { exercices: ExercicePlan[]; duree
   );
 }
 
-export function AvantSeance({ titre, programmeNom, dureeMin, exercices, jour, onCommencer, bande }: AvantSeanceProps) {
+export function AvantSeance({ titre, lieu, programmeNom, dureeMin, exercices, jour, onCommencer, bande }: AvantSeanceProps) {
   return (
     <div className="avant cascade">
       <header className="avant__tete entete-ecran">
@@ -52,6 +62,7 @@ export function AvantSeance({ titre, programmeNom, dureeMin, exercices, jour, on
         <hr className="filet entete-ecran__filet" />
         {bande}
         <ChoixDate date={jour.date} aujourdHui={jour.aujourdHui} />
+        <InterrupteurMaison actif={lieu.maison} disponible={lieu.disponible} figee={lieu.figee} programmeId={lieu.programmeId} onChange={lieu.onChange} />
       </header>
       <ol className="surface avant__liste" data-lueur>
         {etapesDeSeance(exercices).map((etape) => (
