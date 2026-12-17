@@ -5,25 +5,16 @@ import { VERSION_MAISON } from "@/core/constants";
 interface InterrupteurMaisonProps {
   actif: boolean;
   disponible: boolean;
-  figee: boolean;
   programmeId: string;
   onChange: (maison: boolean) => void;
 }
 
-export function InterrupteurMaison({ actif, disponible, figee, programmeId, onChange }: InterrupteurMaisonProps) {
+export function InterrupteurMaison({ actif, disponible, programmeId, onChange }: InterrupteurMaisonProps) {
   if (!disponible) {
     return (
       <p className="lieu lieu--absent">
         <span className="libelle">Pas de version maison</span>
         {estPersonnel(programmeId) ? <Link href={`/seance/programme/${programmeId}`} className="lieu__lien">Ajouter dans le programme</Link> : null}
-      </p>
-    );
-  }
-  if (figee) {
-    return (
-      <p className="lieu">
-        <span className="libelle">Lieu</span>
-        <span className="lieu__valeur">{actif ? VERSION_MAISON.LIBELLE : "En salle"}</span>
       </p>
     );
   }
