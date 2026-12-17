@@ -1,4 +1,4 @@
-export type NiveauPreuve = "solide" | "moyen" | "faible";
+export type NiveauPreuve = "solide" | "moyen" | "faible" | "variable";
 
 export type TonAvis = "recommande" | "second_choix" | "a_eviter";
 
@@ -13,12 +13,18 @@ export interface SourceEtude {
 
 export interface LigneRepere {
   cellules: readonly string[];
-  avis: { libelle: string; ton: TonAvis };
+  avis?: { libelle: string; ton: TonAvis };
 }
 
 export interface RepereChiffre {
   colonnes: readonly string[];
   lignes: readonly LigneRepere[];
+}
+
+export interface RepereSecondaire {
+  titre: string;
+  tableau: RepereChiffre;
+  note: string;
 }
 
 export interface SectionEtudes {
@@ -30,6 +36,8 @@ export interface SectionEtudes {
   paragraphes: readonly string[];
   limites: readonly string[];
   reperes: RepereChiffre;
+  reperesSecondaires?: RepereSecondaire;
   pourToi: string;
+  conseils?: readonly string[];
   sources: readonly SourceEtude[];
 }

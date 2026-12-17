@@ -38,8 +38,8 @@ describe("quel calcul pour quelle section", () => {
     expect(avec).toEqual(["surplus", "prot", "volume", "repos"]);
   });
 
-  it("n'affiche aucun bloc pour freq, echec, charge, tempo, superset, avec ou sans compte", () => {
-    for (const id of ["freq", "echec", "charge", "tempo", "superset"]) {
+  it("n'affiche aucun bloc calculé pour freq, echec, charge, tempo, superset, complements, avec ou sans compte", () => {
+    for (const id of ["freq", "echec", "charge", "tempo", "superset", "complements"]) {
       expect(blocPourToi(section(id), COMPTE), id).toBeNull();
       expect(blocPourToi(section(id), null), id).toBeNull();
     }
@@ -114,7 +114,7 @@ describe("valeurs de « Pour toi »", () => {
       for (const s of SECTIONS_ETUDES) {
         const rendu = JSON.stringify([blocPourToi(s, compte), reperesDuCompte(s, compte).lignes.map((l) => l.cellules)]);
         for (const interdit of CHIFFRES_DU_CARNET) expect(rendu, `${s.id} ${interdit}`).not.toContain(interdit);
-        expect(rendu, s.id).not.toContain(s.pourToi);
+        if (s.pourToi) expect(rendu, s.id).not.toContain(s.pourToi);
       }
     }
   });

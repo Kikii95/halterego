@@ -12,6 +12,7 @@ const FORME_NIVEAU: Record<NiveauPreuve, { forme: string; libelle: string }> = {
   solide: { forme: "rond", libelle: "preuve solide" },
   moyen: { forme: "anneau", libelle: "preuve moyenne" },
   faible: { forme: "trait", libelle: "preuve faible" },
+  variable: { forme: "anneau", libelle: "Variable selon le produit" },
 };
 
 export function Avis({ libelle, ton }: { libelle: string; ton: TonAvis }) {
