@@ -1,7 +1,7 @@
 import { ANCRE_REGLE, ANCRE_REPERES, ANCRE_SEANCES, ANCRE_SOURCES, type SectionEtudes } from "@/content/etudes";
 import type { EntreeSommaire } from "./types";
 
-// Le sommaire : l'intro, la règle, les neuf sections, les séances à proposer, les sources. Les libellés courts servent aux
+// Le sommaire : l'intro, la règle, les dix sections, les séances à proposer, les sources. Les libellés courts servent aux
 // pastilles du téléphone ; une section sans libellé court garde son titre.
 
 const COURT: Readonly<Record<string, string>> = {
@@ -16,6 +16,7 @@ const COURT: Readonly<Record<string, string>> = {
   tempo: "Tempo",
   repos: "Repos",
   superset: "Supersets",
+  complements: "Compléments",
   [ANCRE_SEANCES]: "Séances",
   [ANCRE_SOURCES]: "Sources",
 };

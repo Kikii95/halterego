@@ -2,7 +2,7 @@ import type { RepereChiffre } from "@/content/etudes";
 import { Avis } from "./Avis";
 
 // Les repères chiffrés d'une section : un tableau dès 48 em, des cartes en dessous (le tableau déborderait au téléphone).
-// La première colonne nomme l'option ; la dernière est l'avis.
+// La première colonne nomme l'option ; la dernière est l'avis, quand la ligne en porte un.
 
 export function TableauReperes({ reperes, legende }: { reperes: RepereChiffre; legende: string }) {
   const { colonnes, lignes } = reperes;
@@ -26,9 +26,11 @@ export function TableauReperes({ reperes, legende }: { reperes: RepereChiffre; l
               {l.cellules.slice(1).map((c, i) => (
                 <td key={colonnes[i + 1]}>{c}</td>
               ))}
-              <td>
-                <Avis {...l.avis} />
-              </td>
+              {l.avis ? (
+                <td>
+                  <Avis {...l.avis} />
+                </td>
+              ) : null}
             </tr>
           ))}
         </tbody>
@@ -45,7 +47,7 @@ export function TableauReperes({ reperes, legende }: { reperes: RepereChiffre; l
                 </div>
               ))}
             </dl>
-            <Avis {...l.avis} />
+            {l.avis ? <Avis {...l.avis} /> : null}
           </li>
         ))}
       </ul>

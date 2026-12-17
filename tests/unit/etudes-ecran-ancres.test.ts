@@ -7,7 +7,7 @@ import { entreesSommaire } from "@/lib/etudes/sommaire";
 describe("sommaire de l'écran des études", () => {
   const entrees = entreesSommaire(SECTIONS_ETUDES);
 
-  it("porte l'intro, la règle, les neuf sections, les séances et les sources, dans cet ordre", () => {
+  it("porte l'intro, la règle, les dix sections, les séances et les sources, dans cet ordre", () => {
     expect(entrees.map((e) => e.id)).toEqual([
       ANCRE_REPERES,
       ANCRE_REGLE,

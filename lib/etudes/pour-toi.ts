@@ -3,7 +3,7 @@ import { ENTRAINEMENT, ETUDES_ECRAN } from "@/core/constants";
 import { nombre, signe } from "@/lib/nutrition/format";
 import type { BlocPourToi, ContexteEtudes, LignePourToi } from "./types";
 
-// « Pour toi » : jamais le texte ni les chiffres du carnet. Une section n'a son bloc que si l'appli calcule quelque chose
+// « Pour toi » : jamais le texte ni les chiffres du carnet (les conseils écrits dans le dossier lui-même, champ `conseils`, sont affichés à part). Une section n'a son bloc que si l'appli calcule quelque chose
 // pour elle (content/etudes/calculs.ts) ; les valeurs sortent du profil, des cibles et des réglages de l'appli.
 
 const { DECIMALES_G_PAR_KG, DECIMALES_POIDS_KG, ROUTE_PROFIL, ROUTE_PROGRAMME, ROUTE_SEANCE } = ETUDES_ECRAN;

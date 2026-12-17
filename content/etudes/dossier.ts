@@ -64,6 +64,10 @@ export const INTRO_ETUDES = {
       niveau: "faible",
       sens: "surtout du raisonnement",
     },
+    {
+      niveau: "variable",
+      sens: "dépend du produit, voir le tableau",
+    },
   ],
 } as const;
 

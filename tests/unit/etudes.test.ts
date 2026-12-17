@@ -8,8 +8,8 @@ import {
   SOURCES,
 } from "@/content/etudes";
 
-const NB_SECTIONS = 9;
-const NB_SOURCES = 19;
+const NB_SECTIONS = 10;
+const NB_SOURCES = 27;
 const ORDRE_CARNET = [
   "surplus",
   "prot",
@@ -20,14 +20,15 @@ const ORDRE_CARNET = [
   "tempo",
   "repos",
   "superset",
+  "complements",
 ];
-// Sections du carnet sans aucune source : liste nommée, justifiée ici. Vide : les 9 sections en citent.
+// Sections du carnet sans aucune source : liste nommée, justifiée ici. Vide : les 10 sections en citent.
 const SECTIONS_SANS_SOURCE: Record<string, string> = {};
 const LIEN_HTTPS = /^https:\/\/[^\s/]+\.[^\s/]+(\/\S*)?$/;
 const DOI = /^10\.\d{4,9}\/\S+$/;
 
 describe("dossier d'études", () => {
-  it("porte les 9 sections du carnet dans l'ordre", () => {
+  it("porte les 10 sections du carnet dans l'ordre", () => {
     expect(SECTIONS_ETUDES).toHaveLength(NB_SECTIONS);
     expect(SECTIONS_ETUDES.map((s) => s.id)).toEqual(ORDRE_CARNET);
   });
@@ -50,6 +51,9 @@ describe("dossier d'études", () => {
       for (const l of s.reperes.lignes) {
         expect(l.cellules.length + 1, s.id).toBe(s.reperes.colonnes.length);
       }
+      for (const l of s.reperesSecondaires?.tableau.lignes ?? []) {
+        expect(l.cellules.length, s.id).toBe(s.reperesSecondaires?.tableau.colonnes.length);
+      }
       if (s.id in SECTIONS_SANS_SOURCE) continue;
       expect(s.sources.length, s.id).toBeGreaterThan(0);
     }
@@ -62,7 +66,7 @@ describe("dossier d'études", () => {
     }
   });
 
-  it("liste les 19 sources avec des liens https bien formés ou des DOI", () => {
+  it("liste les 27 sources avec des liens https bien formés ou des DOI", () => {
     expect(SOURCES).toHaveLength(NB_SOURCES);
     for (const src of SOURCES) {
       expect(src.auteurs.length, String(src.numero)).toBeGreaterThan(0);

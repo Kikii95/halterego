@@ -5,7 +5,9 @@ import { reperesDuCompte } from "@/lib/etudes/reperes-compte";
 import type { ContexteEtudes } from "@/lib/etudes/types";
 import { Preuve } from "./Avis";
 import { ListeSources } from "./ListeSources";
+import { ConseilsEtude } from "./ConseilsEtude";
 import { PourToi } from "./PourToi";
+import { ReperesSecondaires } from "./ReperesSecondaires";
 import { TableauReperes } from "./TableauReperes";
 import { TexteEtude } from "./TexteEtude";
 
@@ -38,6 +40,7 @@ export function SectionEtude({ section, rang, contexte }: SectionEtudeProps) {
           <p className="etude-verdict__texte">{section.verdict}</p>
         </div>
         <TableauReperes reperes={reperesDuCompte(section, contexte)} legende={`Repères : ${section.titre}`} />
+        {section.reperesSecondaires ? <ReperesSecondaires reperes={section.reperesSecondaires} /> : null}
         <div className="etude-texte">
           <p className="libelle">Ce que montrent les études</p>
           {section.paragraphes.map((p) => (
@@ -48,6 +51,7 @@ export function SectionEtude({ section, rang, contexte }: SectionEtudeProps) {
           ))}
         </div>
         {pourToi ? <PourToi bloc={pourToi} /> : null}
+        {section.conseils ? <ConseilsEtude conseils={section.conseils} /> : null}
         <div className="etude-sources">
           <p className="libelle">{section.sources.length > 1 ? "Sources de la section" : "Source de la section"}</p>
           <ListeSources sources={section.sources} />
