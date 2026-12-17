@@ -32,11 +32,9 @@ export function Carnet({ init, titre, programmeNom, bande }: CarnetProps) {
   if (!etat.seanceId || !etat.debutA) {
     return (
       <AvantSeance
-        titre={titre}
-        programmeNom={programmeNom}
-        dureeMin={c.liste.dureeMin}
+        entete={{ titre, programmeNom, dureeMin: c.liste.dureeMin }}
         exercices={c.liste.exercices}
-        lieu={{ programmeId: init.programmeId, maison: c.maison, disponible: aUneVersionMaisonEtat(init), figee: !!init.enCours, onChange: c.choisirLieu }}
+        lieu={{ programmeId: init.programmeId, maison: c.maison, disponible: aUneVersionMaisonEtat(init), onChange: c.choisirLieu }}
         jour={{ date: init.date, aujourdHui: init.aujourdHui }}
         onCommencer={c.commencer}
         bande={bande}

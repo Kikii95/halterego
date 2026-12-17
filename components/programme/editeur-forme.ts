@@ -1,6 +1,6 @@
 import { EDITEUR_PROGRAMME } from "@/core/constants";
 import { lireDecimal } from "@/components/shared/lire-decimal";
-import type { Creneau, Exercice, Programme, VarianteCreneau } from "@/lib/training";
+import type { Creneau, CreneauCompte, Exercice, Programme, VarianteCreneau } from "@/lib/training";
 import type { ProgrammePersoEntree } from "@/lib/validation/programme";
 import { identifiantJournee, identifiantPerso } from "./editeur-ordre";
 
@@ -205,3 +205,7 @@ export function entreeDepuisForme(f: ProgrammeForme, pris: ReadonlySet<string>):
 export function entreeDepuisProgramme(p: Programme): ProgrammePersoEntree {
   return entreeDepuisForme(formeDepuisProgramme(p), new Set());
 }
+
+// Les créneaux du formulaire en séries chiffrées, pour le volume prévu : une saisie illisible compte zéro série.
+export const creneauxCompte = (creneaux: readonly CreneauForme[]): CreneauCompte[] =>
+  creneaux.map((c) => ({ exerciceId: c.exerciceId, series: lireDecimal(c.series) ?? 0 }));

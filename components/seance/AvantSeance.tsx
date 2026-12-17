@@ -14,15 +14,18 @@ export interface LieuSeance {
   programmeId: string;
   maison: boolean;
   disponible: boolean;
-  figee: boolean;
   onChange: (maison: boolean) => void;
 }
 
-interface AvantSeanceProps {
+export interface EnteteSeance {
   titre: string;
-  lieu: LieuSeance;
   programmeNom: string;
   dureeMin: number;
+}
+
+interface AvantSeanceProps {
+  entete: EnteteSeance;
+  lieu: LieuSeance;
   exercices: ExercicePlan[];
   // Le jour de la séance et le jour d'aujourd'hui, AAAA-MM-JJ du fuseau du compte.
   jour: { date: string; aujourdHui: string };
@@ -44,7 +47,8 @@ function FicheSeance({ exercices, dureeMin }: { exercices: ExercicePlan[]; duree
   );
 }
 
-export function AvantSeance({ titre, lieu, programmeNom, dureeMin, exercices, jour, onCommencer, bande }: AvantSeanceProps) {
+export function AvantSeance({ entete, lieu, exercices, jour, onCommencer, bande }: AvantSeanceProps) {
+  const { titre, programmeNom, dureeMin } = entete;
   return (
     <div className="avant cascade">
       <header className="avant__tete entete-ecran">
@@ -62,7 +66,7 @@ export function AvantSeance({ titre, lieu, programmeNom, dureeMin, exercices, jo
         <hr className="filet entete-ecran__filet" />
         {bande}
         <ChoixDate date={jour.date} aujourdHui={jour.aujourdHui} />
-        <InterrupteurMaison actif={lieu.maison} disponible={lieu.disponible} figee={lieu.figee} programmeId={lieu.programmeId} onChange={lieu.onChange} />
+        <InterrupteurMaison actif={lieu.maison} disponible={lieu.disponible} programmeId={lieu.programmeId} onChange={lieu.onChange} />
       </header>
       <ol className="surface avant__liste" data-lueur>
         {etapesDeSeance(exercices).map((etape) => (

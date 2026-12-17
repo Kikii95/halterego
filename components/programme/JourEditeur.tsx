@@ -1,12 +1,13 @@
 import { useState } from "react";
 import { Picto } from "@/components/signature/Picto";
 import { Button } from "@/components/ui/button";
-import { PROGRAMME_PERSO } from "@/core/constants";
-import type { Exercice } from "@/lib/training";
+import { PROGRAMME_PERSO, VERSION_MAISON } from "@/core/constants";
+import { catalogueAvec, volumeCreneaux, type Exercice } from "@/lib/training";
 import { ChampTexte, type OptionChoix } from "./Champs";
 import { ListeCreneaux } from "./ListeCreneaux";
 import { OngletsLieu } from "./OngletsLieu";
-import type { CreneauForme, JourForme, Lieu } from "./editeur-forme";
+import { VolumeParMuscle } from "./VolumeParMuscle";
+import { creneauxCompte, type CreneauForme, type JourForme, type Lieu } from "./editeur-forme";
 
 // Une journée du programme : son nom, ses exercices dans l'ordre, de quoi en ajouter, en salle et à la maison (deux onglets).
 // Monter et descendre au bouton, sans glisser-déposer.
@@ -28,6 +29,7 @@ interface JourEditeurProps {
   total: number;
   jour: JourForme;
   exercices: readonly Exercice[];
+  toursParSemaine: number;
   options: { salle: readonly OptionChoix[]; maison: readonly OptionChoix[] };
   gestes: GestesJour;
 }
@@ -37,10 +39,13 @@ const VIDES: Record<Lieu, string> = {
   maison: "La version maison n'a pas encore d'exercice : poids du corps, sol, chaise, sac à dos.",
 };
 
-export function JourEditeur({ index, total, jour, exercices, options, gestes: g }: JourEditeurProps) {
+export function JourEditeur({ index, total, jour, exercices, toursParSemaine, options, gestes: g }: JourEditeurProps) {
   const [lieu, setLieu] = useState<Lieu>("salle");
   const id = `jour-${jour.cle}`;
   const creneaux = lieu === "maison" ? (jour.maison ?? []) : jour.creneaux;
+  const catalogue = catalogueAvec(exercices);
+  const volumeSalle = volumeCreneaux(creneauxCompte(jour.creneaux), catalogue, toursParSemaine);
+  const volumeMaison = jour.maison ? volumeCreneaux(creneauxCompte(jour.maison), catalogue, toursParSemaine) : null;
   return (
     <section className="surface jour-editeur" data-lueur aria-labelledby={`${id}-titre`}>
       <div className="creneau__tete">
@@ -74,6 +79,10 @@ export function JourEditeur({ index, total, jour, exercices, options, gestes: g 
         {lieu === "maison" && jour.maison !== null ? (
           <Button type="button" variant="ghost" onClick={() => { g.onRetirerMaison(); setLieu("salle"); }}><Picto nom="corbeille" />Retirer la version maison</Button>
         ) : null}
+      </div>
+      <div className="jour-editeur__volumes">
+        <div className="grid gap-2"><span className="libelle">Volume prévu · Salle</span><VolumeParMuscle volume={volumeSalle} label="Séries par muscle et par semaine, version salle" /></div>
+        {volumeMaison ? <div className="grid gap-2"><span className="libelle">Volume prévu · {VERSION_MAISON.LIBELLE}</span><VolumeParMuscle volume={volumeMaison} label="Séries par muscle et par semaine, version maison" /></div> : null}
       </div>
     </section>
   );

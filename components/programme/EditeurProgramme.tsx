@@ -8,7 +8,8 @@ import { creerProgrammePersoAction, mettreAJourProgrammePersoAction } from "@/ap
 import { Picto } from "@/components/signature/Picto";
 import { Button } from "@/components/ui/button";
 import { PROGRAMME_PERSO } from "@/core/constants";
-import type { Exercice } from "@/lib/training";
+import { toursParSemaine, type Exercice } from "@/lib/training";
+import { lireDecimal } from "@/components/shared/lire-decimal";
 import { ChampLong, ChampTexte } from "./Champs";
 import { JourEditeur } from "./JourEditeur";
 import { entreeDepuisForme, type ProgrammeForme } from "./editeur-forme";
@@ -33,6 +34,7 @@ export function EditeurProgramme({ initial, exercices, idsPris }: EditeurProgram
   const [enCours, demarrer] = useTransition();
   const [erreurs, setErreurs] = useState<ErreurSaisie[]>([]);
   const e = useEditeurProgramme(initial, exercices);
+  const tours = toursParSemaine(lireDecimal(e.forme.seancesParSemaine), e.forme.jours.length);
   const { forme } = e;
   const options = useMemo(() => ({ salle: optionsExercices(exercices), maison: optionsMaison(exercices) }), [exercices]);
   const creation = forme.id === null;
@@ -69,6 +71,7 @@ export function EditeurProgramme({ initial, exercices, idsPris }: EditeurProgram
             total={forme.jours.length}
             jour={j}
             exercices={exercices}
+            toursParSemaine={tours}
             options={options}
             gestes={{
               onNom: (nom) => e.majJour(j.cle, { nom }),
