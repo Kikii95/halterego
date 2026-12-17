@@ -66,7 +66,7 @@ describe("seanceRepository : suppression et restauration", () => {
     const avant = await seanceRepository.supprimerSeance(SEANCE_ID, moi, ctx.db);
     expect(avant).toBeNull();
     const paquet = {
-      seance: { id: SEANCE_ID, accountId: moi, programmeId: "carnet-programme", jourId: "jambes", debutA: DEBUT, finA: null, notes: "à garder", createdAt: new Date("2026-11-10T18:00:01.000Z") },
+      seance: { id: SEANCE_ID, accountId: moi, programmeId: "carnet-programme", jourId: "jambes", debutA: DEBUT, finA: null, notes: "à garder", maison: false, createdAt: new Date("2026-11-10T18:00:01.000Z") },
       series: [1, 2].map((n) => ({
         id: serieId(n), seanceId: SEANCE_ID, accountId: moi, exerciceId: "carnet-lcurl", position: 1, numero: n,
         chargeKg: 40 + n, reps: 10, faiteA: new Date(DEBUT.getTime() + n * 60_000), updatedAt: new Date("2026-11-10T18:05:00.000Z"),
@@ -81,7 +81,7 @@ describe("seanceRepository : suppression et restauration", () => {
 
   it("restaure une séance sans série", async () => {
     const id = "dddddddd-dddd-4ddd-8ddd-000000000002";
-    const seance = { id, accountId: moi, programmeId: "full-body-3", jourId: "a", debutA: DEBUT, finA: null, notes: null, createdAt: DEBUT };
+    const seance = { id, accountId: moi, programmeId: "full-body-3", jourId: "a", debutA: DEBUT, finA: null, notes: null, maison: false, createdAt: DEBUT };
     expect(await seanceRepository.restaurerSeance({ seance, series: [] }, ctx.db)).toBe(true);
     expect(await seanceRepository.findSeance(id, ctx.db)).toEqual(seance);
   });

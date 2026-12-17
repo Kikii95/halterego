@@ -9,7 +9,7 @@ import { enregistrerLecture, enregistrerLectureSansEntree } from "./definir";
 export function enregistrerLectureProgrammes(server: McpServer): void {
   enregistrerLectureSansEntree(
     server,
-    { nom: "lire_programmes", titre: "Lire les programmes", description: "Programmes du code et programmes personnels, avec leurs journées et leurs créneaux." },
+    { nom: "lire_programmes", titre: "Lire les programmes", description: "Programmes du code et programmes personnels, avec leurs journées, leurs créneaux et, par journée, la version maison (maison, null sans)." },
     (accountId) => programmesDuCompte(accountId),
   );
   enregistrerLecture(

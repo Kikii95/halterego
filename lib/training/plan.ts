@@ -76,12 +76,14 @@ const PROPOSITION_A_COCHER: Proposition = {
 
 // Semaine allégée : moitié des séries, mêmes charges. Sinon, un plateau donne une séance allégée sur l'exercice.
 // Une case à cocher n'a pas de proposition ; une durée n'a ni plateau ni montée de charge.
-function propositionDuJour(creneau: Creneau, ex: Exercice, passe: HistoriqueExercice | undefined, semaineAllegee: boolean): Proposition {
+// À la maison : jamais de plateau, et pas de montée de charge sur un poids du corps sans lest.
+function propositionDuJour(creneau: Creneau, ex: Exercice, passe: HistoriqueExercice | undefined, options: Required<OptionsPlan>): Proposition {
   if (ex.aCocher) return PROPOSITION_A_COCHER;
   const pas = incrementKg(ex);
   const unite = uniteDe(ex);
-  const normale = proposer(creneau, passe?.derniereSeance ?? [], pas, chargeDepart(ex, creneau.chargeDepartKg), unite);
-  if (semaineAllegee || unite === "s" || normale.motif === "monte" || !passe?.seances) return normale;
+  const sansLest = options.maison && ex.materiel === "poids-du-corps";
+  const normale = proposer(creneau, passe?.derniereSeance ?? [], pas, chargeDepart(ex, creneau.chargeDepartKg), { unite, sansLest });
+  if (options.semaineAllegee || options.maison || unite === "s" || normale.motif === "monte" || !passe?.seances) return normale;
   const plateau = detecterPlateau(passe.seances);
   return plateau.enPlateau ? seanceAllegee(creneau, plateau, pas) : normale;
 }
@@ -107,6 +109,8 @@ function creneauDeVariante(creneau: Creneau): Creneau | null {
 export interface OptionsPlan {
   catalogue?: CatalogueExercices;
   semaineAllegee?: boolean;
+  // Journée lue dans sa version maison : `jour.creneaux` est déjà la liste maison (voir `jourDuLieu`).
+  maison?: boolean;
 }
 
 function exercicePlan(
@@ -137,7 +141,7 @@ function exercicePlan(
     consigne: creneau.consigne ?? null,
     geste: creneau.geste ?? null,
     sousTitre: creneau.sousTitre ?? null,
-    proposition: propositionDuJour(creneau, ex, passe, options.semaineAllegee),
+    proposition: propositionDuJour(creneau, ex, passe, options),
     recordE1rm: sansRecord ? null : (passe?.recordE1rm ?? null),
     variante: variante ? exercicePlan(variante, position, historique, options) : null,
   };
@@ -149,7 +153,7 @@ export function planJour(
   historique: ReadonlyMap<string, HistoriqueExercice>,
   options: OptionsPlan = {},
 ): ExercicePlan[] {
-  const complet = { catalogue: options.catalogue ?? CATALOGUE_DU_CODE, semaineAllegee: options.semaineAllegee ?? false };
+  const complet = { catalogue: options.catalogue ?? CATALOGUE_DU_CODE, semaineAllegee: options.semaineAllegee ?? false, maison: options.maison ?? false };
   return jour.creneaux.map((creneau, position) => exercicePlan(creneau, position, historique, complet));
 }
 

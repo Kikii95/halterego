@@ -12,6 +12,7 @@ export const seanceEnteteSchema = z.object({
   programmeId: identifiant,
   jourId: identifiant,
   debutA: instant,
+  maison: z.boolean().default(false),
 });
 
 const serieDetailSchema = z.object({
@@ -63,6 +64,7 @@ export const paquetSeanceSchema = z
       debutA: instant,
       finA: instant.nullable(),
       notes: z.string().max(SAISIE_SEANCE.NOTES_MAX_CARACTERES).nullable(),
+      maison: z.boolean().default(false),
       createdAt: instant,
     }),
     series: z

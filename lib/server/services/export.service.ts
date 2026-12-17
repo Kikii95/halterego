@@ -1,3 +1,4 @@
+import { VERSION_MAISON } from "@/core/constants";
 import { accountRepository } from "../repositories/account.repo";
 import { alimentRepository } from "../repositories/aliment.repo";
 import { consentRepository } from "../repositories/consent.repo";
@@ -30,6 +31,7 @@ function exportEntrainement({ programme, seances, series }: Entrainement) {
       debutA: s.debutA,
       finA: s.finA,
       notes: s.notes,
+      maison: s.maison,
       series: series
         .filter((x) => x.seanceId === s.id)
         .map(({ exerciceId, position, numero, chargeKg, reps, faiteA }) => ({ exerciceId, position, numero, chargeKg, reps, faiteA })),
@@ -117,6 +119,7 @@ async function toCsv(accountId: string): Promise<string> {
     }
   }
   for (const s of seances) {
+    rows.push([VERSION_MAISON.COLONNE_EXPORT, `${s.programmeId}/${s.jourId}`, s.maison ? VERSION_MAISON.SUFFIXE_NOM : "salle", s.debutA.toISOString()].map(csvCell).join(","));
     if (s.notes) rows.push(["note", `${s.programmeId}/${s.jourId}`, s.notes, s.debutA.toISOString()].map(csvCell).join(","));
   }
   for (const j of planning) rows.push(["planning", `${j.programmeId} · jour ${j.jourSemaine}`, j.jourId, j.updatedAt.toISOString()].map(csvCell).join(","));

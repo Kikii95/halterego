@@ -1,7 +1,7 @@
 import { SAISIE_SEANCE, TIME } from "@/core/constants";
 import { AppError } from "@/core/errors";
 import type { SerieRecord } from "@/db/schema";
-import { exerciceConnu } from "@/lib/training";
+import { aUneVersionMaison, exerciceConnu } from "@/lib/training";
 import {
   choixProgrammeSchema,
   notesSchema,
@@ -38,10 +38,13 @@ async function seanceDuCompte(seanceId: string, accountId: string) {
 }
 
 // La journée doit exister dans un programme du compte (code ou personnel).
-async function verifierJournee(accountId: string, programmeId: string, jourId: string): Promise<void> {
+// Le lieu « maison » exige une version maison de la journée.
+async function verifierJournee(accountId: string, programmeId: string, jourId: string, maison: boolean): Promise<void> {
   const prog = await programmeDuCompte(accountId, programmeId);
   if (!prog) throw new AppError("validation_error", "Programme inconnu");
-  if (!prog.jours.some((j) => j.id === jourId)) throw new AppError("validation_error", "Journée inconnue");
+  const jour = prog.jours.find((j) => j.id === jourId);
+  if (!jour) throw new AppError("validation_error", "Journée inconnue");
+  if (maison && !aUneVersionMaison(jour)) throw new AppError("validation_error", "Cette journée n'a pas de version maison");
 }
 
 // Un exercice est accepté s'il est dans le catalogue du compte : celui du code, ou l'un de ses exercices personnels.
@@ -63,7 +66,7 @@ export async function enregistrerSerie(accountId: string, saisie: unknown, maint
   const { seance, serie } = lire(serieSchema, saisie);
   const debutA = instantPlausible(seance.debutA, maintenant);
   const faiteA = instantPlausible(serie.faiteA, maintenant);
-  await verifierJournee(accountId, seance.programmeId, seance.jourId);
+  await verifierJournee(accountId, seance.programmeId, seance.jourId, seance.maison);
   await verifierExercices(accountId, [serie.exerciceId]);
   await seanceRepository.ouvrirSeance({
     id: seance.id,
@@ -71,6 +74,7 @@ export async function enregistrerSerie(accountId: string, saisie: unknown, maint
     programmeId: seance.programmeId,
     jourId: seance.jourId,
     debutA,
+    maison: seance.maison,
   });
   await seanceDuCompte(seance.id, accountId);
   await seanceRepository.enregistrerSerie({ ...serie, seanceId: seance.id, accountId, faiteA });
@@ -114,9 +118,9 @@ export async function ecrireNotes(accountId: string, saisie: unknown): Promise<v
 const iso = (date: Date) => date.toISOString();
 
 function versPaquet({ seance, series }: SeanceComplete): PaquetSeance {
-  const { id, programmeId, jourId, debutA, finA, notes, createdAt } = seance;
+  const { id, programmeId, jourId, debutA, finA, notes, maison, createdAt } = seance;
   return {
-    seance: { id, programmeId, jourId, debutA: iso(debutA), finA: finA ? iso(finA) : null, notes, createdAt: iso(createdAt) },
+    seance: { id, programmeId, jourId, debutA: iso(debutA), finA: finA ? iso(finA) : null, notes, maison, createdAt: iso(createdAt) },
     series: series.map((s: SerieRecord) => ({
       id: s.id,
       seanceId: s.seanceId,
@@ -167,7 +171,7 @@ export async function restaurerSeance(accountId: string, saisie: unknown, mainte
   pasDuFutur(paquet, maintenant);
   const existante = await seanceRepository.findSeance(paquet.seance.id);
   if (existante && existante.accountId !== accountId) throw new AppError("forbidden", "Séance d'un autre compte");
-  await verifierJournee(accountId, paquet.seance.programmeId, paquet.seance.jourId);
+  await verifierJournee(accountId, paquet.seance.programmeId, paquet.seance.jourId, paquet.seance.maison);
   await verifierExercices(accountId, [...new Set(paquet.series.map((s) => s.exerciceId))]);
   return seanceRepository.restaurerSeance(depuisPaquet(accountId, paquet));
 }

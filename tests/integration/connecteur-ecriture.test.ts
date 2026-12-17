@@ -27,7 +27,7 @@ const EMPREINTE = createHash("sha256").update(JETON, "utf8").digest("hex");
 const EMAIL_MOI = "ecriture-moi@example.com";
 const OUTILS_ECRITURE = [
   "noter_pesee", "ajouter_repas", "ajouter_repas_libre", "noter_serie",
-  "terminer_seance", "noter_note_seance", "ecrire_programme", "ecrire_exercice_perso", "choisir_programme", "ecrire_seance_a_proposer",
+  "terminer_seance", "noter_note_seance", "ecrire_programme", "ecrire_exercice_perso", "choisir_programme", "ecrire_seance_a_proposer", "ecrire_version_maison",
 ];
 
 const HIER = decalerJour(new Date().toISOString().slice(0, 10), -1);
@@ -40,7 +40,6 @@ const serie = (cleSeance: string, cleSerie: string, extra: Record<string, unknow
   cle_seance: cleSeance, cle_serie: cleSerie, programmeId: "full-body-3", jourId: "a", debutA: MAINTENANT(),
   exerciceId: "squat", position: 1, numero: 1, chargeKg: 60, reps: 8, faiteA: MAINTENANT(), ...extra,
 });
-
 let moi: string;
 let autre: string;
 
@@ -98,7 +97,7 @@ beforeEach(() => {
 });
 
 describe("tools/list", () => {
-  it("contient les dix outils d'écriture, idempotents et non destructifs, et aucun outil de suppression", async () => {
+  it("contient les onze outils d'écriture, idempotents et non destructifs, et aucun outil de suppression", async () => {
     const { result } = (await lireCorps(await rpc({ method: "tools/list", params: {} }, `Bearer ${JETON}`))) as {
       result: { tools: { name: string; annotations?: Record<string, boolean> }[] };
     };
@@ -113,7 +112,7 @@ describe("tools/list", () => {
 });
 
 describe("sans consentement", () => {
-  it("refuse chacun des dix outils avec un message lisible, sans rien écrire", async () => {
+  it("refuse chacun des onze outils avec un message lisible, sans rien écrire", async () => {
     const entrees: Record<string, Record<string, unknown>> = {
       noter_pesee: { jour: HIER, poidsKg: 80 },
       ajouter_repas: { cle: "sc-1", jour: HIER, repas: "midi", source: "ciqual", ref: "x", quantiteG: 100 },
@@ -125,6 +124,7 @@ describe("sans consentement", () => {
       ecrire_exercice_perso: exercicePerso,
       choisir_programme: { programmeId: "full-body-3" },
       ecrire_seance_a_proposer: fiche,
+      ecrire_version_maison: { programmeId: "perso-ecriture", jourId: "j", creneaux: [creneau] },
     };
     for (const outil of OUTILS_ECRITURE) expect(await appeler(outil, entrees[outil] ?? {}), outil).toEqual({ texte: MESSAGE_CONSENTEMENT_REQUIS, erreur: true });
     expect(await lignesDuJour(HIER)).toBe(0);

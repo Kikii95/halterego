@@ -1,4 +1,4 @@
-import { ENTRAINEMENT } from "@/core/constants";
+import { ENTRAINEMENT, VERSION_MAISON } from "@/core/constants";
 import { nombre } from "@/lib/nutrition";
 import type { Creneau, Etape, Proposition, SerieNotee, Unite } from "./types";
 
@@ -64,13 +64,34 @@ function maintien(creneau: Creneau, charge: number, derniere: Etape): Propositio
   };
 }
 
+// À la maison, sans lest : la charge reste 0, on garde le haut de la fourchette.
+function maintienSansLest(creneau: Creneau, derniere: Etape): Proposition {
+  return {
+    chargeKg: 0,
+    repsCible: creneau.repsMax,
+    motif: "maintien",
+    etapes: [
+      derniere,
+      { nom: "Règle", formule: `toutes les séries à ${creneau.repsMax} reps, le haut de la fourchette`, resultat: "pas de charge en plus" },
+      { nom: "Sans lest", formule: VERSION_MAISON.ETAPE_SANS_LEST, resultat: `${creneau.repsMax} reps` },
+    ],
+  };
+}
+
+export interface ReglesProposition {
+  unite?: Unite;
+  // Poids du corps à la maison : une charge de travail à 0 ne monte pas de 2,5 kg imaginaires.
+  sansLest?: boolean;
+}
+
 export function proposer(
   creneau: Creneau,
   derniereSeance: readonly SerieNotee[],
   incrementKg: number,
   chargeDepart: number | null,
-  unite: Unite = "reps",
+  regles: ReglesProposition = {},
 ): Proposition {
+  const { unite = "reps", sansLest = false } = regles;
   if (derniereSeance.length === 0) return premiere(creneau, chargeDepart);
   const travail = seriesDeTravail(derniereSeance);
   const derniere: Etape = {
@@ -81,6 +102,7 @@ export function proposer(
   const toutesAuHaut =
     travail.series.length >= creneau.series && travail.series.every((s) => s.reps >= creneau.repsMax);
   if (toutesAuHaut && unite === "s") return maintien(creneau, travail.charge, derniere);
+  if (toutesAuHaut && sansLest && travail.charge === 0) return maintienSansLest(creneau, derniere);
   if (toutesAuHaut) return monte(creneau, travail.charge, incrementKg, derniere);
 
   const plusFaible = Math.min(...travail.series.map((s) => s.reps));

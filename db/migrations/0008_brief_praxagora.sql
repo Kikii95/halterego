@@ -1,0 +1,1 @@
+ALTER TABLE "seance" ADD COLUMN "maison" boolean DEFAULT false NOT NULL;

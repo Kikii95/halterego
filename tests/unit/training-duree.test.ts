@@ -26,7 +26,7 @@ const ECHAUFFEMENT: Exercice = {
 
 describe("exercice en secondes (gainage)", () => {
   it("au haut de la fourchette : maintien, jamais de montée de charge", () => {
-    const p = proposer(GAINAGE, secondes(60, 60, 60), ENTRAINEMENT.INCREMENT_KG["poids-du-corps"], 0, "s");
+    const p = proposer(GAINAGE, secondes(60, 60, 60), ENTRAINEMENT.INCREMENT_KG["poids-du-corps"], 0, { unite: "s" });
     expect(p).toMatchObject({ motif: "maintien", chargeKg: 0, repsCible: 60 });
   });
 
@@ -36,7 +36,7 @@ describe("exercice en secondes (gainage)", () => {
   });
 
   it("sous le haut : la durée monte par paliers de 5 s à charge égale", () => {
-    const p = proposer(GAINAGE, secondes(40, 45, 40), ENTRAINEMENT.INCREMENT_KG["poids-du-corps"], 0, "s");
+    const p = proposer(GAINAGE, secondes(40, 45, 40), ENTRAINEMENT.INCREMENT_KG["poids-du-corps"], 0, { unite: "s" });
     expect(p).toMatchObject({ motif: "progresse", chargeKg: 0, repsCible: 45 });
     expect(p.etapes.at(-1)?.resultat).toBe("45 s");
   });

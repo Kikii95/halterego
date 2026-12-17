@@ -31,7 +31,7 @@ export interface PlateauExercice extends Plateau {
   nom: string;
 }
 
-// Plateaux du programme actif, sur le catalogue du compte : une case à cocher et un exercice en secondes n'en ont jamais.
+// Plateaux du programme actif, de la salle seulement (jamais de plateau à la maison), sur le catalogue du compte : une case à cocher et un exercice en secondes n'en ont jamais.
 export async function plateauxDuProgramme(accountId: string): Promise<PlateauExercice[]> {
   const actif = await seanceRepository.findProgramme(accountId);
   const prog = actif ? await programmeDuCompte(accountId, actif.programmeId) : null;
@@ -42,7 +42,7 @@ export async function plateauxDuProgramme(accountId: string): Promise<PlateauExe
     const ex = exercice(id, catalogue);
     return ex && !ex.aCocher && uniteDe(ex) === "reps";
   });
-  const recentes = await seanceRepository.seriesPassees(accountId, ids, null, ENTRAINEMENT.HISTORIQUE_SERIES_MAX);
+  const recentes = await seanceRepository.seriesPassees(accountId, ids, { exclureSeanceId: null, limite: ENTRAINEMENT.HISTORIQUE_SERIES_MAX, maison: false });
   return ids
     .map((id) => ({ exerciceId: id, nom: exercice(id, catalogue)?.nom ?? id, ...detecterPlateau(seancesDeLExercice(recentes, id)) }))
     .filter((p) => p.enPlateau);

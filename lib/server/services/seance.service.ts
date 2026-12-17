@@ -1,12 +1,14 @@
-import { CONNECTEUR, ENTRAINEMENT, SAISIE_SEANCE, TIME } from "@/core/constants";
+import { CONNECTEUR, ENTRAINEMENT, SAISIE_SEANCE, TIME, VERSION_MAISON } from "@/core/constants";
 import { AppError } from "@/core/errors";
 import type { SeanceRecord, SerieRecord } from "@/db/schema";
 import {
+  aUneVersionMaison,
   bilanSeance,
   decrireBilan,
   dureeEstimeeMin,
   dureeMin,
   jourDe,
+  jourDuLieu,
   meilleureE1rm,
   numeroJourSemaine,
   planJour,
@@ -57,6 +59,11 @@ export type EtatSeance =
       enCours: SeanceEnCours | null;
       // Dernier jour de la semaine allégée en cours (séries divisées par deux), ou null.
       semaineAllegee: string | null;
+      // Lieu de la séance reprise (false sans reprise). `exercices` est toujours la version salle.
+      maison: boolean;
+      // Version maison de la journée, planifiée avec l'historique maison ; null si la journée n'en a pas.
+      exercicesMaison: ExercicePlan[] | null;
+      dureeMinMaison: number | null;
     };
 
 export interface ChoixJour {
@@ -137,13 +144,30 @@ export async function getEtatSeance(accountId: string, maintenant = new Date(), 
   const { jour, origine } = await journeeProposee({ prog, date, aujourdHui, jourId, derniere, enCours, passee, accountId });
   const repriseDuJour = enCours && derniere?.jourId === jour.id && derniere.programmeId === prog.id && date === aujourdHui ? enCours : null;
   const reprise = passee ? enCoursDe(passee.seance, passee.series) : repriseDuJour;
-  const [passe, semaineAllegee, catalogue] = await Promise.all([
+  const maison = (passee ? passee.seance.maison : repriseDuJour != null && derniere?.maison) === true;
+  const aMaison = aUneVersionMaison(jour);
+  const [passe, passeMaison, semaineAllegee, catalogue] = await Promise.all([
     historique(accountId, jour, reprise?.id ?? null),
+    aMaison ? historique(accountId, jour, reprise?.id ?? null, true) : null,
     semaineAllegeeJusquA(accountId, aujourdHui),
     catalogueDuCompte(accountId),
   ]);
-  const exercices = planJour(jour, passe, { catalogue, semaineAllegee: semaineAllegee != null });
-  return { programme: prog, jour, origine, date, exercices, dureeMin: dureeEstimeeMin(exercices), enCours: reprise, semaineAllegee };
+  const options = { catalogue, semaineAllegee: semaineAllegee != null };
+  const exercices = planJour(jour, passe, options);
+  const exercicesMaison = passeMaison ? planJour(jourDuLieu(jour, true), passeMaison, { ...options, maison: true }) : null;
+  return {
+    programme: prog,
+    jour,
+    origine,
+    date,
+    exercices,
+    dureeMin: dureeEstimeeMin(exercices),
+    enCours: reprise,
+    semaineAllegee,
+    maison,
+    exercicesMaison,
+    dureeMinMaison: exercicesMaison ? dureeEstimeeMin(exercicesMaison) : null,
+  };
 }
 
 export interface ResumeHistorique {
@@ -156,11 +180,14 @@ export interface ResumeHistorique {
   // Début des notes de la séance (null sans note) et nombre de supersets de sa journée.
   notes: string | null;
   supersets: number;
+  maison: boolean;
 }
 
-export function nomSeance(prog: Programme | undefined, jourId: string): string {
+export function nomSeance(prog: Programme | undefined, jourId: string, maison = false): string {
   const jour = prog ? jourDe(prog, jourId) : undefined;
-  return jour && prog ? `${prog.nom} · ${jour.nom}` : "Séance";
+  if (!jour || !prog) return "Séance";
+  const nom = `${prog.nom} · ${jour.nom}`;
+  return maison ? `${nom} · ${VERSION_MAISON.SUFFIXE_NOM}` : nom;
 }
 
 function supersetsDe(prog: Programme | undefined, jourId: string): number {
@@ -176,12 +203,13 @@ function versResume(ligne: LigneHistorique, parId: Map<string, Programme>): Resu
   return {
     id: s.id,
     debutA: s.debutA.toISOString(),
-    nom: nomSeance(parId.get(s.programmeId), s.jourId),
+    nom: nomSeance(parId.get(s.programmeId), s.jourId, s.maison),
     dureeMin: dureeMin(s.debutA.toISOString(), fin ? fin.toISOString() : null, []),
     nbSeries,
     tonnageKg,
     notes: s.notes?.trim() ? s.notes : null,
     supersets: supersetsDe(parId.get(s.programmeId), s.jourId),
+    maison: s.maison,
   };
 }
 
@@ -223,6 +251,7 @@ export interface DetailSeance {
   debutA: string;
   nom: string;
   notes: string | null;
+  maison: boolean;
   bilan: Bilan;
 }
 
@@ -252,13 +281,16 @@ export async function getDetailSeance(accountId: string, seanceId: string): Prom
     programmeDuCompte(accountId, s.programmeId),
   ]);
   const records = new Map(ids.map((id) => [id, meilleureE1rm(passees.filter((p) => p.exerciceId === id))]));
+  const jour = prog ? jourDe(prog, s.jourId) : undefined;
+  const jourLu = jour && s.maison && aUneVersionMaison(jour) ? jourDuLieu(jour, true) : jour;
   const bilan = bilanSeance(s.debutA.toISOString(), s.finA?.toISOString() ?? null, series.map(versCarnet), records);
   return {
     id: s.id,
     debutA: s.debutA.toISOString(),
-    nom: nomSeance(prog ?? undefined, s.jourId),
+    nom: nomSeance(prog ?? undefined, s.jourId, s.maison),
     notes: s.notes,
-    bilan: decrireBilan(bilan, descriptions(catalogue, prog ? jourDe(prog, s.jourId) : undefined)),
+    maison: s.maison,
+    bilan: decrireBilan(bilan, descriptions(catalogue, jourLu)),
   };
 }
 

@@ -40,6 +40,14 @@ export const ENTRAINEMENT = {
   PAS_DUREE_S: 5,
 } as const;
 
+// Version maison au poids du corps d'une journée (ADR-0006).
+export const VERSION_MAISON = {
+  LIBELLE: "À la maison",
+  SUFFIXE_NOM: "maison",
+  ETAPE_SANS_LEST: "sans lest : garde le haut de la fourchette ou prends la version plus dure de la consigne",
+  COLONNE_EXPORT: "lieu",
+} as const;
+
 // Bornes de saisie d'une séance (validation des écritures hors ligne).
 export const SAISIE_SEANCE = {
   CHARGE_MAX_KG: 500,

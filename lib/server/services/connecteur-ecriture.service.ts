@@ -41,11 +41,11 @@ export async function ajouterRepasLibreParCle(accountId: string, { cle, proteine
 }
 
 export async function noterSerieParCle(accountId: string, entree: SerieEntree): Promise<{ seanceId: string; serieId: string }> {
-  const { cle_seance, cle_serie, programmeId, jourId, debutA, ...serie } = entree;
+  const { cle_seance, cle_serie, programmeId, jourId, debutA, maison, ...serie } = entree;
   const seanceId = uuidParCle(accountId, C.OUTIL_SEANCE, cle_seance);
   const serieId = uuidParCle(accountId, C.OUTIL_SERIE, cle_serie);
   await enregistrerSerie(accountId, {
-    seance: { id: seanceId, programmeId, jourId, debutA },
+    seance: { id: seanceId, programmeId, jourId, debutA, maison },
     serie: { id: serieId, ...serie },
   });
   return { seanceId, serieId };

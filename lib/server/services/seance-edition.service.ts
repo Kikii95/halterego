@@ -1,4 +1,5 @@
-import { jourDe, planJour, rangerEnPlus, type Exercice, type ExercicePlan } from "@/lib/training";
+import type { SeanceRecord } from "@/db/schema";
+import { aUneVersionMaison, jourDe, jourDuLieu, planJour, rangerEnPlus, type Exercice, type ExercicePlan, type JourProgramme, type OptionsPlan } from "@/lib/training";
 import type { SerieCarnet } from "@/lib/training/carnet";
 import { seanceRepository } from "../repositories/seance.repo";
 import { semaineAllegeeJusquA } from "./entrainement-suivi.service";
@@ -16,12 +17,20 @@ export interface EditionSeance {
   nom: string;
   debutA: string;
   notes: string | null;
+  maison: boolean;
   // Les exercices de la journée, puis ceux ajoutés hors programme ; ceux-ci commencent à `premierEnPlus`.
   exercices: ExercicePlan[];
   premierEnPlus: number;
   series: SerieCarnet[];
   // Le catalogue du compte (code et exercices personnels), pour ajouter un exercice.
   catalogue: Exercice[];
+}
+
+// La liste de créneaux relue est celle du lieu de la séance : c'est elle qui range les séries par position.
+async function exercicesPrevus(accountId: string, jour: JourProgramme, s: SeanceRecord, options: OptionsPlan): Promise<ExercicePlan[]> {
+  const maison = s.maison && aUneVersionMaison(jour);
+  const passe = await historique(accountId, jour, s.id, maison);
+  return planJour(jourDuLieu(jour, maison), passe, { ...options, maison });
 }
 
 export async function getEditionSeance(accountId: string, seanceId: string): Promise<EditionSeance | null> {
@@ -35,13 +44,14 @@ export async function getEditionSeance(accountId: string, seanceId: string): Pro
     fuseauDuCompte(accountId).then((fuseau) => semaineAllegeeJusquA(accountId, jourCalendaire(fuseau, s.debutA))),
   ]);
   const jour = prog ? jourDe(prog, s.jourId) : undefined;
-  const prevus = jour ? planJour(jour, await historique(accountId, jour, s.id), { catalogue, semaineAllegee: allegee != null }) : [];
+  const prevus = jour ? await exercicesPrevus(accountId, jour, s, { catalogue, semaineAllegee: allegee != null }) : [];
   const enPlus = rangerEnPlus(prevus.length, series.map(versCarnet), catalogue);
   return {
     id: s.id,
-    nom: nomSeance(prog ?? undefined, s.jourId),
+    nom: nomSeance(prog ?? undefined, s.jourId, s.maison),
     debutA: s.debutA.toISOString(),
     notes: s.notes,
+    maison: s.maison,
     exercices: [...prevus, ...enPlus.exercices],
     premierEnPlus: prevus.length,
     series: enPlus.series,

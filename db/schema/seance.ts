@@ -1,4 +1,4 @@
-import { doublePrecision, index, integer, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import { boolean, doublePrecision, index, integer, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
 import { userAccount } from "./account";
 
 const tz = { withTimezone: true } as const;
@@ -28,6 +28,7 @@ export const seance = pgTable(
     debutA: timestamp("debut_a", tz).notNull(),
     finA: timestamp("fin_a", tz),
     notes: text("notes"),
+    maison: boolean("maison").notNull().default(false),
     createdAt: timestamp("created_at", tz).notNull().defaultNow(),
   },
   (t) => [index("seance_account_debut_idx").on(t.accountId, t.debutA)],

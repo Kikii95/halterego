@@ -61,7 +61,7 @@ export function enregistrerLectureJournal(server: McpServer): void {
 export function enregistrerLectureEntrainement(server: McpServer): void {
   enregistrerLectureSansEntree(
     server,
-    { nom: "lire_etat_seance", titre: "Lire la séance à faire", description: "La séance en cours ou la prochaine à faire, avec les charges proposées." },
+    { nom: "lire_etat_seance", titre: "Lire la séance à faire", description: "La séance en cours ou la prochaine à faire, avec les charges proposées. maison : lieu de la séance reprise ; exercicesMaison et dureeMinMaison : version maison de la journée (null sans)." },
     (accountId) => getEtatSeance(accountId),
   );
   enregistrerLecture(
@@ -69,14 +69,14 @@ export function enregistrerLectureEntrainement(server: McpServer): void {
     {
       nom: "lire_seances",
       titre: "Lire l'historique des séances",
-      description: "Historique des séances, les plus récentes d'abord. Entrées : limite (20 par défaut, 50 au plus), curseur rendu par la page précédente.",
+      description: "Historique des séances, les plus récentes d'abord ; maison vaut vrai pour une séance faite à la maison. Entrées : limite (20 par défaut, 50 au plus), curseur rendu par la page précédente.",
     },
     historiqueEntreeSchema,
     (accountId, page) => getHistoriquePage(accountId, page),
   );
   enregistrerLecture(
     server,
-    { nom: "lire_seance", titre: "Lire une séance", description: "Détail d'une séance terminée ou en cours : séries, tonnage, records. Entrée : id de la séance." },
+    { nom: "lire_seance", titre: "Lire une séance", description: "Détail d'une séance terminée ou en cours : séries, tonnage, records, lieu (maison). Entrée : id de la séance." },
     seanceEntreeSchema,
     async (accountId, { id }) => {
       const detail = await getDetailSeance(accountId, id);

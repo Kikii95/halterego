@@ -135,18 +135,26 @@ export async function seriesDeSeance(seanceId: string, accountId: string, databa
     .orderBy(asc(serie.position), asc(serie.numero));
 }
 
-// Séries passées des exercices donnés, les plus récentes d'abord (hors séance en cours), bornées.
+// `maison` : la progression de la salle et celle de la maison ne se mélangent jamais.
+export interface FiltrePassees {
+  exclureSeanceId: string | null;
+  limite: number;
+  maison: boolean;
+}
+
+// Séries passées des exercices donnés, les plus récentes d'abord (hors séance en cours), bornées, d'un seul lieu.
 export async function seriesPassees(
   accountId: string,
   exerciceIds: string[],
-  exclureSeanceId: string | null,
-  limite: number,
+  filtre: FiltrePassees,
   database: DB = defaultDb,
 ): Promise<SerieRecord[]> {
   if (exerciceIds.length === 0) return [];
-  const filtres = [eq(serie.accountId, accountId), inArray(serie.exerciceId, exerciceIds)];
-  if (exclureSeanceId) filtres.push(ne(serie.seanceId, exclureSeanceId));
-  return database.select().from(serie).where(and(...filtres)).orderBy(desc(serie.faiteA)).limit(limite);
+  const filtres = [eq(serie.accountId, accountId), inArray(serie.exerciceId, exerciceIds), eq(seance.maison, filtre.maison)];
+  if (filtre.exclureSeanceId) filtres.push(ne(serie.seanceId, filtre.exclureSeanceId));
+  const rows = await database.select({ serie }).from(serie).innerJoin(seance, eq(seance.id, serie.seanceId))
+    .where(and(...filtres)).orderBy(desc(serie.faiteA)).limit(filtre.limite);
+  return rows.map((r) => r.serie);
 }
 
 export interface FiltreRecords {

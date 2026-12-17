@@ -45,7 +45,7 @@ function programmeDepuisLigne(ligne: ProgrammePersoRecord): Programme {
     nom: ligne.nom,
     description: ligne.description,
     seancesParSemaine: ligne.seancesParSemaine,
-    jours: jours.data.map((j) => ({ id: j.jourId, nom: j.nom, creneaux: j.creneaux })),
+    jours: jours.data.map((j) => ({ id: j.jourId, nom: j.nom, creneaux: j.creneaux, maison: j.maison ?? null })),
   };
 }
 
@@ -84,14 +84,16 @@ export async function ecrireExercicesPerso(accountId: string, saisie: unknown, d
   return { crees, existants: exercices.length - crees };
 }
 
+type CreneauCitant = { exerciceId: string; variante?: { exerciceId: string } | null | undefined };
+
 interface ProgrammeCitant {
-  jours: readonly { creneaux: readonly { exerciceId: string; variante?: { exerciceId: string } | null | undefined }[] }[];
+  jours: readonly { creneaux: readonly CreneauCitant[]; maison?: readonly CreneauCitant[] | null | undefined }[];
 }
 
-// Les exercices cités par un programme, variantes comprises.
+// Les exercices cités par un programme, variantes et version maison comprises.
 export function exercicesCites(programme: ProgrammeCitant): string[] {
   const ids = programme.jours.flatMap((j) =>
-    j.creneaux.flatMap((c) => (c.variante ? [c.exerciceId, c.variante.exerciceId] : [c.exerciceId])),
+    [...j.creneaux, ...(j.maison ?? [])].flatMap((c) => (c.variante ? [c.exerciceId, c.variante.exerciceId] : [c.exerciceId])),
   );
   return [...new Set(ids)];
 }

@@ -1,12 +1,14 @@
 import type { McpServer } from "@modelcontextprotocol/server";
 import { ecrireProgrammePerso } from "@/lib/server/services/programmes.service";
 import { choisirProgrammeActif, ecrireExercicePerso } from "@/lib/server/services/programmes-edition.service";
+import { ecrireVersionMaison } from "@/lib/server/services/version-maison.service";
 import { ecrireProposition } from "@/lib/server/services/propositions.service";
 import {
   choisirProgrammeEntreeSchema,
   exercicePersoEntreeSchema,
   programmeEntreeSchema,
   propositionAEcrireSchema,
+  versionMaisonEntreeSchema,
 } from "@/lib/validation/connecteur";
 import { enregistrerEcriture } from "./definir";
 
@@ -14,13 +16,14 @@ import { enregistrerEcriture } from "./definir";
 // ADR-0005 points 1 et 7). L'identifiant de la ligne est sa clé : le même identifiant rejoué ne crée rien de plus.
 
 export function enregistrerEcritureProgrammes(server: McpServer): void {
+  enregistrerVersionMaison(server);
   enregistrerEcriture(
     server,
     {
       nom: "ecrire_programme",
       titre: "Écrire un programme personnel",
       description:
-        "Crée un programme personnel (id perso-… ; un programme déjà présent n'est jamais réécrit). Entrées : id, nom, description, seancesParSemaine, jours (jourId, nom, creneaux avec exerciceId du catalogue).",
+        "Crée un programme personnel (id perso-… ; un programme déjà présent n'est jamais réécrit). Entrées : id, nom, description, seancesParSemaine, jours (jourId, nom, creneaux avec exerciceId du catalogue, maison facultatif : créneaux de la version maison).",
     },
     programmeEntreeSchema,
     async (accountId, programme) => ({ id: programme.id, creee: await ecrireProgrammePerso(accountId, programme) }),
@@ -59,5 +62,19 @@ export function enregistrerEcritureProgrammes(server: McpServer): void {
     },
     propositionAEcrireSchema,
     (accountId, fiche) => ecrireProposition(accountId, fiche),
+  );
+}
+
+function enregistrerVersionMaison(server: McpServer): void {
+  enregistrerEcriture(
+    server,
+    {
+      nom: "ecrire_version_maison",
+      titre: "Écrire la version maison d'une journée",
+      description:
+        "Pose ou remplace la version maison au poids du corps d'une journée d'un programme personnel (jamais un programme du code ; le même appel rejoué donne le même état). Les exercices viennent du catalogue : crée d'abord les absents par ecrire_exercice_perso (materiel poids-du-corps). Entrées : programmeId, jourId, creneaux (mêmes champs qu'un créneau de ecrire_programme).",
+    },
+    versionMaisonEntreeSchema,
+    (accountId, saisie) => ecrireVersionMaison(accountId, saisie),
   );
 }

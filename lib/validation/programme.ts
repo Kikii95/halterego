@@ -75,6 +75,14 @@ export const jourDocumentSchema = z.object({
   jourId: jourIdSchema,
   nom: texte(PROGRAMME_PERSO.NOM_MAX),
   creneaux: z.array(creneauSchema).max(PROGRAMME_PERSO.CRENEAUX_MAX),
+  maison: z.array(creneauSchema).min(1).max(PROGRAMME_PERSO.CRENEAUX_MAX).nullish(),
+});
+
+// Pose ou remplace la version maison d'une journée d'un programme personnel.
+export const versionMaisonSchema = z.object({
+  programmeId: z.string().min(1).max(PROGRAMME_PERSO.ID_MAX),
+  jourId: jourIdSchema,
+  creneaux: z.array(creneauSchema).min(1).max(PROGRAMME_PERSO.CRENEAUX_MAX),
 });
 
 export const joursDocumentSchema = z
@@ -111,4 +119,5 @@ export type ExercicePersoSaisie = z.infer<typeof exercicePersoSchema>;
 export type ExercicePersoEntree = z.input<typeof exercicePersoSchema>;
 export type ProgrammePersoEntree = z.input<typeof programmePersoSchema>;
 export type ProgrammePersoSaisie = z.infer<typeof programmePersoSchema>;
+export type VersionMaisonSaisie = z.infer<typeof versionMaisonSchema>;
 export type JourDocument = z.infer<typeof jourDocumentSchema>;

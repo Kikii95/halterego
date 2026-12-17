@@ -1,5 +1,5 @@
 import { ENTRAINEMENT } from "@/core/constants";
-import { meilleureE1rm, type HistoriqueExercice, type JourProgramme } from "@/lib/training";
+import { jourDuLieu, meilleureE1rm, type HistoriqueExercice, type JourProgramme } from "@/lib/training";
 import { seanceRepository } from "../repositories/seance.repo";
 import { seancesDeLExercice } from "./entrainement-suivi.service";
 
@@ -11,15 +11,17 @@ function exercicesDeLaJournee(jour: JourProgramme): string[] {
   return [...new Set(ids)];
 }
 
+// À la maison, la journée est lue dans sa version maison et seules les séances maison comptent.
 // Par exercice : les séries de la dernière séance où il a été fait, et la meilleure e1RM de tout l'historique.
 export async function historique(
   accountId: string,
   jour: JourProgramme,
   exclureSeanceId: string | null,
+  maison = false,
 ): Promise<Map<string, HistoriqueExercice>> {
-  const ids = exercicesDeLaJournee(jour);
+  const ids = exercicesDeLaJournee(jourDuLieu(jour, maison));
   const [recentes, pourRecords] = await Promise.all([
-    seanceRepository.seriesPassees(accountId, ids, exclureSeanceId, ENTRAINEMENT.HISTORIQUE_SERIES_MAX),
+    seanceRepository.seriesPassees(accountId, ids, { exclureSeanceId, limite: ENTRAINEMENT.HISTORIQUE_SERIES_MAX, maison }),
     seanceRepository.seriesPourRecords(accountId, ids, { exclureSeanceId }),
   ]);
   const resultat = new Map<string, HistoriqueExercice>();

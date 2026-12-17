@@ -71,6 +71,8 @@ export interface JourProgramme {
   id: string;
   nom: string;
   creneaux: readonly Creneau[];
+  // Version au poids du corps de la journée : absente ou null = pas de version maison.
+  maison?: readonly Creneau[] | null;
 }
 
 export interface Programme {

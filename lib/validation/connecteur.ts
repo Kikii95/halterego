@@ -2,7 +2,7 @@ import { z } from "zod";
 import { CONNECTEUR, CONNECTEUR_ECRITURE, PROPOSITION_ECRITURE, SAISIE_SEANCE } from "@/core/constants";
 import { decalerJour } from "@/lib/nutrition/jours";
 import { ajoutLigneSchema, ajoutRepasLibreSchema, peseeSchema } from "./journal";
-import { exercicePersoSchema, programmePersoSchema } from "./programme";
+import { exercicePersoSchema, programmePersoSchema, versionMaisonSchema } from "./programme";
 import { propositionEcritureSchema } from "./proposition";
 import { choixProgrammeSchema, seanceEnteteSchema, serieSchema, terminerSchema } from "./seance";
 
@@ -87,6 +87,8 @@ export const programmeEntreeSchema = programmePersoSchema;
 
 // L'identifiant (perso-… ou carnet-…) tient lieu de clé : le même identifiant remplace la fiche, sans doublon.
 export const exercicePersoEntreeSchema = exercicePersoSchema;
+
+export const versionMaisonEntreeSchema = versionMaisonSchema;
 
 export const choisirProgrammeEntreeSchema = choixProgrammeSchema;
 

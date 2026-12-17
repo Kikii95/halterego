@@ -57,6 +57,13 @@
       "when": 1797240925798,
       "tag": "0007_uneven_hellion",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1797469827746,
+      "tag": "0008_brief_praxagora",
+      "breakpoints": true
     }
   ]
 }

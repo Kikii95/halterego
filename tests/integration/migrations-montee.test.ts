@@ -6,11 +6,11 @@ import { drizzle } from "drizzle-orm/pglite";
 import { migrate } from "drizzle-orm/pglite/migrator";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
-// Montée de la prod : base à l'état des migrations 0000-0004, données réalistes, puis les migrations 0005-0007
+// Montée de la prod : base à l'état des migrations 0000-0004, données réalistes, puis les migrations 0005-0008
 // en un seul migrate() (une transaction), comme le fait scripts/migrate-deploy.mjs au build.
 const MIGRATIONS = "db/migrations";
 const EN_PROD = 5;
-const TOTAL = 8;
+const TOTAL = 9;
 const COMPTE = "aaaaaaaa-aaaa-4aaa-8aaa-000000000001";
 const SEANCE = "bbbbbbbb-bbbb-4bbb-8bbb-000000000001";
 const LIGNE_CIQUAL = "cccccccc-cccc-4ccc-8ccc-000000000001";
@@ -132,7 +132,7 @@ afterAll(async () => {
   await rm(dossierEnProd, { recursive: true, force: true });
 });
 
-describe("montée de la prod (0004 vers 0007)", () => {
+describe("montée de la prod (0004 vers 0008)", () => {
   it("part bien de l'état de la prod, sans les objets de la parité", async () => {
     expect(await appliquees()).toBe(EN_PROD);
     expect(avant).toMatchObject({
@@ -146,7 +146,7 @@ describe("montée de la prod (0004 vers 0007)", () => {
     expect(avant).not.toHaveProperty("seance_a_proposer");
   });
 
-  it("applique 0005 à 0007 en un seul migrate sans erreur, lignes d'avant intactes", async () => {
+  it("applique 0005 à 0008 en un seul migrate sans erreur, lignes d'avant intactes", async () => {
     await migrer(MIGRATIONS);
     expect(await appliquees()).toBe(TOTAL);
     const apres = await compterTables();
@@ -191,7 +191,7 @@ describe("montée de la prod (0004 vers 0007)", () => {
     const [seance] = await lire<Record<string, unknown>>("select * from seance where id = $1", [
       SEANCE,
     ]);
-    expect(seance).toMatchObject({ notes: null });
+    expect(seance).toMatchObject({ notes: null, maison: false });
   });
 
   it("accepte ensuite une ligne libre de 100 g et refuse un autre poids", async () => {

@@ -12,7 +12,8 @@ export {
 export { PROGRAMMES, jourDe, programme } from "./programmes";
 export { volumeHebdo, volumeJour, type Volume } from "./volume";
 export { comptePourRecord, e1rm, estRecord, meilleureE1rm } from "./e1rm";
-export { SOURCE_PROGRESSION, proposer } from "./progression";
+export { SOURCE_PROGRESSION, proposer, type ReglesProposition } from "./progression";
+export { aUneVersionMaison, jourDuLieu } from "./maison";
 export {
   chargeDepart,
   dureeEstimeeMin,
