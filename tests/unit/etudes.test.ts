@@ -69,7 +69,7 @@ describe("dossier d'études", () => {
   it("liste les 27 sources avec des liens https bien formés ou des DOI", () => {
     expect(SOURCES).toHaveLength(NB_SOURCES);
     for (const src of SOURCES) {
-      expect(src.auteurs.length, String(src.numero)).toBeGreaterThan(0);
+      expect(src.auteurs.length > 0 || src.annee !== null, String(src.numero)).toBe(true);
       expect(src.titre.length, String(src.numero)).toBeGreaterThan(0);
       expect(LIEN_HTTPS.test(src.lien) || DOI.test(src.lien), src.lien).toBe(true);
     }

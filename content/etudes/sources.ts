@@ -195,7 +195,7 @@ export const SOURCES: readonly SourceEtude[] = [
   },
   {
     numero: 25,
-    auteurs: "Essai randomisé",
+    auteurs: "",
     annee: 2025,
     titre: "Mélange de protéines végétales contre whey, essai randomisé.",
     editeur: "PubMed",

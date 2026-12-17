@@ -86,4 +86,11 @@ describe("renvois et numérotation des sources", () => {
     expect(libelleSource({ numero: 2, auteurs: "Burke et al.", annee: null, titre: "Titre.", editeur: "RGU", lien: "https://x.org" })).toBe("Burke et al. Titre.");
     for (const s of SOURCES) expect(libelleSource(s), `source ${s.numero}`).not.toContain("..");
   });
+
+  it("ouvre par l'année une source sans auteurs, sans parenthèses ni espace en trop", () => {
+    expect(libelleSource({ numero: 3, auteurs: "", annee: 2025, titre: "Titre.", editeur: "PubMed", lien: "https://x.org" })).toBe("2025. Titre.");
+    expect(libelleSource({ numero: 4, auteurs: "", annee: null, titre: "Titre.", editeur: "PubMed", lien: "https://x.org" })).toBe("Titre.");
+    const essai = SOURCES.find((s) => s.numero === 25);
+    expect(essai && libelleSource(essai)).toMatch(/^2025\. Mélange/);
+  });
 });
