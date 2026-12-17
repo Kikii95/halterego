@@ -16,7 +16,6 @@ import {
   type CatalogueExercices,
   type DescriptionLigne,
   type ExercicePlan,
-  type HistoriqueExercice,
   type JourProgramme,
   type Programme,
 } from "@/lib/training";
@@ -26,8 +25,9 @@ import { choixJourSchema } from "@/lib/validation/seance";
 import { decalerJour, jourCalendaire } from "@/lib/nutrition";
 import { seanceRepository } from "../repositories/seance.repo";
 import { decoderCurseur, encoderCurseur } from "./curseur";
-import { seancesDeLExercice, semaineAllegeeJusquA } from "./entrainement-suivi.service";
+import { semaineAllegeeJusquA } from "./entrainement-suivi.service";
 import { fuseauDuCompte } from "./fuseau";
+import { historique } from "./seance-historique.service";
 import { planningDuProgramme } from "./planning.service";
 import { seanceDuJourPasse, type SeanceDuJourPasse } from "./seance-jour-passe.service";
 import { catalogueDuCompte, lire, programmeDuCompte, programmesDuCompte } from "./programmes.service";
@@ -67,35 +67,6 @@ export interface ChoixJour {
 export function versCarnet(s: SerieRecord): SerieCarnet {
   const { id, exerciceId, position, numero, chargeKg, reps } = s;
   return { id, exerciceId, position, numero, chargeKg, reps, faiteA: s.faiteA.toISOString() };
-}
-
-// Les exercices d'une journée, variantes comprises : leur historique sert aussi à planifier la variante.
-function exercicesDeLaJournee(jour: JourProgramme): string[] {
-  const ids = jour.creneaux.flatMap((c) => (c.variante ? [c.exerciceId, c.variante.exerciceId] : [c.exerciceId]));
-  return [...new Set(ids)];
-}
-
-// Par exercice : les séries de la dernière séance où il a été fait, et la meilleure e1RM de tout l'historique.
-export async function historique(
-  accountId: string,
-  jour: JourProgramme,
-  exclureSeanceId: string | null,
-): Promise<Map<string, HistoriqueExercice>> {
-  const ids = exercicesDeLaJournee(jour);
-  const [recentes, pourRecords] = await Promise.all([
-    seanceRepository.seriesPassees(accountId, ids, exclureSeanceId, ENTRAINEMENT.HISTORIQUE_SERIES_MAX),
-    seanceRepository.seriesPourRecords(accountId, ids, { exclureSeanceId }),
-  ]);
-  const resultat = new Map<string, HistoriqueExercice>();
-  for (const id of ids) {
-    const derniereId = recentes.find((s) => s.exerciceId === id)?.seanceId;
-    const derniere = recentes
-      .filter((s) => s.exerciceId === id && s.seanceId === derniereId)
-      .sort((a, b) => a.numero - b.numero);
-    const record = meilleureE1rm(pourRecords.filter((s) => s.exerciceId === id));
-    resultat.set(id, { derniereSeance: derniere, recordE1rm: record > 0 ? record : null, seances: seancesDeLExercice(recentes, id) });
-  }
-  return resultat;
 }
 
 function enCoursDe(s: SeanceRecord, series: SerieRecord[]): SeanceEnCours {

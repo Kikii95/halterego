@@ -5,7 +5,8 @@ import { semaineAllegeeJusquA } from "./entrainement-suivi.service";
 import { jourCalendaire } from "@/lib/nutrition";
 import { fuseauDuCompte } from "./fuseau";
 import { catalogueDuCompte, programmeDuCompte } from "./programmes.service";
-import { historique, nomSeance, versCarnet } from "./seance.service";
+import { historique } from "./seance-historique.service";
+import { nomSeance, versCarnet } from "./seance.service";
 
 // Ce qu'il faut pour rattraper une séance passée : les exercices de sa journée de programme avec leurs séries prévues
 // (même sans série faite), les séries faites, et ce qui est en plus (séries d'exercices ajoutés hors programme).
